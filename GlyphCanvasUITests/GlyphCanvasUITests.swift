@@ -2,59 +2,81 @@
 //  GlyphCanvasUITests.swift
 //  GlyphCanvasUITests
 //
-//  Core workflows: Home → new artwork picker, and Studio live tuning → save.
+//  Created by Nathan Fennel on 4/16/26.
 //
 
 import XCTest
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
+#endif
 
 final class GlyphCanvasUITests: XCTestCase {
 
     override func setUpWithError() throws {
+        // Put setup code here. This method is called before the invocation of each test method in the class.
+
+        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
+
+        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
     }
 
-    /// Home's primary action opens Studio with the image source picker.
+    override func tearDownWithError() throws {
+        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    }
+
     @MainActor
-    func testHomeNewArtworkOpensPicker() throws {
+    func testExample() throws {
+        // UI tests must launch the application that they test.
+        let app = XCUIApplication()
+        app.launch()
+
+        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        // XCUIAutomation Documentation
+        // https://developer.apple.com/documentation/xcuiautomation
+    }
+
+    #if os(iOS)
+    @MainActor
+    func testNewMosaicOpensImageSources() {
         let app = XCUIApplication()
         app.launchArguments += ["-debugTab", "gallery"]
         app.launch()
+        let newMosaic = app.buttons["gallery.newMosaic"]
+        XCTAssertTrue(newMosaic.waitForExistence(timeout: 5))
+        newMosaic.tap()
 
-        let choose = app.buttons["Choose a Photo"]
-        XCTAssertTrue(choose.waitForExistence(timeout: 10))
-        choose.tap()
-
-        XCTAssertTrue(app.buttons["Choose from Library"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["Import from URL…"].exists)
+        XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Files"].exists)
+        XCTAssertTrue(app.buttons["Import from URL"].exists)
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Choose image"].waitForExistence(timeout: 5))
     }
 
-    /// With an image loaded, controls are live, the preview is on screen, and saving lands in the gallery.
     @MainActor
     func testStudioTuneAndSave() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-debugTab", "studio", "-debugLoadImagePath", try Self.writeSampleImage()]
         app.launch()
 
-        let preview = app.otherElements["Artwork preview"]
+        let preview = app.descendants(matching: .any)["studio.artworkPreview"].firstMatch
         XCTAssertTrue(preview.waitForExistence(timeout: 15))
 
-        let detail = app.sliders["Detail"]
-        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+        let detail = app.sliders["Region size"]
+        for _ in 0..<4 where !detail.isHittable { app.swipeUp() }
+        XCTAssertTrue(detail.isHittable)
         detail.adjust(toNormalizedSliderPosition: 0.9)
-        app.buttons["Trace edges"].tap()
 
-        // Preview must still be visible after interacting with controls.
-        XCTAssertTrue(preview.isHittable)
-
-        let save = app.buttons["Save to Gallery"]
-        if !save.isHittable { app.swipeUp() }
+        // Open the export controls using the toolbar shortcut.
+        app.navigationBars.buttons["Timeline & export"].tap()
+        let save = app.buttons["studio.saveArtwork"]
+        for _ in 0..<3 where !save.isHittable { app.swipeUp() }
+        XCTAssertTrue(save.isHittable)
         save.tap()
         XCTAssertTrue(app.staticTexts["Saved to gallery."].waitForExistence(timeout: 10))
 
-        app.buttons["Home"].tap()
-        XCTAssertTrue(app.staticTexts["Gallery"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Home"].tap()
+        XCTAssertTrue(app.buttons["gallery.continueEditing"].waitForExistence(timeout: 5))
     }
 
     private static func writeSampleImage() throws -> String {
@@ -69,5 +91,43 @@ final class GlyphCanvasUITests: XCTestCase {
         try XCTUnwrap(image.pngData()).write(to: url)
         return url.path
     }
+
+    @MainActor
+    func testHapticPreferencePersists() {
+        let app = XCUIApplication()
+        app.launch()
+
+        openPreferences(in: app)
+        let toggle = app.switches["settings.hapticFeedback"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        let initialValue = toggle.value as? String
+        toggle.tap()
+        let changedValue = toggle.value as? String
+        XCTAssertNotEqual(initialValue, changedValue)
+
+        app.terminate()
+        app.launch()
+        openPreferences(in: app)
+        XCTAssertEqual(app.switches["settings.hapticFeedback"].value as? String, changedValue)
+        app.switches["settings.hapticFeedback"].tap()
+    }
+
+    @MainActor
+    private func openPreferences(in app: XCUIApplication) {
+        app.tabBars.buttons["Settings"].tap()
+        let preferences = app.buttons["settings.section.preferences"]
+        XCTAssertTrue(preferences.waitForExistence(timeout: 5))
+        if !app.switches["settings.hapticFeedback"].exists {
+            preferences.tap()
+        }
+    }
+    #endif
+
+    @MainActor
+    func testLaunchPerformance() throws {
+        // This measures how long it takes to launch your application.
+        measure(metrics: [XCTApplicationLaunchMetric()]) {
+            XCUIApplication().launch()
+        }
+    }
 }
-#endif

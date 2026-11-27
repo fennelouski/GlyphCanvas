@@ -24,18 +24,18 @@ actor GlyphHistoryStore {
 
     /// Clears history and prepares for a canvas of the given size. Seeds checkpoint `0` (blank).
     func reset(width: Int, height: Int, canvasBackground: RGBAColor = RGBAColor(r: 255, g: 255, b: 255, a: 255)) throws {
-        self.width = width
-        self.height = height
-        self.canvasBackground = canvasBackground
-        operations.removeAll(keepingCapacity: false)
-        checkpoints.removeAll(keepingCapacity: false)
-        checkpoints[0] = try GlyphRenderer.renderFull(
+        let blank = try GlyphRenderer.renderFull(
             operations: [],
             upTo: 0,
             width: width,
             height: height,
             canvasBackground: canvasBackground
         )
+        self.width = width
+        self.height = height
+        self.canvasBackground = canvasBackground
+        operations.removeAll(keepingCapacity: false)
+        checkpoints = [0: blank]
     }
 
     /// Replaces history in one step (e.g. restoring a saved document). Rebuilds sparse checkpoints at `checkpointInterval`.

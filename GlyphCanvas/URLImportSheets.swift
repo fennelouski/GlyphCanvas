@@ -15,7 +15,7 @@ struct PageURLPickItem: Identifiable {
     var id: String { url.absoluteString }
 }
 
-/// Shared async URL → image / HTML branch used by `URLImportSheet`.
+/// Resolves an address to a decoded image, a web page, or a recoverable error.
 enum URLImportFlow {
     enum Step {
         case decodedImage(CGImage, ImportHints?)
@@ -68,6 +68,7 @@ struct GlyphCanvasWebImagePagePicker: View {
     let pageURL: URL
     var onCancel: () -> Void
     var onImagePicked: (CGImage, ImportHints?) -> Void
+    @State private var decodeFailed = false
 
     var body: some View {
         WebImagePicker(
@@ -75,13 +76,21 @@ struct GlyphCanvasWebImagePagePicker: View {
             onCancel: onCancel,
             onPick: { selections in
                 guard let first = selections.first,
-                      let result = WebImageImportBridge.cgImageAndImportHints(from: first) else { return }
+                      let result = WebImageImportBridge.cgImageAndImportHints(from: first) else {
+                    decodeFailed = true
+                    return
+                }
                 onImagePicked(result.0, result.1)
             }
         )
 #if os(macOS)
         .frame(minWidth: 480, minHeight: 400)
 #endif
+        .alert("Could not import image", isPresented: $decodeFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Choose another image and try again.")
+        }
     }
 
     private var webImageConfiguration: WebImagePickerConfiguration {
@@ -95,12 +104,14 @@ struct GlyphCanvasWebImagePagePicker: View {
 }
 
 struct URLImportSheet: View {
+    @Environment(\.appTheme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     @State private var urlText = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var pagePickItem: PageURLPickItem?
+    @State private var pageSelection: (CGImage, ImportHints?)?
 #if os(iOS)
     @FocusState private var isURLFieldFocused: Bool
 #endif
@@ -120,106 +131,93 @@ struct URLImportSheet: View {
             Form {
                 Section {
                     TextField("https://…", text: $urlText)
+                        .accessibilityLabel("Image URL")
                         .textContentType(.URL)
                         .autocorrectionDisabled()
-#if os(iOS)
+                        .submitLabel(.go)
+                        .onSubmit { Task { await load() } }
+                        .disabled(isLoading)
+                        #if os(iOS)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
                         .focused($isURLFieldFocused)
-#endif
+                        #endif
                 } header: {
-                    Text("Image URL")
-                } footer: {
-                    Text("We load the address directly first. If it’s a webpage, you can choose an image from the page.")
+                    Label("Image or webpage", systemImage: "link")
                 }
 
                 if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .foregroundStyle(.red)
-                            .font(.caption)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    GlyphResultMessage(message: errorMessage, isError: true)
+                }
+                if isLoading {
+                    ProgressView("Loading image…")
                 }
             }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(theme.screenBackground)
             .navigationTitle("Import from URL")
-#if os(iOS)
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                DispatchQueue.main.async {
-                    isURLFieldFocused = true
-                }
-            }
-#endif
+            .onAppear { isURLFieldFocused = true }
+            #endif
             .toolbar {
-#if os(iOS)
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .accessibilityLabel("Cancel")
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Button("Paste") {
-                        pasteURLFromClipboard()
-                    }
-                    Spacer()
-                    Button("Load") {
-                        Task { await load() }
-                    }
-                    .disabled(!canSubmitLoad)
-                }
-#else
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
+                        .labelStyle(.iconOnly)
+                        .help("Cancel")
+                        .disabled(isLoading)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Load") { Task { await load() } }
+                    Button("Load", systemImage: "arrow.right") { Task { await load() } }
+                        .labelStyle(.iconOnly)
+                        .help("Load")
                         .disabled(!canSubmitLoad)
                 }
-#endif
-            }
-            .overlay {
-                if isLoading {
-                    ZStack {
-                        Color.black.opacity(0.15)
-                        ProgressView()
-                            .padding(24)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .ignoresSafeArea()
+                #if os(iOS)
+                ToolbarItem(placement: .keyboard) {
+                    Button("Paste", systemImage: "clipboard", action: pasteURLFromClipboard)
+                        .disabled(isLoading)
                 }
+                #endif
             }
         }
-        .padding(20)
-#if os(macOS)
-        .frame(minWidth: 460, idealWidth: 500, minHeight: 240)
-#endif
-        .sheet(item: $pagePickItem) { item in
+        .tint(theme.accent)
+        .interactiveDismissDisabled(isLoading)
+        #if os(macOS)
+        .frame(minWidth: 420, idealWidth: 500, minHeight: 240)
+        #endif
+        .sheet(item: $pagePickItem, onDismiss: finishPageSelection) { item in
             GlyphCanvasWebImagePagePicker(pageURL: item.url) {
                 pagePickItem = nil
-            } onImagePicked: { cgImage, hints in
-                onImagePicked(cgImage, hints)
+            } onImagePicked: { image, hints in
+                pageSelection = (image, hints)
                 pagePickItem = nil
-                dismiss()
             }
         }
+    }
+
+    private func finishPageSelection() {
+        guard let (image, hints) = pageSelection else { return }
+        pageSelection = nil
+        onImagePicked(image, hints)
+        dismiss()
     }
 
 #if os(iOS)
     private func pasteURLFromClipboard() {
-        guard let s = UIPasteboard.general.string else { return }
-        urlText = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else {
+            errorMessage = String(localized: "Copy a URL, then try pasting again.")
+            return
+        }
+        errorMessage = nil
+        urlText = text
     }
 #endif
 
     private func load() async {
+        guard canSubmitLoad else { return }
         errorMessage = nil
         isLoading = true
         let step = await URLImportFlow.load(urlText: urlText)
@@ -234,5 +232,31 @@ struct URLImportSheet: View {
         case .failed(let message):
             errorMessage = message
         }
+    }
+}
+
+private struct URLImportPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    let onImagePicked: (CGImage, ImportHints?) -> Void
+    @State private var selection: (CGImage, ImportHints?)?
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented, onDismiss: deliverSelection) {
+            URLImportSheet { image, hints in
+                selection = (image, hints)
+            }
+        }
+    }
+
+    private func deliverSelection() {
+        guard let (image, hints) = selection else { return }
+        selection = nil
+        onImagePicked(image, hints)
+    }
+}
+
+extension View {
+    func urlImportSheet(isPresented: Binding<Bool>, onImagePicked: @escaping (CGImage, ImportHints?) -> Void) -> some View {
+        modifier(URLImportPresentation(isPresented: isPresented, onImagePicked: onImagePicked))
     }
 }

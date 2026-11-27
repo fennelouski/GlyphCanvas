@@ -24,12 +24,13 @@ struct GIFExportPanel: View {
     var body: some View {
         List {
             Section {
-                Text("Source: \(manifest.canvasWidth) × \(manifest.canvasHeight) px — \(manifest.operations.count) glyphs")
+                Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px · \(manifest.operations.count) glyphs",
+                      systemImage: "film")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Preset") {
+            Section {
                 Picker("Platform / utility", selection: Binding(
                     get: { config.presetID },
                     set: { applyPreset($0) }
@@ -39,9 +40,11 @@ struct GIFExportPanel: View {
                         Text(p.displayName).tag(Optional(p))
                     }
                 }
+            } header: {
+                Label("Preset", systemImage: "wand.and.stars")
             }
 
-            Section("Orientation") {
+            Section {
                 Picker("Aspect / orientation", selection: Binding(
                     get: { config.aspect },
                     set: { applyAspect($0) }
@@ -51,13 +54,15 @@ struct GIFExportPanel: View {
                     }
                 }
                 if config.aspect.isPortrait {
-                    Text("Artwork is fit inside a portrait 9:16 frame and centered; the background fills the top/bottom bars.")
+                    Label("Centered in a 9:16 frame", systemImage: "rectangle.portrait")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            } header: {
+                Label("Orientation", systemImage: "rectangle.portrait.rotate")
             }
 
-            Section("Resolution (long edge)") {
+            Section {
                 Slider(
                     value: Binding(
                         get: { Double(config.resolution) },
@@ -72,13 +77,16 @@ struct GIFExportPanel: View {
                     in: Double(GIFExportConstraintSolver.minResolution)...Double(GIFExportConstraintSolver.maxResolution),
                     step: 8
                 )
+                .accessibilityLabel("Resolution")
                 let geo = GIFExportConstraintSolver.renderGeometry(config: config, manifest: manifest)
                 Text("\(geo.width) × \(geo.height) px")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("Resolution (long edge)", systemImage: "aspectratio")
             }
 
-            Section("Frame rate") {
+            Section {
                 Slider(
                     value: Binding(
                         get: { Double(config.fps) },
@@ -93,12 +101,15 @@ struct GIFExportPanel: View {
                     in: Double(GIFExportConstraintSolver.minFps)...Double(GIFExportConstraintSolver.maxFps),
                     step: 1
                 )
+                .accessibilityLabel("Frame rate")
                 Text("\(config.fps) fps")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("Frame rate", systemImage: "speedometer")
             }
 
-            Section("Frames & duration") {
+            Section {
                 Slider(
                     value: Binding(
                         get: { Double(config.frameCount) },
@@ -113,6 +124,7 @@ struct GIFExportPanel: View {
                     in: Double(GIFExportConstraintSolver.minFrames)...Double(GIFExportConstraintSolver.maxFrames),
                     step: 1
                 )
+                .accessibilityLabel("Frame count")
                 Text("\(config.frameCount) frames — ~\(String(format: "%.2f", config.duration)) s")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -126,6 +138,7 @@ struct GIFExportPanel: View {
                     ),
                     in: minDur...maxDur
                 )
+                .accessibilityLabel("Duration")
 
                 Stepper(
                     value: Binding(
@@ -138,12 +151,11 @@ struct GIFExportPanel: View {
                     Text("Length: \(String(format: "%.1f", config.duration)) s")
                         .font(.caption.monospacedDigit())
                 }
-                Text("Length in seconds (adjusts frame count at current fps)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            } header: {
+                Label("Frames & duration", systemImage: "timer")
             }
 
-            Section("File size cap") {
+            Section {
                 Slider(
                     value: Binding(
                         get: { Double(config.fileSizeCapBytes) },
@@ -159,12 +171,15 @@ struct GIFExportPanel: View {
                     in: Double(512 * 1024)...Double(25 * 1024 * 1024),
                     step: Double(256 * 1024)
                 )
+                .accessibilityLabel("File size cap")
                 Text("Cap: \(capFormatted)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("File size cap", systemImage: "doc.zipper")
             }
 
-            Section("Timeline range") {
+            Section {
                 Slider(
                     value: Binding(
                         get: { config.endPercent },
@@ -178,13 +193,16 @@ struct GIFExportPanel: View {
                     ),
                     in: GIFExportConstraintSolver.minEndPercent...GIFExportConstraintSolver.maxEndPercent
                 )
+                .accessibilityLabel("Timeline range")
                 Text("Use first \(Int((config.endPercent * 100).rounded()))% of glyph timeline")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("Timeline range", systemImage: "timeline.selection")
             }
 
             Section {
-                Toggle("Transparent background", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { config.transparentBackground },
                     set: { on in
                         var c = config
@@ -193,7 +211,10 @@ struct GIFExportPanel: View {
                         c = GIFExportConstraintSolver.rebalance(config: c, lastChanged: .transparent, manifest: manifest)
                         config = c
                     }
-                ))
+                )) {
+                    Label("Transparent background", systemImage: "checkerboard.rectangle")
+                }
+                .glyphHaptic(.selection, trigger: config.transparentBackground)
             }
 
             Section {
@@ -206,6 +227,7 @@ struct GIFExportPanel: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
     }
 
     private func setDuration(_ newDur: Double) {

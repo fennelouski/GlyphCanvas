@@ -10,12 +10,15 @@ struct RootView: View {
     @StateObject private var navigationHistory = MacNavigationHistory()
     @State private var studioAutoPresentImagePicker = false
     @State private var scheduledGIFCachePrune = false
-    @AppStorage(AppTheme.storageKey) private var storedTheme = AppTheme.aurora.rawValue
+    @AppStorage(GlyphCanvasStorageKey.hapticFeedback) private var hapticsEnabled = false
+    @AppStorage(AppTheme.storageKey) private var storedTheme = AppTheme.printStudio.rawValue
 
-    private var theme: AppTheme { AppTheme(rawValue: storedTheme) ?? .aurora }
+    private var theme: AppTheme { AppTheme(rawValue: storedTheme) ?? .printStudio }
 
     var body: some View {
         tabContainer
+            .glyphHaptic(.selection, trigger: navigationHistory.selectedTab)
+            .environment(\.glyphHapticsEnabled, hapticsEnabled)
             .environmentObject(library)
             .environmentObject(navigationHistory)
             .environment(\.appTheme, theme)
@@ -24,6 +27,9 @@ struct RootView: View {
             }
             .onChange(of: navigationHistory.studioPath) { old, new in
                 navigationHistory.handleStudioPathChange(from: old, to: new)
+            }
+            .onChange(of: studioAutoPresentImagePicker) { _, requested in
+                if requested { navigationHistory.studioPath.removeAll() }
             }
             #if DEBUG
             .onAppear {
@@ -110,7 +116,8 @@ private struct StudioTabRoot: View {
         NavigationStack(path: $navigationHistory.studioPath) {
             EditorView(
                 resumeArtworkID: nil,
-                autoPresentImagePicker: $studioAutoPresentImagePicker
+                autoPresentImagePicker: $studioAutoPresentImagePicker,
+                mainTab: $navigationHistory.selectedTab
             )
         }
     }

@@ -10,6 +10,7 @@ struct GalleryView: View {
     @Environment(\.appTheme) private var theme
     @EnvironmentObject private var library: ArtworkLibrary
     @EnvironmentObject private var navigationHistory: MacNavigationHistory
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var holdPreviewPlayer = GalleryHoldPreviewPlayer()
     @Binding var mainTab: MainTab
     @Binding var studioAutoPresentImagePicker: Bool
@@ -17,143 +18,170 @@ struct GalleryView: View {
     @State private var holdSessionID = UUID()
     @State private var pressingEntryID: UUID?
     @State private var activePreviewEntryID: UUID?
-    @State private var pressStartedAt: Date?
     @State private var fullscreenItem: GalleryFullscreenItem?
+    @State private var reloadError: String?
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    header
-                    if geo.size.width >= 700 {
-                        HStack(alignment: .top, spacing: 16) {
-                            HomeCreateCard(action: startNewArtwork)
-                            if let latest = latestEntry {
-                                HomeContinueCard(entry: latest)
-                            }
-                        }
-                    } else {
-                        HomeCreateCard(action: startNewArtwork)
-                        if let latest = latestEntry {
-                            HomeContinueCard(entry: latest)
-                        }
-                    }
-                    if library.entries.isEmpty {
-                        HomeHowItWorks()
-                    } else {
-                        galleryGrid(width: min(geo.size.width, Self.maxContentWidth) - Self.horizontalPadding * 2)
-                    }
+        Group {
+            if library.entries.isEmpty {
+                LandingEmptyStateView(
+                    mainTab: $mainTab,
+                    studioAutoPresentImagePicker: $studioAutoPresentImagePicker
+                )
+            } else {
+                GeometryReader { geo in
+                    collectedGallery(geo: geo)
                 }
-                .padding(.horizontal, Self.horizontalPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
-                .frame(maxWidth: Self.maxContentWidth)
-                .frame(maxWidth: .infinity)
             }
         }
-        .background(theme.screenBackground)
+        .background(theme.screenBackground.ignoresSafeArea())
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
+        #else
+        .navigationTitle("")
         #endif
-        .navigationTitle("Home")
         .refreshable {
-            try? library.reloadFromDisk()
+            do {
+                try library.reloadFromDisk()
+            } catch {
+                reloadError = error.localizedDescription
+            }
+        }
+        .alert("Could not reload gallery", isPresented: Binding(
+            get: { reloadError != nil },
+            set: { if !$0 { reloadError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(reloadError ?? "")
         }
         #if os(iOS)
         .fullScreenCover(item: $fullscreenItem) { item in
-            fullscreenPlayer(item)
+            GalleryPlaybackFullscreenView(
+                artworkID: item.id,
+                isPresented: Binding(
+                    get: { fullscreenItem != nil },
+                    set: { if !$0 { fullscreenItem = nil } }
+                )
+            )
+            .environmentObject(library)
         }
         #else
         .sheet(item: $fullscreenItem) { item in
-            fullscreenPlayer(item)
-                .frame(minWidth: 720, minHeight: 560)
+            GalleryPlaybackFullscreenView(
+                artworkID: item.id,
+                isPresented: Binding(
+                    get: { fullscreenItem != nil },
+                    set: { if !$0 { fullscreenItem = nil } }
+                )
+            )
+            .environmentObject(library)
+            .frame(minWidth: 720, minHeight: 560)
         }
         #endif
     }
 
-    private static let horizontalPadding: CGFloat = 20
-    private static let maxContentWidth: CGFloat = 1180
+    private func continueCard(_ entry: ArtworkIndexEntry) -> some View {
+        let title = GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id)
+        return Button {
+            navigationHistory.galleryPath.append(.editorResume(entry.id))
+        } label: {
+            HStack(spacing: 12) {
+                ArtworkFilePreview(url: library.thumbURL(for: entry.id), revision: library.imageRevision(for: entry.id)) { phase in
+                    if let image = phase.image {
+                        image.resizable().interpolation(.none).scaledToFit()
+                    } else {
+                        HeroMosaicBackground()
+                    }
+                }
+                .frame(width: 52, height: 52)
+                .background(GalleryTheme.plate, in: RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .accessibilityHidden(true)
 
-    private func fullscreenPlayer(_ item: GalleryFullscreenItem) -> some View {
-        GalleryPlaybackFullscreenView(
-            artworkID: item.id,
-            isPresented: Binding(
-                get: { fullscreenItem != nil },
-                set: { if !$0 { fullscreenItem = nil } }
-            )
-        )
-        .environmentObject(library)
-    }
-
-    private var latestEntry: ArtworkIndexEntry? {
-        library.entries.max { $0.createdAt < $1.createdAt }
-    }
-
-    private func startNewArtwork() {
-        studioAutoPresentImagePicker = true
-        mainTab = .studio
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("GlyphCanvas")
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(GalleryTheme.headline)
-                .accessibilityAddTraits(.isHeader)
-            Text("Turn any photo into art made of letters, numbers and emoji.")
-                .font(.subheadline)
-                .foregroundStyle(GalleryTheme.bodyMuted)
+                VStack(alignment: .leading, spacing: 3) {
+                    Label("Continue editing", systemImage: "paintbrush.pointed")
+                        .font(.subheadline.weight(.semibold))
+                    Text(title)
+                        .font(.caption)
+                        .foregroundStyle(GalleryTheme.bodyMuted)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+            }
+            .padding(12)
+            .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16))
         }
-        .padding(.top, 12)
+        .buttonStyle(GlyphButtonStyle())
+        .accessibilityIdentifier("gallery.continueEditing")
     }
 
-    // MARK: - Gallery (masonry)
-
-    private func galleryGrid(width: CGFloat) -> some View {
-        let spacing: CGFloat = 12
-        let columnCount = max(2, Int(width / 220))
+    private func collectedGallery(geo: GeometryProxy) -> some View {
+        let width = min(geo.size.width, 1440)
+        let horizontalPadding: CGFloat = width >= 760 ? 28 : 16
+        let spacing: CGFloat = 14
+        let availableWidth = width - horizontalPadding * 2
+        let minimumColumnWidth: CGFloat = dynamicTypeSize.isAccessibilitySize ? 320 : 156
+        let maximumColumnWidth: CGFloat = dynamicTypeSize.isAccessibilitySize ? 440 : 340
+        let fittingColumns = Int((availableWidth + spacing) / (minimumColumnWidth + spacing))
+        let columnCount = max(1, min(5, library.entries.count, fittingColumns))
         let gutter = spacing * CGFloat(columnCount - 1)
-        let columnWidth = max(72, (width - gutter) / CGFloat(columnCount))
+        let columnWidth = min(maximumColumnWidth, max(1, (availableWidth - gutter) / CGFloat(columnCount)))
         let columns = Self.splitIntoMasonryColumns(
             library.entries,
             columnCount: columnCount,
             columnWidth: columnWidth,
             spacing: spacing
         )
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Gallery")
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(GalleryTheme.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Text("\(library.entries.count)")
-                    .font(.title3.monospacedDigit())
-                    .foregroundStyle(GalleryTheme.hudDetail)
-                Spacer()
-            }
-            Text("Tap to open · press and hold to watch it draw")
-                .font(.footnote)
-                .foregroundStyle(GalleryTheme.bodyMuted)
-            HStack(alignment: .top, spacing: spacing) {
-                ForEach(0..<columnCount, id: \.self) { index in
-                    VStack(spacing: spacing) {
-                        ForEach(columns[index]) { entry in
-                            GalleryEntryTile(
-                                entry: entry,
-                                columnWidth: columnWidth,
-                                holdPreviewPlayer: holdPreviewPlayer,
-                                holdSessionID: $holdSessionID,
-                                pressingEntryID: $pressingEntryID,
-                                activePreviewEntryID: $activePreviewEntryID,
-                                pressStartedAt: $pressStartedAt,
-                                fullscreenItem: $fullscreenItem
-                            )
-                        }
+
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if let entry = library.entries.max(by: { $0.createdAt < $1.createdAt }) {
+                    continueCard(entry)
+                }
+
+                HStack(alignment: .center, spacing: 12) {
+                    Text("Gallery")
+                        .font(.system(.largeTitle, design: .serif))
+                        .foregroundStyle(GalleryTheme.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    GlyphIconAction(title: "New mosaic", symbol: "plus", surface: .filled) {
+                        studioAutoPresentImagePicker = true
+                        mainTab = .studio
                     }
-                    .frame(width: columnWidth)
+                    .accessibilityIdentifier("gallery.newMosaic")
+                }
+
+                HStack(alignment: .top, spacing: spacing) {
+                    ForEach(columns.indices, id: \.self) { index in
+                        LazyVStack(spacing: spacing) {
+                            ForEach(columns[index]) { entry in
+                                GalleryEntryTile(
+                                    entry: entry,
+                                    columnWidth: columnWidth,
+                                    holdPreviewPlayer: holdPreviewPlayer,
+                                    holdSessionID: $holdSessionID,
+                                    pressingEntryID: $pressingEntryID,
+                                    activePreviewEntryID: $activePreviewEntryID,
+                                    fullscreenItem: $fullscreenItem
+                                )
+                            }
+                        }
+                        .frame(width: columnWidth)
+                    }
                 }
             }
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
+            .frame(maxWidth: width)
+            .frame(maxWidth: .infinity)
         }
+        .glyphScrollEdges()
     }
 
     /// Shortest-column assignment using estimated card height (image + metadata chrome).
@@ -176,130 +204,13 @@ struct GalleryView: View {
         return columns
     }
 
+    /// Matches `GalleryMasonryCard` layout: image height + footer block.
     private static func estimatedCardHeight(entry: ArtworkIndexEntry, columnWidth: CGFloat) -> CGFloat {
-        let aspect = CGFloat(entry.canvasWidth) / CGFloat(max(1, entry.canvasHeight))
-        return columnWidth / max(0.01, aspect) + cardFooterChrome
+        let imageHeight = columnWidth / GalleryMasonryCard.aspectRatio(for: entry)
+        return imageHeight + cardFooterChrome
     }
 
     private static let cardFooterChrome: CGFloat = 64
-}
-
-// MARK: - Home cards
-
-private struct HomeCreateCard: View {
-    @Environment(\.appTheme) private var theme
-    let action: () -> Void
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            HeroMosaicBackground()
-                .frame(width: 104, height: 104)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            VStack(alignment: .leading, spacing: 8) {
-                Text("New artwork")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(GalleryTheme.headline)
-                Text("Pick a photo from your library, camera, files or a web link.")
-                    .font(.subheadline)
-                    .foregroundStyle(GalleryTheme.bodyMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: action) {
-                    Label("Choose a Photo", systemImage: "photo.badge.plus")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.borderedProminent)
-                .padding(.top, 2)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-}
-
-private struct HomeContinueCard: View {
-    @Environment(\.appTheme) private var theme
-    let entry: ArtworkIndexEntry
-    @EnvironmentObject private var library: ArtworkLibrary
-    @EnvironmentObject private var navigationHistory: MacNavigationHistory
-
-    private var title: String {
-        GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id)
-    }
-
-    var body: some View {
-        Button {
-            navigationHistory.galleryPath.append(.editorResume(entry.id))
-        } label: {
-            HStack(spacing: 16) {
-                AsyncImage(url: library.thumbURL(for: entry.id)) { image in
-                    image.resizable().interpolation(.none).scaledToFill()
-                } placeholder: {
-                    theme.canvasBackdrop
-                }
-                .frame(width: 104, height: 104)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Continue")
-                        .font(.footnote.weight(.semibold))
-                        .textCase(.uppercase)
-                        .foregroundStyle(theme.accent)
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(GalleryTheme.headline)
-                        .lineLimit(2)
-                    Text("\(entry.glyphCount) glyphs · \(entry.createdAt.formatted(.relative(presentation: .named)))")
-                        .font(.caption)
-                        .foregroundStyle(GalleryTheme.bodyMuted)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(GalleryTheme.hudDetail)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Continue editing \(title)")
-    }
-}
-
-private struct HomeHowItWorks: View {
-    @Environment(\.appTheme) private var theme
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("How it works")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(GalleryTheme.headline)
-                .accessibilityAddTraits(.isHeader)
-            step("1", "photo", "Pick a photo", "Any image from Photos, the camera, Files or a link.")
-            step("2", "slider.horizontal.3", "Shape it live", "Change detail, glyph size, color or the characters used. The preview redraws immediately.")
-            step("3", "square.and.arrow.up", "Save and share", "Keep it in your gallery, export a PNG, or share an animated GIF of it being drawn.")
-        }
-        .padding(18)
-        .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private func step(_ number: String, _ symbol: String, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(theme.accent)
-                .frame(width: 32)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline).foregroundStyle(GalleryTheme.headline)
-                Text(detail).font(.subheadline).foregroundStyle(GalleryTheme.bodyMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Step \(number)"))
-    }
 }
 
 private struct GalleryFullscreenItem: Identifiable {
@@ -307,37 +218,65 @@ private struct GalleryFullscreenItem: Identifiable {
 }
 
 private struct GalleryEntryTile: View {
+    @Environment(\.appTheme) private var theme
     let entry: ArtworkIndexEntry
     let columnWidth: CGFloat
 
     @EnvironmentObject private var library: ArtworkLibrary
     @EnvironmentObject private var navigationHistory: MacNavigationHistory
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ObservedObject var holdPreviewPlayer: GalleryHoldPreviewPlayer
     @Binding var holdSessionID: UUID
     @Binding var pressingEntryID: UUID?
     @Binding var activePreviewEntryID: UUID?
-    @Binding var pressStartedAt: Date?
     @Binding var fullscreenItem: GalleryFullscreenItem?
 
     private let longPressLeadNanoseconds: UInt64 = 400_000_000
     private let fullscreenHoldNanoseconds: UInt64 = 12_000_000_000
-    private let tapNavigationMaxSeconds: TimeInterval = 0.25
 
     var body: some View {
-        GalleryMasonryCard(
-            entry: entry,
-            columnWidth: columnWidth,
-            previewImage: activePreviewEntryID == entry.id ? holdPreviewPlayer.currentImage : nil
-        )
-        .overlay {
-            GalleryTilePressOverlay(
-                onPressBegan: { tilePressBegan() },
-                onPressReleased: { duration, liftedNormally in
-                    tilePressReleased(duration: duration, liftedNormally: liftedNormally)
-                }
+        let isPressed = pressingEntryID == entry.id
+        Button(action: openArtwork) {
+            GalleryMasonryCard(
+                entry: entry,
+                columnWidth: columnWidth,
+                previewImage: activePreviewEntryID == entry.id ? holdPreviewPlayer.currentImage : nil
             )
         }
+        .buttonStyle(GlyphButtonStyle())
+        .accessibilityIdentifier("gallery.artwork.\(entry.id)")
+        .overlay {
+            GalleryTilePressOverlay(
+                onPressBegan: tilePressBegan,
+                onPressReleased: tilePressReleased
+            )
+            .accessibilityHidden(true)
+        }
+        .overlay(alignment: .topTrailing) {
+            if entry.glyphCount > 0 {
+                GlyphIconAction(title: "Play mosaic", symbol: "play.fill") {
+                    fullscreenItem = GalleryFullscreenItem(id: entry.id)
+                }
+                .accessibilityIdentifier("gallery.play.\(entry.id)")
+                .padding(7)
+            }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(theme.accent, lineWidth: 2)
+                .opacity(isPressed ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+        .scaleEffect(isPressed && !reduceMotion ? 0.98 : 1)
+        .animation(reduceMotion ? GlyphMotion.fade : (isPressed ? GlyphMotion.press : GlyphMotion.release), value: isPressed)
+        .glyphHaptic(.selection, trigger: isPressed, when: isPressed)
+    }
+
+    private func openArtwork() {
+        let destination = AppRoute.detail(entry.id)
+        guard navigationHistory.galleryPath.last != destination else { return }
+        navigationHistory.galleryPath.append(destination)
     }
 
     private func tilePressBegan() {
@@ -345,7 +284,7 @@ private struct GalleryEntryTile: View {
         pressingEntryID = entry.id
         holdSessionID = UUID()
         let session = holdSessionID
-        pressStartedAt = Date()
+        guard entry.glyphCount > 0 else { return }
         Task {
             try? await Task.sleep(nanoseconds: longPressLeadNanoseconds)
             await MainActor.run {
@@ -368,21 +307,21 @@ private struct GalleryEntryTile: View {
     }
 
     private func tilePressReleased(duration: TimeInterval, liftedNormally: Bool) {
-        let eid = entry.id
-        if liftedNormally, duration < tapNavigationMaxSeconds {
-            navigationHistory.galleryPath.append(.detail(eid))
-        }
+        guard pressingEntryID == entry.id else { return }
+        let wasPreviewing = activePreviewEntryID == entry.id
         holdSessionID = UUID()
-        if activePreviewEntryID == eid {
+        if wasPreviewing {
             holdPreviewPlayer.cancel()
             activePreviewEntryID = nil
         }
         pressingEntryID = nil
-        pressStartedAt = nil
+
+        if liftedNormally, !wasPreviewing,
+           entry.glyphCount == 0 || duration < Double(longPressLeadNanoseconds) / 1_000_000_000 {
+            openArtwork()
+        }
     }
 }
-
-// MARK: - Masonry card
 
 private struct GalleryMasonryCard: View {
     @Environment(\.appTheme) private var theme
@@ -392,36 +331,42 @@ private struct GalleryMasonryCard: View {
 
     @EnvironmentObject private var library: ArtworkLibrary
 
-    private var aspect: CGFloat {
-        CGFloat(entry.canvasWidth) / CGFloat(max(1, entry.canvasHeight))
-    }
-
-    private var imageHeight: CGFloat {
-        columnWidth / max(0.01, aspect)
+    static func aspectRatio(for entry: ArtworkIndexEntry) -> CGFloat {
+        let aspect = CGFloat(entry.canvasWidth) / CGFloat(max(1, entry.canvasHeight))
+        return max(0.68, min(1.85, aspect))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             artworkImage
-                .frame(width: columnWidth, height: imageHeight)
-                .clipped()
+                .accessibilityHidden(true)
+                .padding(6)
+                .frame(width: columnWidth, height: columnWidth / Self.aspectRatio(for: entry))
+                .background(GalleryTheme.plate)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(GalleryTheme.headline)
-                    .lineLimit(2)
-
-                Text(Self.formattedArchiveDate(entry.createdAt))
-                    .font(.caption)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(GalleryTheme.headline)
+                        .lineLimit(2)
+                    if entry.isFavorite {
+                        Image(systemName: "heart.fill")
+                            .font(.caption)
+                            .foregroundStyle(theme.accent)
+                            .accessibilityLabel("Favorite")
+                    }
+                }
+                Text(entry.createdAt, format: .dateTime.month(.abbreviated).day().year())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(GalleryTheme.bodyMuted)
             }
             .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(theme.cardSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id)), \(Self.formattedArchiveDate(entry.createdAt))")
     }
 
     private var artworkImage: some View {
@@ -430,22 +375,22 @@ private struct GalleryMasonryCard: View {
                 Image(decorative: preview, scale: 1.0)
                     .resizable()
                     .interpolation(.none)
-                    .scaledToFill()
+                    .scaledToFit()
             } else {
-                AsyncImage(url: library.thumbURL(for: entry.id)) { phase in
+                ArtworkFilePreview(url: library.thumbURL(for: entry.id), revision: library.imageRevision(for: entry.id)) { phase in
                     switch phase {
                     case .empty:
                         Rectangle()
-                            .fill(theme.canvasBackdrop)
+                            .fill(theme.secondaryButtonFill)
                             .overlay { ProgressView() }
                     case .success(let image):
                         image
                             .resizable()
                             .interpolation(.none)
-                            .scaledToFill()
+                            .scaledToFit()
                     case .failure:
                         Rectangle()
-                            .fill(theme.canvasBackdrop)
+                            .fill(theme.secondaryButtonFill)
                             .overlay {
                                 Image(systemName: "photo")
                                     .foregroundStyle(.secondary)
@@ -456,9 +401,5 @@ private struct GalleryMasonryCard: View {
                 }
             }
         }
-    }
-
-    private static func formattedArchiveDate(_ date: Date) -> String {
-        date.formatted(date: .abbreviated, time: .omitted)
     }
 }

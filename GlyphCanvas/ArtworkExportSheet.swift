@@ -11,6 +11,13 @@ private enum ExportFormatTab: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    var symbol: String {
+        switch self {
+        case .png: "photo"
+        case .gif: "film"
+        }
+    }
+
     var title: String {
         switch self {
         case .png: return "PNG"
@@ -20,12 +27,14 @@ private enum ExportFormatTab: String, CaseIterable, Identifiable, Hashable {
 }
 
 struct ArtworkExportSheet: View {
+    @Environment(\.appTheme) private var theme
     let manifest: ArtworkManifest
     @Binding var isExporting: Bool
     let onChoosePNG: (ArtworkExportResolution) async -> Void
     let onChooseGIF: (GIFExportConfig) async -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab: ExportFormatTab = .png
     @State private var gifConfig = GIFExportConfig.default()
 
@@ -35,10 +44,11 @@ struct ArtworkExportSheet: View {
                 VStack(spacing: 0) {
                     Picker("Format", selection: $tab) {
                         ForEach(ExportFormatTab.allCases) { t in
-                            Text(t.title).tag(t)
+                            Label(t.title, systemImage: t.symbol).tag(t)
                         }
                     }
                     .pickerStyle(.segmented)
+                    .glyphHaptic(.selection, trigger: tab)
                     .padding(.horizontal)
                     .padding(.top, 8)
 
@@ -50,7 +60,11 @@ struct ArtworkExportSheet: View {
                             GIFExportPanel(manifest: manifest, config: $gifConfig)
                         }
                     }
+                    .id(tab)
+                    .transition(.opacity)
+                    .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change, value: tab)
                 }
+                .disabled(isExporting)
 
                 if isExporting {
                     Color.black.opacity(0.25)
@@ -60,20 +74,21 @@ struct ArtworkExportSheet: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
+            .background(theme.screenBackground)
             .navigationTitle("Export")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                    .disabled(isExporting)
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
+                        .labelStyle(.iconOnly)
+                        .help("Cancel")
+                        .disabled(isExporting)
                 }
                 if tab == .gif {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Export GIF") {
+                        Button("Export GIF", systemImage: "square.and.arrow.up") {
                             Task {
                                 isExporting = true
                                 await onChooseGIF(gifConfig)
@@ -85,12 +100,17 @@ struct ArtworkExportSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(isExporting)
+        .tint(theme.accent)
+        #if os(macOS)
+        .frame(minWidth: 420, idealWidth: 500, minHeight: 440)
+        #endif
     }
 
     private var pngList: some View {
         List {
             Section {
-                Text("Source: \(manifest.canvasWidth) × \(manifest.canvasHeight) px")
+                Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px", systemImage: "aspectratio")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -109,15 +129,17 @@ struct ArtworkExportSheet: View {
                                 .font(.headline)
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Image(systemName: "square.and.arrow.down")
-                                .foregroundStyle(.secondary)
-                                .opacity(isExporting ? 0.35 : 1)
+                            Image(systemName: "square.and.arrow.up")
+                                .foregroundStyle(theme.accent)
+                                .accessibilityHidden(true)
                         }
                     }
+                    .buttonStyle(GlyphButtonStyle())
                     .disabled(isExporting)
                 }
             }
         }
+        .scrollContentBackground(.hidden)
     }
 
     private func rowTitle(for preset: ArtworkExportResolution) -> String {

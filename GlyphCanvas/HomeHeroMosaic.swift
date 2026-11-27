@@ -72,7 +72,7 @@ struct HeroMosaicBackground: View {
                 Image(systemName: "character.textbox").renderingMode(.template)
             )
             var tinted = symbol
-            tinted.shading = .color(GalleryTheme.onAccentFill)
+            tinted.shading = .color(theme.onAccent)
             let side = size.width * 0.58
             context.draw(
                 tinted,

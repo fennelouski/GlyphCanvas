@@ -7,9 +7,6 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
-#if os(iOS)
-import UIKit
-#endif
 
 private struct ImportAdjustItem: Identifiable {
     let id = UUID()
@@ -19,7 +16,8 @@ private struct ImportAdjustItem: Identifiable {
 
 struct ContentView: View {
     @Environment(\.appTheme) private var theme
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AppStorage(GlyphCanvasStorageKey.baseCharacterSet) private var storedBaseCharacterSet = GlyphCanvasCharacterSetDefaults.baseString
     @AppStorage(GlyphCanvasStorageKey.stampSourceMode) private var storedStampSourceMode = StampSourceMode.characters.rawValue
@@ -35,10 +33,31 @@ struct ContentView: View {
     @ObservedObject var viewModel: AppViewModel
     @EnvironmentObject private var library: ArtworkLibrary
     var autoPresentImagePicker: Binding<Bool>? = nil
+    var jumpToReviewSection: Binding<Bool> = .constant(false)
 
     @State private var showStudioCanvasFullscreen = false
     @State private var importAdjustItem: ImportAdjustItem?
-    @State private var advancedExpanded = false
+    @State private var confirmedImport: ImportAdjustItem?
+    @State private var reviewExportAdvancedExpanded = false
+    @State private var setupExpanded = false
+    @State private var isDropTarget = false
+    @State private var isSaving = false
+    @State private var importError: String?
+    @State private var presetApplied = false
+    @State private var didApplyInitialPreset = false
+    #if DEBUG
+    @State private var didLoadDebugImage = false
+    #endif
+
+    init(
+        viewModel: AppViewModel,
+        autoPresentImagePicker: Binding<Bool>? = nil,
+        jumpToReviewSection: Binding<Bool> = .constant(false)
+    ) {
+        _viewModel = ObservedObject(wrappedValue: viewModel)
+        self.autoPresentImagePicker = autoPresentImagePicker
+        self.jumpToReviewSection = jumpToReviewSection
+    }
 
     var body: some View {
         studioRootWithSheets
@@ -47,15 +66,32 @@ struct ContentView: View {
     private var studioFramedLayout: some View {
         mainStudioLayout
             .background(theme.screenBackground.ignoresSafeArea())
+            .tint(theme.accent)
+            .task(id: presetApplied) {
+                guard presetApplied else { return }
+                do {
+                    try await Task.sleep(for: .seconds(2))
+                    presetApplied = false
+                } catch {}
+            }
+            .alert("Could not import image", isPresented: Binding(
+                get: { importError != nil },
+                set: { if !$0 { importError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importError ?? "")
+            }
             .onAppear {
                 applyStorageToViewModelOnAppear()
                 #if DEBUG
-                // Screenshot / UI-test hook: `-debugLoadImagePath /abs/path.jpg` loads an image without the picker.
-                if !viewModel.hasLoadedImage,
+                // UI-test and screenshot hook for loading a fixture directly.
+                if !didLoadDebugImage, !viewModel.hasLoadedImage,
                    let path = UserDefaults.standard.string(forKey: "debugLoadImagePath"),
                    let data = FileManager.default.contents(atPath: path),
-                   let cg = ImageProcessing.decodeCGImage(data: data) {
-                    viewModel.loadImage(cg, hints: ImportHints(imageData: data))
+                   let image = ImageProcessing.decodeCGImage(data: data) {
+                    didLoadDebugImage = true
+                    Task { await viewModel.loadImage(image, hints: ImportHints(imageData: data)) }
                 }
                 #endif
             }
@@ -142,52 +178,41 @@ struct ContentView: View {
             }
     }
 
-    private var studioRootWithObservers: some View {
-        studioWithViewModelObservers
-            .onChange(of: autoPresentImagePicker?.wrappedValue ?? false) { _, shouldPresent in
-                guard shouldPresent, let binding = autoPresentImagePicker else { return }
-                guard viewModel.hasLoadedImage else { return }
-                Task { @MainActor in
-                    await viewModel.beginNewImageSession(library: library)
-                    binding.wrappedValue = false
-                    await Task.yield()
-                    binding.wrappedValue = true
-                }
-            }
-    }
-
     @ViewBuilder
     private var studioRootWithSheets: some View {
         #if os(macOS)
-        studioRootWithObservers
-            .sheet(item: $importAdjustItem) { item in
-                ImportImageAdjustView(
-                    image: item.image,
-                    onCancel: { importAdjustItem = nil },
-                    onComplete: { cg in
-                        viewModel.loadImage(cg, hints: item.hints)
-                        importAdjustItem = nil
-                    }
-                )
-                .frame(minWidth: 560, minHeight: 520)
+        studioWithViewModelObservers
+            .sheet(item: $importAdjustItem, onDismiss: applyConfirmedImport) { item in
+                cropEditor(for: item)
+                    .frame(minWidth: 560, minHeight: 520)
             }
         #else
-        studioRootWithObservers
-            .fullScreenCover(item: $importAdjustItem) { item in
-                ImportImageAdjustView(
-                    image: item.image,
-                    onCancel: { importAdjustItem = nil },
-                    onComplete: { cg in
-                        viewModel.loadImage(cg, hints: item.hints)
-                        importAdjustItem = nil
-                    }
-                )
+        studioWithViewModelObservers
+            .fullScreenCover(item: $importAdjustItem, onDismiss: applyConfirmedImport) { item in
+                cropEditor(for: item)
             }
         #endif
     }
 
+    private func cropEditor(for item: ImportAdjustItem) -> some View {
+        ImportImageAdjustView(
+            image: item.image,
+            onCancel: { importAdjustItem = nil },
+            onComplete: { image in
+                confirmedImport = ImportAdjustItem(image: image, hints: item.hints)
+                importAdjustItem = nil
+            }
+        )
+    }
+
     private func stageImageForStudio(_ cg: CGImage, hints: ImportHints?) {
         importAdjustItem = ImportAdjustItem(image: cg, hints: hints)
+    }
+
+    private func applyConfirmedImport() {
+        guard let selection = confirmedImport else { return }
+        confirmedImport = nil
+        Task { await viewModel.loadImage(selection.image, hints: selection.hints, preservingIn: library) }
     }
 
     private func applyStorageToViewModelOnAppear() {
@@ -202,7 +227,10 @@ struct ContentView: View {
         viewModel.encodingComparisonMode = EncodingComparisonMode(rawValue: storedEncodingComparisonMode) ?? .perceptual
         viewModel.debugOptimizationOverlay = storedDebugOptimizationOverlay
         viewModel.colorFidelity = max(1.0, min(8.0, storedColorFidelity))
-        viewModel.applyStudioPresetFromSettings()
+        if !didApplyInitialPreset {
+            didApplyInitialPreset = true
+            viewModel.applyStudioPresetFromSettings()
+        }
     }
 
     private func recordAndPersistRecentStampSet() {
@@ -239,441 +267,489 @@ struct ContentView: View {
     }
 
     private var characterSetSummaryLine: String {
-        let stamps = viewModel.activeStamps
-        let preview = stamps.prefix(12).joined(separator: " ")
-        return stamps.count > 12 ? preview + " …" : preview
-    }
-
-    // MARK: - Layout
-
-    /// Side-by-side when there's room (iPad, Mac, unfolded iPhone Duo, landscape); otherwise preview pinned above controls.
-    private static func usesSideBySide(_ size: CGSize) -> Bool {
-        size.width >= 700 || size.width > size.height * 1.15
+        let trimmed = storedBaseCharacterSet.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.count > 36 ? String(trimmed.prefix(36)) + "…" : trimmed
     }
 
     private var mainStudioLayout: some View {
-        GeometryReader { geo in
-            if !viewModel.hasLoadedImage {
-                emptyStudioLayout
-            } else if Self.usesSideBySide(geo.size) {
-                HStack(spacing: 0) {
-                    canvasArea
-                        .padding(16)
-                    Divider()
-                    ScrollView {
-                        inspector.padding(16)
-                    }
-                    .frame(width: min(400, max(320, geo.size.width * 0.34)))
-                }
-            } else {
-                VStack(spacing: 0) {
-                    canvasArea
-                        .frame(height: min(geo.size.width, geo.size.height * 0.5))
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 8)
-                    Divider()
-                    ScrollView {
-                        inspector.padding(.horizontal, 16).padding(.vertical, 12)
-                    }
-                }
-            }
-        }
-        .onDrop(of: [UTType.image.identifier], isTargeted: nil) { providers in
-            handleDrop(providers)
-        }
-    }
+        GeometryReader { geometry in
+            let wide = geometry.size.width >= 850 && !dynamicTypeSize.isAccessibilitySize
+            let edge: CGFloat = wide ? 28 : 16
+            ScrollViewReader { proxy in
+                ScrollView {
+                    if viewModel.hasLoadedImage {
+                        let layout = wide
+                            ? AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+                            : AnyLayout(VStackLayout(spacing: 18))
+                        layout {
+                            VStack(spacing: 0) {
+                                sourcePanel
+                                encodingPanel
+                            }
+                            .frame(maxWidth: .infinity)
+                            .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16))
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
 
-    private var emptyStudioLayout: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                VStack(spacing: 14) {
-                    Image(systemName: "character.textbox")
-                        .font(.system(size: 52, weight: .regular))
-                        .foregroundStyle(theme.accent)
-                        .accessibilityHidden(true)
-                    Text("Start with a photo")
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(GalleryTheme.headline)
-                    Text("GlyphCanvas redraws it one character at a time. Change any setting and the artwork redraws immediately.")
-                        .font(.subheadline)
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(GalleryTheme.bodyMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    PlatformImagePicker(
-                        onImagePicked: { cg, hints in stageImageForStudio(cg, hints: hints) },
-                        autoPresentImagePicker: autoPresentImagePicker
-                    )
-                    .controlSize(.large)
-                    #if os(macOS)
-                    Text("or drop an image here")
-                        .font(.footnote)
-                        .foregroundStyle(GalleryTheme.hudDetail)
-                    #endif
+                            VStack(spacing: 12) {
+                                parameterPanel
+                                studioSetupPanel
+                                studioReviewExportAdvancedCard
+                            }
+                            .frame(width: wide ? 340 : nil)
+                        }
+                        .disabled(viewModel.isPreparingCanvas)
+                    } else {
+                        VStack(alignment: .leading, spacing: 24) {
+                            StudioEmptyStateView(
+                                onImagePicked: { cg, hints in stageImageForStudio(cg, hints: hints) },
+                                autoPresentImagePicker: autoPresentImagePicker
+                            )
+                            if viewModel.isPreparingCanvas {
+                                ProgressView("Preparing canvas…")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            if let message = viewModel.exportMessage {
+                                GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
+                            }
+                            studioSetupPanel
+                        }
+                        .padding(8)
+                        .disabled(viewModel.isPreparingCanvas)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16)
+                                .strokeBorder(theme.accent, lineWidth: 2)
+                                .opacity(isDropTarget ? 1 : 0)
+                                .allowsHitTesting(false)
+                        }
+                    }
                 }
-                .padding(.vertical, 32)
-                .padding(.horizontal, 20)
+                .contentMargins(.horizontal, edge, for: .scrollContent)
+                .contentMargins(.vertical, 18, for: .scrollContent)
+                .glyphScrollEdges()
+                .frame(maxWidth: 1240)
                 .frame(maxWidth: .infinity)
-                .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                glyphsSection
+                .onChange(of: jumpToReviewSection.wrappedValue) { _, shouldJump in
+                    guard shouldJump else { return }
+                    jumpToReviewSection.wrappedValue = false
+                    guard viewModel.hasLoadedImage else { return }
+                    reviewExportAdvancedExpanded = true
+                    withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
+                        proxy.scrollTo("studioReviewSection", anchor: .top)
+                    }
+                }
             }
-            .frame(maxWidth: 560)
-            .padding(16)
-            .frame(maxWidth: .infinity)
+        }
+        .animation(GlyphMotion.fade, value: isDropTarget)
+        .onDrop(of: [UTType.image.identifier], isTargeted: $isDropTarget, perform: handleDrop)
+        .onChange(of: viewModel.imageImportError) { _, error in
+            if let error { importError = error }
         }
     }
 
-    // MARK: - Canvas
+    private var studioSetupPanel: some View {
+        StudioSectionCard {
+            GlyphDisclosure(title: "Stamps & encoding", symbol: "textformat", isExpanded: $setupExpanded) {
+                VStack(alignment: .leading, spacing: 12) {
+                    NavigationLink(value: StudioRoute.characterSetEditor) {
+                        HStack {
+                            Label("Edit stamps", systemImage: "character.cursor.ibeam")
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    .buttonStyle(GlyphButtonStyle())
 
-    private var canvasArea: some View {
-        VStack(spacing: 10) {
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(theme.canvasBackdrop)
+                    if !characterSetSummaryLine.isEmpty {
+                        Text(characterSetSummaryLine)
+                            .font(.subheadline.monospaced())
+                            .foregroundStyle(GalleryTheme.bodyMuted)
+                            .lineLimit(2)
+                    }
+                    if viewModel.showsCharacterSetFallbackNotice {
+                        Label("Using default stamps", systemImage: "exclamationmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(GalleryTheme.bodyMuted)
+                    }
+                    Picker("Case filter", selection: caseModeBinding) {
+                        ForEach(CharacterCaseMode.allCases, id: \.self) { mode in
+                            Image(systemName: mode.sfSymbolName)
+                                .tag(mode)
+                                .accessibilityLabel(mode.accessibilityLabel)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .glyphHaptic(.selection, trigger: caseModeBinding.wrappedValue)
+
+                    Picker(selection: $viewModel.optimizationMode) {
+                        Text("Greedy").tag(OptimizationMode.greedy)
+                        Text("Evolutionary").tag(OptimizationMode.genetic)
+                    } label: {
+                        Label("Optimization", systemImage: "point.3.connected.trianglepath.dotted")
+                    }
+                    .glyphHaptic(.selection, trigger: viewModel.optimizationMode)
+
+                    Picker(selection: $viewModel.encodingComparisonMode) {
+                        Text(EncodingComparisonMode.perceptual.displayLabel).tag(EncodingComparisonMode.perceptual)
+                        Text(EncodingComparisonMode.edges.displayLabel).tag(EncodingComparisonMode.edges)
+                    } label: {
+                        Label("Match by", systemImage: "scope")
+                    }
+                    .glyphHaptic(.selection, trigger: viewModel.encodingComparisonMode)
+                }
+            }
+        }
+    }
+
+    private var sourcePanel: some View {
+        let ratio = viewModel.displayImage.map {
+            CGFloat($0.width) / CGFloat(max(1, $0.height))
+        } ?? 1
+        return GalleryTheme.plate
+            .aspectRatio(max(0.86, min(1.7, ratio)), contentMode: .fit)
+            .overlay {
                 if let image = viewModel.displayImage {
                     StudioMosaicInteractiveCanvas(
                         displayImage: image,
                         sourceOverlay: viewModel.sourceImageForOverlay,
                         showSourceOverlay: viewModel.showSourceOverlay,
-                        imagePadding: 10,
+                        imagePadding: 8,
                         recentGlyphs: viewModel.recentVisibleGlyphs,
-                        onRequestFullscreen: { showStudioCanvasFullscreen = true }
+                        onCanvasTap: { showStudioCanvasFullscreen = true }
                     )
+                } else {
+                    ProgressView()
+                        .tint(.white)
+                        .accessibilityLabel("Preparing canvas")
                 }
-                statusPill.padding(10)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Artwork preview")
-            transportBar
-        }
+            .overlay(alignment: .topTrailing) {
+                GlyphIconAction(title: "Full screen", symbol: "arrow.up.left.and.arrow.down.right") {
+                    showStudioCanvasFullscreen = true
+                }
+                .disabled(viewModel.displayImage == nil)
+                .padding(10)
+            }
+            .overlay {
+                if viewModel.isPreparingCanvas {
+                    ProgressView("Preparing canvas…")
+                        .foregroundStyle(.white)
+                        .tint(.white)
+                        .padding(16)
+                        .background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
+            .overlay {
+                Rectangle()
+                    .strokeBorder(theme.accent, lineWidth: 2)
+                    .opacity(isDropTarget ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
         #if os(iOS)
-        .fullScreenCover(isPresented: $showStudioCanvasFullscreen) { fullscreenCanvas }
+        .fullScreenCover(isPresented: $showStudioCanvasFullscreen) {
+            Group {
+                if let image = viewModel.displayImage {
+                    StudioMosaicFullscreenShell(
+                        displayImage: image,
+                        sourceOverlay: viewModel.sourceImageForOverlay,
+                        showSourceOverlay: viewModel.showSourceOverlay,
+                        recentGlyphs: viewModel.recentVisibleGlyphs,
+                        isPresented: $showStudioCanvasFullscreen
+                    )
+                } else {
+                    Color.clear
+                        .onAppear { showStudioCanvasFullscreen = false }
+                }
+            }
+        }
         #else
-        .sheet(isPresented: $showStudioCanvasFullscreen) { fullscreenCanvas.frame(minWidth: 720, minHeight: 560) }
+        .sheet(isPresented: $showStudioCanvasFullscreen) {
+            if let image = viewModel.displayImage {
+                StudioMosaicFullscreenShell(
+                    displayImage: image,
+                    sourceOverlay: viewModel.sourceImageForOverlay,
+                    showSourceOverlay: viewModel.showSourceOverlay,
+                    recentGlyphs: viewModel.recentVisibleGlyphs,
+                    isPresented: $showStudioCanvasFullscreen
+                )
+            }
+        }
         #endif
     }
 
-    @ViewBuilder
-    private var fullscreenCanvas: some View {
-        if let image = viewModel.displayImage {
-            StudioMosaicFullscreenShell(
-                displayImage: image,
-                sourceOverlay: viewModel.sourceImageForOverlay,
-                showSourceOverlay: viewModel.showSourceOverlay,
-                recentGlyphs: viewModel.recentVisibleGlyphs,
-                isPresented: $showStudioCanvasFullscreen
-            )
-        } else {
-            Color.clear.onAppear { showStudioCanvasFullscreen = false }
+    private var parameterPanel: some View {
+        StudioSectionCard {
+            VStack(alignment: .leading, spacing: 16) {
+                GlyphSectionHeading(title: "Tune the mosaic", symbol: "slider.horizontal.3")
+
+                StudioParameterSlider(title: "Region size", symbol: "square.grid.3x3", value: $viewModel.regionSize,
+                                      range: 4...24, step: 1)
+                StudioParameterSlider(title: "Encoding speed", symbol: "speedometer", value: $viewModel.iterationsPerSecond,
+                                      range: 1...300, step: 1)
+                StudioParameterSlider(title: "Glyph size", symbol: "textformat.size", value: $viewModel.averageFontSize,
+                                      range: 6...24, step: 0.5)
+                StudioParameterSlider(title: "Color fidelity", symbol: "paintpalette", value: colorFidelityBinding,
+                                      range: 1...8, step: 1)
+
+                HStack(spacing: 8) {
+                    GlyphIconAction(title: "Reset mosaic", symbol: "arrow.counterclockwise") {
+                        Task { await viewModel.reset() }
+                    }
+                    .disabled(viewModel.isPreparingCanvas)
+                    GlyphIconAction(title: "Apply tuning preset", symbol: presetApplied ? "checkmark" : "wand.and.stars") {
+                        viewModel.applyStudioPresetFromSettings()
+                        presetApplied = true
+                    }
+                    .accessibilityValue(presetApplied ? "Applied" : "")
+                }
+            }
         }
     }
 
-    private var statusText: LocalizedStringKey {
-        if viewModel.isPlayingBack { return "Replaying" }
-        if viewModel.isRunning { return "Drawing" }
-        if viewModel.playbackIndex < viewModel.glyphHistory.count { return "Scrubbing" }
-        return "Paused"
+    private var encodingPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            StudioTransportLayout {
+                transport
+                canvasStatus
+            }
+            if !reviewExportAdvancedExpanded, let message = viewModel.exportMessage {
+                GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
+            }
+        }
+        .padding(12)
     }
 
-    private var statusPill: some View {
+    private var transport: some View {
         HStack(spacing: 6) {
-            Circle()
-                .fill(viewModel.isRunning || viewModel.isPlayingBack ? Color.green : Color.orange)
-                .frame(width: 7, height: 7)
-            Text(statusText)
-            Text("·")
-            Text("\(viewModel.glyphCount) glyphs")
-                .monospacedDigit()
-        }
-        .font(.caption.weight(.medium))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(.regularMaterial, in: Capsule())
-        .accessibilityElement(children: .combine)
-    }
-
-    private var scrubBinding: Binding<Double> {
-        Binding(
-            get: { Double(min(max(0, viewModel.playbackIndex), viewModel.glyphHistory.count)) },
-            set: { viewModel.setTimelinePlaybackIndex(Int($0.rounded())) }
-        )
-    }
-
-    /// Play/pause encoding, replay the drawing, and scrub through history — always next to the preview.
-    private var transportBar: some View {
-        let count = viewModel.glyphHistory.count
-        let atLiveEdge = viewModel.playbackIndex == count
-        return HStack(spacing: 10) {
-            Button {
-                if viewModel.isPlayingBack {
-                    viewModel.togglePlayback(library: library)
-                } else if viewModel.isRunning {
-                    Task { await viewModel.pauseEncodingAndSuppressAutostart() }
-                } else if atLiveEdge {
-                    viewModel.start()
+            GlyphIconAction(title: viewModel.isRunning ? "Pause encoding" : "Start encoding",
+                            symbol: viewModel.isRunning ? "pause.fill" : "play.fill", surface: .filled) {
+                if viewModel.isRunning {
+                    Task { await viewModel.pause() }
                 } else {
+                    viewModel.start()
+                }
+            }
+            .disabled(viewModel.isPreparingCanvas || viewModel.playbackIndex != viewModel.glyphHistory.count)
+
+            GlyphIconAction(title: "Stop", symbol: "stop.fill") {
+                if viewModel.isPlayingBack {
+                    viewModel.stopTimeline()
+                } else {
+                    Task { await viewModel.pauseEncodingAndSuppressAutostart() }
+                }
+            }
+            .disabled(!viewModel.isPlayingBack && !viewModel.isRunning)
+
+            GlyphIconAction(title: "Restart animation", symbol: "arrow.counterclockwise") {
+                Task { await viewModel.restartAnimation(library: library) }
+            }
+            .disabled(viewModel.isPreparingCanvas)
+
+            PlatformImagePicker(onImagePicked: stageImageForStudio,
+                                autoPresentImagePicker: autoPresentImagePicker, iconOnly: true)
+                .disabled(viewModel.isPreparingCanvas)
+        }
+    }
+
+    private var canvasStatus: some View {
+        let running = viewModel.isRunning
+        let playing = viewModel.isPlayingBack
+        return VStack(alignment: .leading, spacing: 4) {
+            Label {
+                Text(playing ? "Playing" : running ? "Encoding" : viewModel.isStopped ? "Stopped" : "Paused")
+            } icon: {
+                Image(systemName: playing ? "play.rectangle" : running ? "waveform" : "pause.circle")
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(running || playing ? GalleryTheme.success : GalleryTheme.bodyMuted)
+            .contentTransition(.opacity)
+            .animation(GlyphMotion.fade, value: running)
+            .animation(GlyphMotion.fade, value: playing)
+
+            Label {
+                Text(viewModel.glyphCount, format: .number)
+                    .monospacedDigit()
+            } icon: {
+                Image(systemName: "textformat")
+            }
+            .accessibilityLabel("Glyph count")
+            .accessibilityValue(viewModel.glyphCount.formatted())
+            .font(.caption)
+            .foregroundStyle(GalleryTheme.bodyMuted)
+        }
+    }
+
+    private var studioReviewExportAdvancedCard: some View {
+        StudioSectionCard {
+            GlyphDisclosure(title: "Timeline & export", symbol: "film", isExpanded: $reviewExportAdvancedExpanded) {
+                reviewExportAdvancedContent
+            }
+        }
+        .id("studioReviewSection")
+    }
+
+    @ViewBuilder
+    private var reviewExportAdvancedContent: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                GlyphIconAction(title: "Export PNG",
+                                symbol: viewModel.isExportingPNG ? "hourglass" : "square.and.arrow.up",
+                                surface: .filled) {
+                    viewModel.exportPNG(library: library)
+                }
+                .disabled(viewModel.displayImage == nil || viewModel.isExportingPNG)
+                GlyphIconAction(title: "Save to gallery", symbol: isSaving ? "hourglass" : "tray.and.arrow.down") {
+                    isSaving = true
                     Task {
-                        await viewModel.continueGenerationFromCurrentFrame()
-                        viewModel.start()
+                        await viewModel.saveArtworkToLibrary(library: library)
+                        isSaving = false
                     }
                 }
-            } label: {
-                Image(systemName: viewModel.isRunning || viewModel.isPlayingBack ? "pause.fill" : "play.fill")
-                    .frame(width: 22, height: 22)
+                .disabled(isSaving || viewModel.isPreparingCanvas)
+                .accessibilityIdentifier("studio.saveArtwork")
+                GlyphRevealStyleMenu()
+                if isSaving || viewModel.isExportingPNG {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityLabel(isSaving ? "Saving artwork" : "Exporting PNG")
+                }
+                Spacer(minLength: 0)
             }
-            .buttonStyle(.borderedProminent)
-            .keyboardShortcut(.space, modifiers: [])
-            .accessibilityLabel(viewModel.isRunning || viewModel.isPlayingBack ? "Pause" : (atLiveEdge ? "Draw" : "Continue drawing from here"))
-
-            Button {
-                viewModel.restartAnimation(library: library)
-            } label: {
-                Image(systemName: "arrow.counterclockwise")
-                    .frame(width: 22, height: 22)
+            if let message = viewModel.exportMessage {
+                GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
             }
-            .buttonStyle(.bordered)
-            .disabled(count == 0)
-            .accessibilityLabel("Replay drawing")
-
-            GlyphRevealStyleMenu()
 
             Group {
-                if count > 0 {
-                    Slider(value: scrubBinding, in: 0...Double(count), step: 1)
-                } else {
-                    // `step: 1` with `0...0` trips SwiftUI's Slider preconditions.
-                    Slider(value: .constant(0), in: 0...1).disabled(true)
-                }
-            }
-            .accessibilityLabel("Timeline")
-            .accessibilityValue("Glyph \(min(viewModel.playbackIndex, count)) of \(count)")
-        }
-    }
-
-    // MARK: - Inspector
-
-    private var inspector: some View {
-        VStack(spacing: 14) {
-            if let msg = viewModel.exportMessage {
-                Label(msg, systemImage: "checkmark.circle")
-                    .font(.footnote)
-                    .foregroundStyle(GalleryTheme.bodyMuted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            lookSection
-            glyphsSection
-            speedSection
-            actionsSection
-        }
-    }
-
-    private var lookSection: some View {
-        StudioSectionCard(title: "Look") {
-            Picker("Style", selection: $viewModel.encodingComparisonMode) {
-                Text("Match color").tag(EncodingComparisonMode.perceptual)
-                Text("Trace edges").tag(EncodingComparisonMode.edges)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .accessibilityLabel("Style")
-
-            StudioParameterSlider(
-                title: "Detail",
-                value: $viewModel.regionSize,
-                range: 4...24,
-                step: 1,
-                leftLabel: "Fine",
-                rightLabel: "Bold"
-            )
-            StudioParameterSlider(
-                title: "Glyph size",
-                value: $viewModel.averageFontSize,
-                range: 6...24,
-                step: 0.5,
-                leftLabel: "Small",
-                rightLabel: "Large",
-                format: "%.1f pt"
-            )
-            StudioParameterSlider(
-                title: "Color",
-                value: colorFidelityBinding,
-                range: 1...8,
-                step: 1,
-                leftLabel: "Posterized",
-                rightLabel: "True color"
-            )
-            Toggle("Show original underneath", isOn: $viewModel.showSourceOverlay)
-                .font(.subheadline)
-        }
-    }
-
-    private var glyphsSection: some View {
-        StudioSectionCard(title: "Glyphs") {
-            NavigationLink(value: StudioRoute.characterSetEditor) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(characterSetSummaryLine)
-                            .font(.system(.body, design: .monospaced))
-                            .foregroundStyle(GalleryTheme.headline)
-                            .lineLimit(1)
-                        Text(viewModel.stampSourceMode == .words ? "\(viewModel.activeStamps.count) words" : "\(viewModel.activeStamps.count) characters")
-                            .font(.caption)
-                            .foregroundStyle(GalleryTheme.bodyMuted)
-                    }
-                    Spacer(minLength: 0)
-                    Text("Edit")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(theme.accent)
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(GalleryTheme.hudDetail)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Edit glyphs")
-
-            if viewModel.showsCharacterSetFallbackNotice {
-                Text("Nothing usable in this input; using the default set.")
-                    .font(.caption)
-                    .foregroundStyle(GalleryTheme.bodyMuted)
-            }
-
-            if viewModel.stampSourceMode == .characters {
-                Picker("Letter case", selection: caseModeBinding) {
-                    ForEach(CharacterCaseMode.allCases, id: \.self) { mode in
-                        Image(systemName: mode.sfSymbolName)
-                            .tag(mode)
-                            .accessibilityLabel(mode.accessibilityLabel)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityLabel("Letter case")
-            }
-        }
-    }
-
-    private var speedSection: some View {
-        StudioSectionCard(title: "Drawing") {
-            StudioParameterSlider(
-                title: "Speed",
-                value: $viewModel.iterationsPerSecond,
-                range: 1...300,
-                step: 1,
-                leftLabel: "Slow",
-                rightLabel: "Fast",
-                format: "%.0f/s"
-            )
-            StudioParameterSlider(
-                title: "Replay speed",
-                value: $viewModel.playbackGlyphsPerSecond,
-                range: 1...120,
-                step: 1,
-                leftLabel: "Slow",
-                rightLabel: "Fast",
-                format: "%.0f/s"
-            )
-            Picker("Method", selection: $viewModel.optimizationMode) {
-                Text("Quick").tag(OptimizationMode.greedy)
-                Text("Evolutionary").tag(OptimizationMode.genetic)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityLabel("Method")
-
-            DisclosureGroup("Advanced", isExpanded: $advancedExpanded) {
-                VStack(spacing: 14) {
-                    if viewModel.optimizationMode == .greedy {
-                        StudioParameterSlider(
-                            title: "Candidates per glyph",
-                            value: $viewModel.candidateCount,
-                            range: 2...12,
-                            step: 1,
-                            leftLabel: "Faster",
-                            rightLabel: "Better fit"
-                        )
-                    } else {
-                        StudioParameterSlider(
-                            title: "Population",
-                            value: $viewModel.geneticPopulation,
-                            range: 12...24,
-                            step: 1,
-                            leftLabel: "Faster",
-                            rightLabel: "Wider search"
-                        )
-                        StudioParameterSlider(
-                            title: "Generations",
-                            value: $viewModel.geneticGenerations,
-                            range: 5...15,
-                            step: 1,
-                            leftLabel: "Faster",
-                            rightLabel: "Better fit"
-                        )
-                        StudioParameterSlider(
-                            title: "Max evaluations",
-                            value: $viewModel.geneticMaxEvaluations,
-                            range: 32...256,
-                            step: 8,
-                            leftLabel: "Faster",
-                            rightLabel: "Better fit"
-                        )
-                    }
-                    Toggle("Show optimization details", isOn: $viewModel.debugOptimizationOverlay)
-                        .font(.subheadline)
-                    if viewModel.debugOptimizationOverlay {
-                        OptimizationDebugPanel(viewModel: viewModel)
-                    }
-                }
-                .padding(.top, 10)
-            }
-            .font(.subheadline)
-        }
-    }
-
-    private var actionsSection: some View {
-        VStack(spacing: 10) {
-            Button {
-                Task { await viewModel.saveArtworkToLibrary(library: library) }
-            } label: {
-                Label("Save to Gallery", systemImage: "square.and.arrow.down")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-
-            HStack(spacing: 10) {
-                Button {
-                    viewModel.exportPNG(library: library)
-                } label: {
-                    Label("Export PNG", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
-                }
-                .disabled(viewModel.displayImage == nil)
-
-                PlatformImagePicker(
-                    onImagePicked: { cg, hints in stageImageForStudio(cg, hints: hints) },
-                    title: "New Image",
-                    prominent: false
+                let cap = max(0, viewModel.glyphHistory.count)
+                let scrubBinding = Binding<Double>(
+                    get: {
+                        let c = max(0, viewModel.glyphHistory.count)
+                        return Double(min(max(0, viewModel.playbackIndex), c))
+                    },
+                    set: { viewModel.setTimelinePlaybackIndex(Int($0.rounded())) }
                 )
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("\(min(max(0, viewModel.playbackIndex), cap)) / \(cap)", systemImage: "film")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(GalleryTheme.bodyMuted)
+                        .accessibilityLabel("Timeline position")
+                        .accessibilityValue("\(viewModel.playbackIndex) of \(cap)")
+                    Group {
+                        if cap > 0 {
+                            Slider(
+                                value: scrubBinding,
+                                in: 0...Double(cap),
+                                step: 1
+                            )
+                        } else {
+                            // `step: 1` with `0...0` trips SwiftUI's Slider preconditions.
+                            Slider(value: scrubBinding, in: 0...0)
+                        }
+                    }
+                    .disabled(cap == 0)
+                    .accessibilityLabel("Scrub timeline")
+                    HStack(spacing: 6) {
+                        GlyphIconAction(title: viewModel.isPlayingBack ? "Pause playback" : "Play timeline",
+                                        symbol: viewModel.isPlayingBack ? "pause.fill" : "play.fill") {
+                            viewModel.togglePlayback(library: library)
+                        }
+                        .disabled(!viewModel.hasLoadedImage || viewModel.glyphHistory.isEmpty)
 
-            Button("Reset settings", systemImage: "arrow.uturn.backward") {
-                viewModel.reset()
+                        GlyphIconAction(title: "Stop playback", symbol: "stop.fill") {
+                            viewModel.stopTimeline()
+                        }
+                        .disabled(!viewModel.hasLoadedImage || viewModel.glyphHistory.isEmpty)
+
+                        GlyphIconAction(title: "Continue from here", symbol: "arrow.branch") {
+                            Task { await viewModel.continueGenerationFromCurrentFrame() }
+                        }
+                        .disabled(!viewModel.hasLoadedImage || viewModel.glyphHistory.isEmpty)
+                        Spacer()
+                    }
+                    SliderRow(
+                        title: "Playback glyphs/s",
+                        value: $viewModel.playbackGlyphsPerSecond,
+                        range: 1...120,
+                        step: 1
+                    )
+                    .disabled(!viewModel.hasLoadedImage || viewModel.glyphHistory.isEmpty)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.footnote)
-            .buttonStyle(.borderless)
-            .padding(.top, 4)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { encodingMetrics }
+                VStack(alignment: .leading, spacing: 5) { encodingMetrics }
+            }
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(GalleryTheme.bodyMuted)
+
+            Toggle(isOn: $viewModel.showSourceOverlay) {
+                Label("Source overlay", systemImage: "square.on.square")
+            }
+            .glyphHaptic(.selection, trigger: viewModel.showSourceOverlay)
+
+            Toggle(isOn: $viewModel.debugOptimizationOverlay) {
+                Label("Optimization debug", systemImage: "ladybug")
+            }
+            .glyphHaptic(.selection, trigger: viewModel.debugOptimizationOverlay)
+
+            if viewModel.debugOptimizationOverlay, viewModel.hasLoadedImage {
+                OptimizationDebugPanel(viewModel: viewModel)
+            }
+
+            SliderRow(
+                title: "Candidates (greedy)",
+                value: $viewModel.candidateCount,
+                range: 2...12,
+                step: 1
+            )
+
+            if viewModel.optimizationMode == .genetic {
+                SliderRow(
+                    title: "GA population",
+                    value: $viewModel.geneticPopulation,
+                    range: 12...24,
+                    step: 1
+                )
+                SliderRow(
+                    title: "GA generations",
+                    value: $viewModel.geneticGenerations,
+                    range: 5...15,
+                    step: 1
+                )
+                SliderRow(
+                    title: "Max evals / region",
+                    value: $viewModel.geneticMaxEvaluations,
+                    range: 32...256,
+                    step: 8
+                )
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var encodingMetrics: some View {
+        Label("\(viewModel.iterationCount) iterations", systemImage: "arrow.trianglehead.clockwise")
+        Label("\(viewModel.measuredIterationsPerSecond, format: .number.precision(.fractionLength(1))) /s",
+              systemImage: "speedometer")
+            .accessibilityHint("Measured encoding speed")
     }
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
-        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else {
+        guard !viewModel.isPreparingCanvas, let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else {
             return false
         }
         provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-            guard let data, let image = ImageProcessing.decodeCGImage(data: data) else { return }
+            guard let data, let image = ImageProcessing.decodeCGImage(data: data) else {
+                Task { @MainActor in
+                    importError = String(localized: "Choose another image and try again.")
+                }
+                return
+            }
             Task { @MainActor in
                 stageImageForStudio(image, hints: ImportHints(imageData: data))
             }
@@ -725,7 +801,19 @@ private struct OptimizationDebugPanel: View {
     }
 }
 
+private struct SliderRow: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+
+    var body: some View {
+        StudioParameterSlider(title: LocalizedStringKey(title), symbol: "slider.horizontal.3",
+                              value: $value, range: range, step: step)
+    }
+}
+
 #Preview {
-    ContentView(viewModel: AppViewModel())
+    ContentView(viewModel: AppViewModel(), jumpToReviewSection: .constant(false))
         .environmentObject(ArtworkLibrary())
 }

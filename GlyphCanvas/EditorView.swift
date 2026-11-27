@@ -11,10 +11,20 @@ import UIKit
 /// Owns a fresh `AppViewModel` per session; optionally restores a saved artwork.
 struct EditorView: View {
     @Environment(\.appTheme) private var theme
+    #if os(macOS)
+    private static let studioToolbarTrailingPlacement = ToolbarItemPlacement.primaryAction
+    #else
+    private static let studioToolbarTrailingPlacement = ToolbarItemPlacement.topBarTrailing
+    #endif
+
     let resumeArtworkID: UUID?
     var autoPresentImagePicker: Binding<Bool>? = nil
+    /// When set (e.g. Studio tab), toolbar matches phone mock: grid → Gallery, sliders → controls.
+    var mainTab: Binding<MainTab>? = nil
 
     @StateObject private var viewModel = AppViewModel()
+    @State private var jumpToReviewSection = false
+    @State private var didRestore = false
     @EnvironmentObject private var library: ArtworkLibrary
     @Environment(\.scenePhase) private var scenePhase
 
@@ -25,8 +35,36 @@ struct EditorView: View {
     #endif
 
     var body: some View {
-        ContentView(viewModel: viewModel, autoPresentImagePicker: autoPresentImagePicker)
+        ContentView(viewModel: viewModel, autoPresentImagePicker: autoPresentImagePicker, jumpToReviewSection: $jumpToReviewSection)
+            .disabled(resumeArtworkID != nil && !didRestore)
+            .overlay {
+                if resumeArtworkID != nil && !didRestore {
+                    ProgressView("Opening mosaic…")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(theme.screenBackground)
+                }
+            }
             .navigationTitle("Studio")
+            .toolbar {
+                if viewModel.hasLoadedImage {
+                    ToolbarItem(placement: Self.studioToolbarTrailingPlacement) {
+                        Button("Timeline & export", systemImage: "film") {
+                            jumpToReviewSection = true
+                        }
+                        .labelStyle(.iconOnly)
+                        .help("Timeline & export")
+                    }
+                }
+                if mainTab == nil {
+                    ToolbarItem(placement: Self.studioToolbarTrailingPlacement) {
+                        NavigationLink(value: StudioRoute.profile) {
+                            Label("Settings", systemImage: "gearshape")
+                                .labelStyle(.iconOnly)
+                        }
+                        .help("Settings")
+                    }
+                }
+            }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -42,6 +80,7 @@ struct EditorView: View {
             .task(id: resumeArtworkID) {
                 guard let id = resumeArtworkID else { return }
                 await viewModel.restoreArtwork(id: id, library: library)
+                didRestore = true
             }
             .onAppear {
                 viewModel.galleryLibrary = library

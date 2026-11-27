@@ -1,42 +1,70 @@
-//
-//  GalleryTheme.swift
-//  GlyphCanvas
-//
-
 import SwiftUI
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #elseif os(macOS)
 import AppKit
 #endif
 
 enum GalleryTheme {
-    // Theme-dependent colors (backgrounds, surfaces, accent) live on `AppTheme`;
-    // read them via `@Environment(\.appTheme)` so views redraw when the theme changes.
-
-    /// Label on filled accent buttons.
-    static let onAccentFill = Color.adaptive(light: .white, dark: Color(red: 0.05, green: 0.12, blue: 0.28))
-    static let headline = Color.adaptive(light: .black, dark: .white)
-    static let bodyMuted = Color.adaptive(light: Color.black.opacity(0.6), dark: Color.white.opacity(0.7))
-    static let secondaryButtonFill = Color.adaptive(light: Color.black.opacity(0.06), dark: Color.white.opacity(0.1))
-    static let hudDetail = Color.adaptive(light: Color.black.opacity(0.45), dark: Color.white.opacity(0.5))
-    static let hudAccent = Color(red: 0.92, green: 0.38, blue: 0.32)
-    static let studioStatusRed = Color(red: 1.0, green: 92.0 / 255.0, blue: 92.0 / 255.0)
-    static let studioStroke = Color.adaptive(light: Color.black.opacity(0.15), dark: Color.white.opacity(0.18))
+    static let cardSurface = Color.adaptive(0xFFFCF6, 0x211D29)
+    static let headline = Color.adaptive(0x24202B, 0xF8F2FD)
+    static let bodyMuted = Color.adaptive(0x61586D, 0xBFB2CB)
+    static let accentFill = Color.adaptive(0x5831AB, 0xCEB6FF)
+    static let onAccentFill = Color.adaptive(0xFFFFFF, 0x24143F)
+    static let secondaryButtonFill = Color.adaptive(0xECE5F8, 0x342641)
+    static let studioStroke = Color.adaptive(0xDCD2E7, 0x463B51)
+    static let success = Color.adaptive(0x326340, 0xBBE494)
+    static let settingsDanger = Color.adaptive(0xA23342, 0xFFA0A7)
+    static let plate = Color(rgb: 0x1D142A)
 
     static var marketingVersion: String {
-        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        return v ?? "1.0"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+    }
+}
+
+extension Color {
+    fileprivate init(rgb: UInt32) {
+        self.init(red: Double((rgb >> 16) & 255) / 255,
+                  green: Double((rgb >> 8) & 255) / 255,
+                  blue: Double(rgb & 255) / 255)
     }
 
-    /// Danger accent (#F85149).
-    static let settingsDanger = Color(red: 248.0 / 255.0, green: 81.0 / 255.0, blue: 73.0 / 255.0)
+    fileprivate static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
+        #if os(iOS) || os(visionOS)
+        return Color(uiColor: UIColor { traits in
+            UIColor(Color(rgb: traits.userInterfaceStyle == .dark ? dark : light))
+        })
+        #elseif os(macOS)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return NSColor(Color(rgb: isDark ? dark : light))
+        })
+        #endif
+    }
+
+    /// Produces a `Color` that resolves to `light` or `dark` based on the current
+    /// system color scheme, so the app can follow the user's iOS/macOS appearance
+    /// setting instead of being hardcoded to one palette.
+    static func adaptive(light: Color, dark: Color) -> Color {
+        #if os(iOS) || os(visionOS)
+        return Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+        })
+        #elseif os(macOS)
+        return Color(NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return isDark ? NSColor(dark) : NSColor(light)
+        })
+        #else
+        return dark
+        #endif
+    }
 }
 
 // MARK: - Selectable themes
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    case aurora, sunset, ocean, meadow, graphite
+    case printStudio, aurora, sunset, ocean, meadow, graphite
 
     var id: String { rawValue }
 
@@ -44,6 +72,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .printStudio: "Print Studio"
         case .aurora: "Aurora"
         case .sunset: "Sunset"
         case .ocean: "Ocean"
@@ -65,6 +94,10 @@ enum AppTheme: String, CaseIterable, Identifiable {
     private var palette: Palette {
         let c = Self.rgb
         switch self {
+        case .printStudio:
+            return Palette(darkTop: c(23, 20, 29), darkBottom: c(23, 20, 29),
+                           lightTop: c(245, 242, 236), lightBottom: c(245, 242, 236),
+                           darkAccent: c(206, 182, 255), lightAccent: c(88, 49, 171))
         case .aurora:
             return Palette(darkTop: c(64, 30, 120), darkBottom: c(10, 82, 96),
                            lightTop: c(236, 226, 255), lightBottom: c(214, 246, 240),
@@ -100,9 +133,20 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     /// Cards float on the gradient as frosted tints rather than opaque grey slabs.
     var cardSurface: Color {
-        self == .graphite
+        if self == .printStudio { return GalleryTheme.cardSurface }
+        return self == .graphite
             ? .adaptive(light: Color(white: 0.93), dark: Color(white: 26.0 / 255))
             : .adaptive(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.11))
+    }
+
+    var onAccent: Color {
+        guard self != .printStudio else { return GalleryTheme.onAccentFill }
+        return .adaptive(light: .white, dark: GalleryTheme.plate)
+    }
+
+    var secondaryButtonFill: Color {
+        guard self != .printStudio else { return GalleryTheme.secondaryButtonFill }
+        return .adaptive(light: palette.lightAccent.opacity(0.12), dark: palette.darkAccent.opacity(0.16))
     }
 
     /// Backdrop behind the live canvas.
@@ -112,34 +156,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
 }
 
 private struct AppThemeKey: EnvironmentKey {
-    static let defaultValue = AppTheme.aurora
+    static let defaultValue = AppTheme.printStudio
 }
 
 extension EnvironmentValues {
     var appTheme: AppTheme {
         get { self[AppThemeKey.self] }
         set { self[AppThemeKey.self] = newValue }
-    }
-}
-
-// MARK: - Adaptive color support
-
-extension Color {
-    /// Produces a `Color` that resolves to `light` or `dark` based on the current
-    /// system color scheme, so the app can follow the user's iOS/macOS appearance
-    /// setting instead of being hardcoded to one palette.
-    static func adaptive(light: Color, dark: Color) -> Color {
-        #if os(iOS)
-        return Color(UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
-        })
-        #elseif os(macOS)
-        return Color(NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            return isDark ? NSColor(dark) : NSColor(light)
-        })
-        #else
-        return dark
-        #endif
     }
 }

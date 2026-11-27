@@ -19,6 +19,8 @@ final class ArtworkLibrary: ObservableObject {
     static let indexFilename = "artworks-index.json"
 
     @Published private(set) var entries: [ArtworkIndexEntry] = []
+    private var imageRevisions: [UUID: UUID] = [:]
+    private var reloadRevision = UUID()
 
     private let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -33,7 +35,10 @@ final class ArtworkLibrary: ObservableObject {
         return d
     }()
 
-    init() {
+    let rootURL: URL
+
+    init(rootURL: URL? = nil) {
+        self.rootURL = rootURL ?? Self.artworksRootURL
         do {
             try reloadFromDisk()
         } catch {
@@ -50,14 +55,12 @@ final class ArtworkLibrary: ObservableObject {
         return base.appendingPathComponent("Artworks", isDirectory: true)
     }
 
-    var rootURL: URL { Self.artworksRootURL }
-
     private var indexURL: URL {
-        Self.artworksRootURL.appendingPathComponent(Self.indexFilename)
+        rootURL.appendingPathComponent(Self.indexFilename)
     }
 
     func directoryURL(for id: UUID) -> URL {
-        Self.artworksRootURL.appendingPathComponent(id.uuidString, isDirectory: true)
+        rootURL.appendingPathComponent(id.uuidString, isDirectory: true)
     }
 
     func manifestURL(for id: UUID) -> URL {
@@ -76,16 +79,23 @@ final class ArtworkLibrary: ObservableObject {
         directoryURL(for: id).appendingPathComponent(Self.thumbPNG)
     }
 
+    func imageRevision(for id: UUID) -> UUID {
+        imageRevisions[id] ?? reloadRevision
+    }
+
     /// Reloads index from disk (sorted newest first).
     func reloadFromDisk() throws {
-        try FileManager.default.createDirectory(at: Self.artworksRootURL, withIntermediateDirectories: true)
-        guard FileManager.default.fileExists(atPath: indexURL.path) else {
-            entries = []
-            return
+        try FileManager.default.createDirectory(at: rootURL, withIntermediateDirectories: true)
+        let loaded: [ArtworkIndexEntry]
+        if FileManager.default.fileExists(atPath: indexURL.path) {
+            let data = try Data(contentsOf: indexURL)
+            loaded = try decoder.decode(ArtworkIndexFile.self, from: data).entries
+        } else {
+            loaded = []
         }
-        let data = try Data(contentsOf: indexURL)
-        let file = try decoder.decode(ArtworkIndexFile.self, from: data)
-        entries = Self.sortedGalleryEntries(file.entries)
+        imageRevisions.removeAll()
+        reloadRevision = UUID()
+        entries = Self.sortedGalleryEntries(loaded)
     }
 
     /// Favorites first (by `favoritedAt`, then `createdAt`), then others by `createdAt` (newest first).
@@ -114,7 +124,7 @@ final class ArtworkLibrary: ObservableObject {
         bumpCreatedAt: Bool = false,
         titlePrefix: String? = nil
     ) throws -> UUID {
-        try FileManager.default.createDirectory(at: Self.artworksRootURL, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: rootURL, withIntermediateDirectories: true)
 
         let w = source.width
         let h = source.height
@@ -179,8 +189,10 @@ final class ArtworkLibrary: ObservableObject {
             row.favoritedAt = previous.favoritedAt
         }
         next.append(row)
-        entries = Self.sortedGalleryEntries(next)
-        try persistIndex()
+        let sorted = Self.sortedGalleryEntries(next)
+        try persistIndex(sorted)
+        imageRevisions[id] = UUID()
+        entries = sorted
         return id
     }
 
@@ -225,6 +237,7 @@ final class ArtworkLibrary: ObservableObject {
         if FileManager.default.fileExists(atPath: dir.path) {
             try FileManager.default.removeItem(at: dir)
         }
+        imageRevisions[id] = nil
         entries.removeAll { $0.id == id }
         try persistIndex()
     }
@@ -247,17 +260,19 @@ final class ArtworkLibrary: ObservableObject {
 
     /// Removes all artwork folders and clears the on-disk index.
     func deleteAllArtworks() throws {
-        let root = Self.artworksRootURL
+        let root = rootURL
         if FileManager.default.fileExists(atPath: root.path) {
             try FileManager.default.removeItem(at: root)
         }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        imageRevisions.removeAll()
+        reloadRevision = UUID()
         entries = []
         try persistIndex()
     }
 
-    private func persistIndex() throws {
-        let file = ArtworkIndexFile(entries: entries)
+    private func persistIndex(_ updatedEntries: [ArtworkIndexEntry]? = nil) throws {
+        let file = ArtworkIndexFile(entries: updatedEntries ?? entries)
         let data = try encoder.encode(file)
         try data.write(to: indexURL, options: [.atomic])
     }

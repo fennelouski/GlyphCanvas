@@ -26,26 +26,23 @@ struct CharacterSetEditorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Picker("Stamp source", selection: stampSourceBinding) {
-                    Text("Characters").tag(StampSourceMode.characters)
-                    Text("Words").tag(StampSourceMode.words)
+                    Label("Characters", systemImage: "textformat").tag(StampSourceMode.characters)
+                    Label("Words", systemImage: "text.alignleft").tag(StampSourceMode.words)
                 }
                 .pickerStyle(.segmented)
-
-                recentStampSetsSection
+                .glyphHaptic(.selection, trigger: stampMode)
 
                 if stampMode == .words {
-                    Text("Paste or type text. Unique words (split on whitespace; punctuation trimmed from edges; contractions keep apostrophes) become stamps.")
+                    Text("Each unique word becomes a stamp.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextEditor(text: $storedBaseCharacterSet)
                         .font(.system(.body, design: .monospaced))
                         .frame(minHeight: 160)
+                        .scrollContentBackground(.hidden)
                         .padding(8)
-                        .background(Color.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
-                        )
+                        .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 12))
+                        .accessibilityLabel("Word source")
                 } else {
                     TextField("Character set", text: $storedBaseCharacterSet, axis: .vertical)
                         .textFieldStyle(.roundedBorder)
@@ -55,22 +52,25 @@ struct CharacterSetEditorView: View {
                 }
 
                 HStack {
-                    Text("Unique stamps: \(viewModel.activeStamps.count)")
-                        .font(.caption.monospaced())
+                    Label("\(viewModel.activeStamps.count) unique stamps", systemImage: "textformat")
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
 
                 if viewModel.showsCharacterSetFallbackNotice {
-                    Text("Nothing to use from this input; falling back to default character set.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    Label("Using default stamps", systemImage: "exclamationmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(GalleryTheme.bodyMuted)
                 }
+
+                recentStampSetsSection
             }
             .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: 700, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .font(.system(.body, design: .monospaced))
+        .glyphScrollEdges()
         .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle("Stamps")
         .onAppear {
@@ -93,9 +93,7 @@ struct CharacterSetEditorView: View {
     private var recentStampSetsSection: some View {
         if !viewModel.recentStampSets.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Recent stamp sets")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                GlyphSectionHeading(title: "Recent stamp sets", symbol: "clock.arrow.circlepath")
                 FlowRecentStampSetChips(
                     items: viewModel.recentStampSets,
                     onTap: { recent in
@@ -111,9 +109,7 @@ struct CharacterSetEditorView: View {
     @ViewBuilder
     private var presetChips: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Add preset")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            GlyphSectionHeading(title: "Add preset", symbol: "plus.square")
             FlowStampPresetChips(
                 items: [
                     ("A–Z", PredefinedStampSets.uppercaseLetters),
@@ -136,20 +132,42 @@ private struct FlowStampPresetChips: View {
     let items: [(String, String)]
     let onTap: (String) -> Void
 
+    @ScaledMetric(relativeTo: .body) private var minimumWidth = 90.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appliedPreset: String?
+
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
-                Button(pair.0) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 8)], alignment: .leading, spacing: 8) {
+            ForEach(items, id: \.0) { pair in
+                Button {
                     onTap(pair.1)
+                    appliedPreset = pair.0
+                } label: {
+                    if appliedPreset == pair.0 {
+                        Label(pair.0, systemImage: "checkmark")
+                            .labelStyle(.iconOnly)
+                            .contentTransition(.opacity)
+                    } else {
+                        Text(pair.0)
+                    }
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(GlyphButtonStyle(surface: .tinted))
+                .accessibilityValue(appliedPreset == pair.0 ? "Applied" : "")
             }
+        }
+        .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change, value: appliedPreset)
+        .task(id: appliedPreset) {
+            guard appliedPreset != nil else { return }
+            do {
+                try await Task.sleep(for: .seconds(2))
+                appliedPreset = nil
+            } catch {}
         }
     }
 }
 
 private struct FlowRecentStampSetChips: View {
+    @Environment(\.appTheme) private var theme
     let items: [RecentStampSet]
     let onTap: (RecentStampSet) -> Void
 
@@ -160,9 +178,9 @@ private struct FlowRecentStampSetChips: View {
                     onTap(item)
                 } label: {
                     HStack(spacing: 8) {
-                        Text(item.sourceMode == .words ? "words" : "chars")
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.secondary)
+                        Image(systemName: item.sourceMode == .words ? "text.alignleft" : "textformat")
+                            .foregroundStyle(theme.accent)
+                            .accessibilityLabel(item.sourceMode == .words ? "Words" : "Characters")
                         Text(item.displayLabel.isEmpty ? item.rawInput : item.displayLabel)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,8 +189,7 @@ private struct FlowRecentStampSetChips: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(GlyphButtonStyle(surface: .tinted))
             }
         }
     }

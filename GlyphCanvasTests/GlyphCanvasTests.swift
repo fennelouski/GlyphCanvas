@@ -113,7 +113,7 @@ struct GlyphCanvasTests {
     @MainActor
     @Test func changingDetailRedrawsFromScratch() async throws {
         let vm = AppViewModel()
-        vm.loadImage(try Self.makeGradientImage(side: 96))
+        await vm.loadImage(try Self.makeGradientImage(side: 96))
         try await Self.waitUntil { vm.glyphCount >= 40 }
         let before = vm.glyphCount
         vm.regionSize = vm.regionSize == 20 ? 6 : 20
@@ -824,6 +824,19 @@ struct GlyphCanvasTests {
         #expect(list3[0].rawInput == "CBAA")
     }
 
+    @Test func recentStampSetStoreMigratesLegacyOrderWithoutLosingRawInput() throws {
+        let latest = RecentStampSet(id: "characters::B\u{1F}A", fingerprint: "characters::B\u{1F}A",
+                                    sourceMode: .characters, rawInput: "BA", displayLabel: "BA", stampCount: 2,
+                                    updatedAt: Date(timeIntervalSince1970: 200))
+        let older = try #require(RecentStampSetStore.makeRecent(base: "AB", mode: .both, source: .characters))
+        let decoded = RecentStampSetStore.decode(from: RecentStampSetStore.encode([latest, older]))
+
+        #expect(decoded.count == 1)
+        #expect(decoded.first?.id == older.id)
+        #expect(decoded.first?.rawInput == "BA")
+        #expect(decoded.first?.updatedAt == latest.updatedAt)
+    }
+
     @Test func recentStampSetStoreTrimsToCapacity() {
         var items: [RecentStampSet] = []
         for i in 0..<12 {
@@ -858,6 +871,83 @@ struct GlyphCanvasTests {
         )
         #expect(cropped?.width == 50)
         #expect(cropped?.height == 40)
+    }
+
+    @Test @MainActor func confirmingReplacementArchivesPreviousCanvas() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = ArtworkLibrary(rootURL: root)
+        let model = AppViewModel()
+
+        await model.loadImage(Self.solidTestCGImage(width: 32, height: 24), preservingIn: library)
+        await model.pause()
+        await model.loadImage(Self.solidTestCGImage(width: 24, height: 40), preservingIn: library)
+        await model.pause()
+
+        #expect(model.displayImage?.height == 40)
+        #expect(model.imageImportError == nil)
+        let archived = try #require(library.entries.first)
+        #expect(library.entries.count == 1)
+        #expect(try library.loadSourceImage(id: archived.id).height == 24)
+    }
+
+    @Test @MainActor func aFailedArchiveKeepsTheCurrentCanvas() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data().write(to: root)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let unavailableLibrary = ArtworkLibrary(rootURL: root)
+        let model = AppViewModel()
+
+        await model.loadImage(Self.solidTestCGImage(width: 32, height: 24))
+        await model.pause()
+        let retainedHistory = model.glyphHistory.count
+        await model.loadImage(Self.solidTestCGImage(width: 24, height: 40), preservingIn: unavailableLibrary)
+
+        #expect(model.displayImage?.height == 24)
+        #expect(model.sourceImageForOverlay?.height == 24)
+        #expect(model.glyphHistory.count == retainedHistory)
+        #expect(model.imageImportError != nil)
+    }
+
+    @Test @MainActor func savingAnArtworkRefreshesOnlyItsPreview() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = ArtworkLibrary(rootURL: root)
+        let source = Self.solidTestCGImage(width: 32, height: 24)
+        let first = try library.saveArtwork(source: source, preview: source, operations: [])
+        let second = try library.saveArtwork(source: source, preview: source, operations: [])
+        let firstRevision = library.imageRevision(for: first)
+        let secondRevision = library.imageRevision(for: second)
+
+        try library.toggleFavorite(id: first)
+        #expect(library.imageRevision(for: first) == firstRevision)
+        _ = try library.saveArtwork(source: source, preview: source, operations: [], existingArtworkID: first)
+
+        #expect(library.imageRevision(for: first) != firstRevision)
+        #expect(library.imageRevision(for: second) == secondRevision)
+        try library.reloadFromDisk()
+        #expect(library.imageRevision(for: second) != secondRevision)
+    }
+
+    @Test @MainActor func stoppingGalleryPlaybackDoesNotChangeTheArtwork() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = ArtworkLibrary(rootURL: root)
+        let source = Self.solidTestCGImage(width: 32, height: 24)
+        let id = try library.saveArtwork(source: source, preview: source, operations: [Self.makeTestGlyphOperation(sequenceIndex: 0)])
+        let preview = try Data(contentsOf: library.previewURL(for: id))
+        let model = AppViewModel()
+
+        await model.restoreArtwork(id: id, library: library)
+        model.startLoopingPlayback()
+        #expect(model.isPlayingBack)
+        model.pauseGalleryLoopPlayback()
+        model.resumeGalleryLoopPlayback()
+        model.endGalleryLoopPlaybackSession()
+        await Task.yield()
+
+        #expect(!model.isPlayingBack)
+        #expect(try Data(contentsOf: library.previewURL(for: id)) == preview)
     }
 
     private static func solidTestCGImage(width: Int, height: Int) -> CGImage {

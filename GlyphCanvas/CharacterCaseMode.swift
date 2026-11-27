@@ -21,6 +21,7 @@ enum GlyphCanvasStorageKey {
     /// 1...8 where 8 means highest color fidelity (least quantization).
     static let colorFidelity = "glyphCanvas.colorFidelity"
     static let recentStampSets = "glyphCanvas.recentStampSets"
+    static let hapticFeedback = "glyphCanvas.hapticFeedback"
 
     /// Matches `@AppStorage` default `true` when the key has never been written.
     static func highDetailModeEnabled() -> Bool {
@@ -37,7 +38,7 @@ enum GlyphCanvasStorageKey {
         for key in [
             baseCharacterSet, stampSourceMode, characterCaseMode, highDetailMode, autoArchive,
             showSourceOverlay, optimizationMode, encodingComparisonMode, debugOptimizationOverlay,
-            colorFidelity, recentStampSets, AppTheme.storageKey, GlyphRevealStyle.storageKey
+            colorFidelity, recentStampSets, hapticFeedback, AppTheme.storageKey, GlyphRevealStyle.storageKey
         ] {
             UserDefaults.standard.removeObject(forKey: key)
         }
@@ -219,7 +220,8 @@ enum RecentStampSetStore {
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            return try decoder.decode([RecentStampSet].self, from: data)
+            let entries = try decoder.decode([RecentStampSet].self, from: data)
+            return uniqueEntries(entries, limit: maxItems)
         } catch {
             return []
         }
@@ -247,8 +249,7 @@ enum RecentStampSetStore {
         guard !StampSetPipeline.isEffectivelyEmpty(base: base, mode: mode, source: source) else { return nil }
         let stamps = StampSetPipeline.activeSet(base: base, mode: mode, source: source)
         guard !stamps.isEmpty else { return nil }
-        let normalized = normalizedInput(base: base, mode: mode, source: source)
-        let fingerprint = makeFingerprint(normalized: normalized, source: source)
+        let fingerprint = makeFingerprint(stamps: stamps, source: source)
         return RecentStampSet(
             id: fingerprint,
             fingerprint: fingerprint,
@@ -261,26 +262,38 @@ enum RecentStampSetStore {
     }
 
     static func upsert(_ recent: RecentStampSet, into existing: [RecentStampSet], limit: Int = maxItems) -> [RecentStampSet] {
-        var out: [RecentStampSet] = [recent]
-        out.reserveCapacity(min(limit, existing.count + 1))
-        for item in existing where item.fingerprint != recent.fingerprint {
-            guard out.count < limit else { break }
-            out.append(item)
-        }
-        return out
+        uniqueEntries([recent] + existing, limit: limit)
     }
 
-    private static func normalizedInput(base: String, mode: CharacterCaseMode, source: StampSourceMode) -> String {
-        switch source {
-        case .characters:
-            return StampSetPipeline.filteredOrderedUniqueCharacters(from: base, mode: mode).sorted().joined(separator: "\u{1F}")
-        case .words:
-            return StampSetPipeline.filteredOrderedUniqueWords(from: base, mode: mode).sorted().joined(separator: "\u{1F}")
+    private static func uniqueEntries(_ entries: [RecentStampSet], limit: Int) -> [RecentStampSet] {
+        guard limit > 0 else { return [] }
+        var seen = Set<String>()
+        var result: [RecentStampSet] = []
+        for entry in entries {
+            let item = canonicalized(entry)
+            if seen.insert(item.fingerprint).inserted {
+                result.append(item)
+                if result.count == limit { break }
+            }
         }
+        return result
     }
 
-    private static func makeFingerprint(normalized: String, source: StampSourceMode) -> String {
-        "\(source.rawValue)::\(normalized)"
+    private static let stampSeparator = "\u{1F}"
+
+    private static func makeFingerprint(stamps: [String], source: StampSourceMode) -> String {
+        "\(source.rawValue)::\(stamps.sorted().joined(separator: stampSeparator))"
+    }
+
+    private static func canonicalized(_ item: RecentStampSet) -> RecentStampSet {
+        let prefix = "\(item.sourceMode.rawValue)::"
+        guard item.fingerprint.hasPrefix(prefix) else { return item }
+        let stamps = String(item.fingerprint.dropFirst(prefix.count)).components(separatedBy: stampSeparator)
+        let fingerprint = makeFingerprint(stamps: stamps, source: item.sourceMode)
+        guard fingerprint != item.fingerprint || item.id != fingerprint else { return item }
+        return RecentStampSet(id: fingerprint, fingerprint: fingerprint, sourceMode: item.sourceMode,
+                              rawInput: item.rawInput, displayLabel: item.displayLabel,
+                              stampCount: item.stampCount, updatedAt: item.updatedAt)
     }
 
     private static func makeDisplayLabel(stamps: [String], source: StampSourceMode) -> String {

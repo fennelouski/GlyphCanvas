@@ -19,6 +19,7 @@ struct ProfileView: View {
     @AppStorage(GlyphCanvasStorageKey.encodingComparisonMode) private var storedEncodingComparisonMode = EncodingComparisonMode.perceptual.rawValue
     @AppStorage(GlyphCanvasStorageKey.debugOptimizationOverlay) private var debugOptimizationOverlay = false
     @AppStorage(GlyphCanvasStorageKey.recentStampSets) private var storedRecentStampSets = "[]"
+    @AppStorage(GlyphCanvasStorageKey.hapticFeedback) private var hapticFeedback = false
 
     @EnvironmentObject private var library: ArtworkLibrary
     @Environment(\.openURL) private var openURL
@@ -29,7 +30,7 @@ struct ProfileView: View {
     @State private var showDeleteConfirmation = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var presetMinimumWidth = 140.0
     @State private var selectedSection: SettingsSection = .preferences
     @State private var showsCompactDetail = false
@@ -109,92 +110,96 @@ struct ProfileView: View {
     }
 
     private var sectionSidebar: some View {
-        List(selection: Binding<SettingsSection?>(
-            get: { selectedSection },
-            set: { if let section = $0 { selectedSection = section } }
-        )) {
-            settingsHeader
-                .listRowBackground(Color.clear)
-            ForEach(SettingsSection.allCases) { section in
-                sectionLabel(section, isSelected: selectedSection == section)
-                    .tag(section)
-                    .accessibilityIdentifier("settings.section.\(section.rawValue)")
-            }
-        }
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
+        sectionPicker(showDetail: false)
     }
 
     private var sectionHub: some View {
-        List {
-            Section {
-                ForEach(SettingsSection.allCases) { section in
-                    Button {
-                        selectedSection = section
-                        showsCompactDetail = true
-                    } label: {
-                        HStack {
-                            sectionLabel(section)
-                            Spacer(minLength: 12)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                                .accessibilityHidden(true)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("settings.section.\(section.rawValue)")
-                }
-            } header: {
-                settingsHeader
-            }
-            .listRowBackground(theme.cardSurface)
-        }
-        .scrollContentBackground(.hidden)
+        sectionPicker(showDetail: true)
     }
 
-    private func sectionLabel(_ section: SettingsSection, isSelected: Bool = false) -> some View {
-        let selectedForeground = colorScheme == .dark ? GalleryTheme.onAccentFill : Color.white
-        return
-        Label {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(section.title)
-                    .font(.headline)
-                    .foregroundStyle(isSelected ? selectedForeground : GalleryTheme.headline)
-                Text(section.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(isSelected ? selectedForeground : GalleryTheme.bodyMuted)
+    private func sectionPicker(showDetail: Bool) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 9) {
+                ForEach(SettingsSection.allCases) { section in
+                    let selected = !showDetail && selectedSection == section
+                    Button {
+                        withAnimation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change) {
+                            selectedSection = section
+                            if showDetail { showsCompactDetail = true }
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: section.symbol)
+                                .font(.body.weight(.medium))
+                                .frame(width: 30, height: 32)
+                                .foregroundStyle(section == .critical ? GalleryTheme.settingsDanger : settingsAccent)
+                                .accessibilityHidden(true)
+                            Text(section.title)
+                                .font(.body.weight(selected ? .semibold : .medium))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 8)
+                            if showDetail {
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(GalleryTheme.bodyMuted)
+                                    .accessibilityHidden(true)
+                            } else if selected {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(settingsAccent)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .frame(minHeight: 44)
+                        .background(selected ? theme.secondaryButtonFill : theme.cardSurface,
+                                    in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(GlyphButtonStyle())
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("settings.section.\(section.rawValue)")
+                }
             }
-            .padding(.vertical, 6)
-        } icon: {
-            Image(systemName: section.symbol)
-                .foregroundStyle(isSelected ? selectedForeground : (section == .critical ? GalleryTheme.settingsDanger : settingsAccent))
-                .fixedSize()
-                .accessibilityHidden(true)
+            .padding(16)
+            .frame(maxWidth: 600)
+            .frame(maxWidth: .infinity)
         }
+        .glyphScrollEdges()
     }
 
     private var sectionForm: some View {
         Form {
-            Group {
             switch selectedSection {
             case .preferences:
-                Section("Theme") {
+                Section("Appearance") {
                     ThemePicker()
                 }
                 Section("Mosaics") {
                     SettingsToggleRow(
                         title: "High Detail Mode",
-                        subtitle: "Increases character density in mosaics. Consumes more processing power.",
+                        symbol: "square.grid.3x3",
+                        subtitle: "Denser mosaics use more processing power.",
                         isOn: $highDetailMode
                     )
                     SettingsToggleRow(
                         title: "Auto-Archive",
-                        subtitle: "When enabled, successfully exported PNGs are also saved to the on-device gallery.",
+                        symbol: "archivebox",
+                        subtitle: "Save exported PNGs to your gallery too.",
                         isOn: $autoArchive
                     )
                 }
+                #if os(iOS) || os(macOS)
+                Section("Feedback") {
+                    SettingsToggleRow(
+                        title: "Haptic feedback",
+                        symbol: "waveform",
+                        subtitle: "Feel taps and selections on supported hardware.",
+                        isOn: $hapticFeedback
+                    )
+                    .accessibilityIdentifier("settings.hapticFeedback")
+                }
+                #endif
                 Section("On this device") {
                     Button("Reload gallery", systemImage: "arrow.triangle.2.circlepath") {
                         syncGalleryFromDisk()
@@ -211,13 +216,15 @@ struct ProfileView: View {
                     optimizationModeCard
                     encodingComparisonModeCard
                     SettingsToggleRow(
-                        title: "Show Source Overlay",
-                        subtitle: "When a source image is loaded, blends the original under the mosaic preview in Studio.",
+                        title: "Source overlay",
+                        symbol: "square.on.square",
+                        subtitle: "Blend the original image under the mosaic.",
                         isOn: $showSourceOverlay
                     )
                     SettingsToggleRow(
-                        title: "Optimization Debug",
-                        subtitle: "Shows technical loss and region details while encoding (advanced).",
+                        title: "Optimization debug",
+                        symbol: "ladybug",
+                        subtitle: "Show loss and region details while encoding.",
                         isOn: $debugOptimizationOverlay
                     )
                 }
@@ -249,8 +256,6 @@ struct ProfileView: View {
                     Text("Permanently removes saved artworks and resets app settings on this device. This cannot be undone.")
                 }
             }
-            }
-            .listRowBackground(theme.cardSurface)
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -326,24 +331,6 @@ struct ProfileView: View {
         RecentStampSetStore.decode(from: storedRecentStampSets)
     }
 
-    private var settingsHeader: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "square.stack.3d.up.fill")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(settingsAccent)
-                .accessibilityHidden(true)
-
-            Text("GlyphCanvas")
-                .font(.headline)
-                .foregroundStyle(GalleryTheme.headline)
-
-            Spacer(minLength: 0)
-        }
-        .padding(.bottom, 4)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Glyph Canvas")
-    }
-
     private var characterSetCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Stamp source", selection: stampSourceSettingsBinding) {
@@ -354,8 +341,8 @@ struct ProfileView: View {
             .accessibilityLabel("Stamp source")
 
             if profileStampMode == .words {
-                Text("Paste text; unique words become stamps. Whitespace splits tokens; edge punctuation is removed; apostrophes inside words are kept.")
-                    .font(.system(.caption2, design: .monospaced))
+                Text("Each unique word becomes a stamp.")
+                    .font(.caption)
                     .foregroundStyle(GalleryTheme.bodyMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 TextEditor(text: $storedBaseCharacterSet)
@@ -418,9 +405,9 @@ struct ProfileView: View {
                         storedBaseCharacterSet = recent.rawInput
                     } label: {
                         HStack(spacing: 8) {
-                            Text(recent.sourceMode == .words ? "words" : "chars")
-                                .font(.system(.caption2, design: .monospaced))
-                                .foregroundStyle(GalleryTheme.bodyMuted)
+                            Image(systemName: recent.sourceMode == .words ? "text.alignleft" : "textformat")
+                                .foregroundStyle(theme.accent)
+                                .accessibilityLabel(recent.sourceMode == .words ? "Words" : "Characters")
                             Text(recent.displayLabel.isEmpty ? recent.rawInput : recent.displayLabel)
                                 .font(.system(.caption, design: .monospaced))
                                 .lineLimit(2)
@@ -431,7 +418,7 @@ struct ProfileView: View {
                                 .foregroundStyle(GalleryTheme.bodyMuted)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(GlyphButtonStyle())
                     .padding(.vertical, 6)
                     .tint(settingsAccent)
                 }
@@ -443,8 +430,7 @@ struct ProfileView: View {
         Button(title) {
             PredefinedStampSets.mergeAppendingUnique(into: &storedBaseCharacterSet, preset: preset)
         }
-        .buttonStyle(.bordered)
-        .controlSize(.regular)
+        .buttonStyle(GlyphButtonStyle(surface: .tinted))
         .tint(settingsAccent)
     }
 
@@ -463,29 +449,25 @@ struct ProfileView: View {
     private var optimizationModeCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Optimization mode", selection: optimizationBinding) {
-                Text("Quick").tag(OptimizationMode.greedy)
-                Text("Evolutionary").tag(OptimizationMode.genetic)
+                Text("Greedy").tag(OptimizationMode.greedy)
+                Text("Genetic").tag(OptimizationMode.genetic)
             }
             .pickerStyle(.menu)
             .accessibilityLabel("Optimization mode")
-            .accessibilityHint("Quick is faster per step; evolutionary searches more broadly in each region")
+            .accessibilityHint("Greedy is faster per step; genetic searches more broadly in each region")
         }
     }
 
     private var encodingComparisonModeCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Encoding comparison", selection: encodingComparisonBinding) {
-                Text("Match color").tag(EncodingComparisonMode.perceptual)
-                Text("Trace edges").tag(EncodingComparisonMode.edges)
+                Text("Match").tag(EncodingComparisonMode.perceptual)
+                Text("Edges").tag(EncodingComparisonMode.edges)
             }
             .pickerStyle(.menu)
             .accessibilityLabel("Encoding comparison")
             .accessibilityHint("Match follows color like the source; Edges prefers stamp ink along strong edges")
 
-            Text("Trace edges places ink along outlines instead of matching interior color.")
-                .font(.caption2)
-                .foregroundStyle(GalleryTheme.bodyMuted)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -554,6 +536,7 @@ struct ProfileView: View {
             storedOptimizationMode = OptimizationMode.greedy.rawValue
             storedEncodingComparisonMode = EncodingComparisonMode.perceptual.rawValue
             debugOptimizationOverlay = false
+            hapticFeedback = false
             alertTitle = "Data removed"
             alertMessage = "Local gallery and GlyphCanvas settings were cleared."
         } catch {
@@ -577,14 +560,6 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
         case .critical: "Privacy & data"
         }
     }
-    var subtitle: String {
-        switch self {
-        case .preferences: "Detail, archive & gallery"
-        case .encoding: "Glyphs and method for new artworks"
-        case .system: "Version & updates"
-        case .critical: "Privacy, legal & local data"
-        }
-    }
     var symbol: String {
         switch self {
         case .preferences: "slider.horizontal.3"
@@ -596,22 +571,32 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
 }
 
 private struct SettingsToggleRow: View {
-    let title: String
-    let subtitle: String
+    @Environment(\.appTheme) private var theme
+    let title: LocalizedStringKey
+    let symbol: String
+    let subtitle: LocalizedStringKey
     @Binding var isOn: Bool
 
     var body: some View {
         Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(GalleryTheme.bodyMuted)
-                    .fixedSize(horizontal: false, vertical: true)
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.body.weight(.medium))
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(GalleryTheme.bodyMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } icon: {
+                Image(systemName: symbol)
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
             }
         }
-        .accessibilityLabel(title)
-        .accessibilityHint(subtitle)
+        .frame(minHeight: 44)
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(Text(subtitle))
+        .glyphHaptic(.selection, trigger: isOn)
     }
 }
 
@@ -634,7 +619,7 @@ private struct SettingsLinkRow: View {
 }
 
 private struct ThemePicker: View {
-    @AppStorage(AppTheme.storageKey) private var storedTheme = AppTheme.aurora.rawValue
+    @AppStorage(AppTheme.storageKey) private var storedTheme = AppTheme.printStudio.rawValue
     @ScaledMetric(relativeTo: .body) private var swatchSize = 52.0
 
     var body: some View {
@@ -656,7 +641,7 @@ private struct ThemePicker: View {
                                 .foregroundStyle(GalleryTheme.headline)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(GlyphButtonStyle())
                     .accessibilityLabel("\(option.title) theme")
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .accessibilityIdentifier("settings.theme.\(option.rawValue)")
@@ -664,5 +649,6 @@ private struct ThemePicker: View {
             }
             .padding(.vertical, 6)
         }
+        .glyphHaptic(.selection, trigger: storedTheme)
     }
 }

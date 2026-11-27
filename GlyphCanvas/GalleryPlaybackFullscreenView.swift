@@ -1,105 +1,67 @@
-//
-//  GalleryPlaybackFullscreenView.swift
-//  GlyphCanvas
-//
-
 import SwiftUI
 
 struct GalleryPlaybackFullscreenView: View {
-    @Environment(\.appTheme) private var theme
     let artworkID: UUID
     @Binding var isPresented: Bool
 
     @EnvironmentObject private var library: ArtworkLibrary
     @StateObject private var viewModel = AppViewModel()
-
-    @State private var showPauseOverlay = false
-
-    private let swipeDismissThreshold: CGFloat = 100
+    @State private var finishedLoading = false
+    @State private var isZoomed = false
+    @State private var favoriteError: String?
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.92).ignoresSafeArea()
-
-            if let image = viewModel.displayImage {
-                StudioMosaicInteractiveCanvas(
-                    displayImage: image,
-                    sourceOverlay: viewModel.sourceImageForOverlay,
-                    showSourceOverlay: viewModel.showSourceOverlay,
-                    imagePadding: 10,
-                    recentGlyphs: viewModel.recentVisibleGlyphs,
-                    onRequestFullscreen: nil,
-                    scrollDisabledBinding: nil
-                )
-            } else {
-                ProgressView()
-                    .tint(theme.accent)
-            }
-
-            if viewModel.isPlayingBack, !showPauseOverlay {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        viewModel.pauseGalleryLoopPlayback()
-                        showPauseOverlay = true
-                    }
-            }
-
-            if showPauseOverlay {
-                Color.black.opacity(0.45)
-                    .ignoresSafeArea()
-                VStack {
-                    HStack {
-                        Spacer()
-                        Button {
-                            dismiss()
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.title)
-                                .symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(.white.opacity(0.95))
-                        }
-                        .buttonStyle(.plain)
-                        .padding(16)
-                    }
-                    Spacer()
-                    Button {
-                        resumePlayback()
-                    } label: {
-                        Image(systemName: "play.circle.fill")
-                            .font(.system(size: 72))
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(.white)
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
-                    HStack {
-                        favoriteButton
-                            .padding(24)
-                        Spacer()
-                    }
+        VStack(spacing: 0) {
+            playerBar
+            Group {
+                if let image = viewModel.displayImage {
+                    StudioMosaicInteractiveCanvas(
+                        displayImage: image,
+                        sourceOverlay: viewModel.sourceImageForOverlay,
+                        showSourceOverlay: viewModel.showSourceOverlay,
+                        imagePadding: 10,
+                        recentGlyphs: viewModel.recentVisibleGlyphs,
+                        onCanvasTap: togglePlayback,
+                        isZoomed: $isZoomed
+                    )
+                } else if finishedLoading {
+                    ContentUnavailableView("Could not open artwork", systemImage: "photo.badge.exclamationmark")
+                } else {
+                    ProgressView("Loading mosaic…")
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background(GalleryTheme.plate.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .preferredColorScheme(.dark)
         .simultaneousGesture(
             DragGesture(minimumDistance: 24)
                 .onEnded { value in
-                    let h = value.translation.height
-                    let w = abs(value.translation.width)
-                    if h > swipeDismissThreshold, h > w {
+                    let height = value.translation.height
+                    if !isZoomed, height > 100, height > abs(value.translation.width) {
                         dismiss()
                     }
                 }
         )
         .task(id: artworkID) {
-            viewModel.galleryLibrary = library
             await viewModel.restoreArtwork(id: artworkID, library: library)
-            let n = max(1, viewModel.glyphHistory.count)
-            viewModel.playbackGlyphsPerSecond = Double(n) / 6.0
-            viewModel.startLoopingPlayback(library: library)
+            if viewModel.displayImage != nil, !viewModel.glyphHistory.isEmpty {
+                viewModel.playbackGlyphsPerSecond = Double(viewModel.glyphHistory.count) / 6
+                viewModel.startLoopingPlayback()
+            }
+            finishedLoading = true
         }
         .onDisappear {
             viewModel.endGalleryLoopPlaybackSession()
+        }
+        .alert("Could not update favorite", isPresented: Binding(
+            get: { favoriteError != nil },
+            set: { if !$0 { favoriteError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(favoriteError ?? "")
         }
         #if os(macOS)
         .onKeyPress(.escape) {
@@ -109,21 +71,38 @@ struct GalleryPlaybackFullscreenView: View {
         #endif
     }
 
-    private var favoriteButton: some View {
+    private var playerBar: some View {
+        let playing = viewModel.isPlayingBack
         let favorited = library.entries.first(where: { $0.id == artworkID })?.isFavorite == true
-        return Button {
-            try? library.toggleFavorite(id: artworkID)
-        } label: {
-            Image(systemName: favorited ? "heart.fill" : "heart")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(favorited ? theme.accent : .white.opacity(0.9))
+        return HStack(spacing: 8) {
+            GlyphIconAction(title: "Close playback", symbol: "xmark", action: dismiss)
+            Spacer()
+            GlyphIconAction(title: playing ? "Pause playback" : "Resume playback",
+                            symbol: playing ? "pause.fill" : "play.fill", surface: .filled,
+                            action: togglePlayback)
+            .disabled(viewModel.glyphHistory.isEmpty)
+            Spacer()
+            GlyphIconAction(title: favorited ? "Remove favorite" : "Favorite",
+                            symbol: favorited ? "heart.fill" : "heart") {
+                do {
+                    try library.toggleFavorite(id: artworkID)
+                } catch {
+                    favoriteError = error.localizedDescription
+                }
+            }
+            .accessibilityAddTraits(favorited ? .isSelected : [])
+            .disabled(viewModel.displayImage == nil)
         }
-        .buttonStyle(.plain)
+        .padding(12)
     }
 
-    private func resumePlayback() {
-        showPauseOverlay = false
-        viewModel.resumeGalleryLoopPlayback(library: library)
+    private func togglePlayback() {
+        guard !viewModel.glyphHistory.isEmpty else { return }
+        if viewModel.isPlayingBack {
+            viewModel.pauseGalleryLoopPlayback()
+        } else {
+            viewModel.resumeGalleryLoopPlayback()
+        }
     }
 
     private func dismiss() {

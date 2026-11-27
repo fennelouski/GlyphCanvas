@@ -714,7 +714,7 @@ enum ImageProcessing {
     /// Decodes image data to a `CGImage` with EXIF orientation applied to pixel data (upright bitmap).
     /// Uses `CGImageSourceCreateThumbnailAtIndex` with `kCGImageSourceCreateThumbnailWithTransform` so
     /// library/file/URL imports match Photos; falls back to raw decode if thumbnail creation fails.
-    static func decodeCGImage(data: Data) -> CGImage? {
+    nonisolated static func decodeCGImage(data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             return nil
         }

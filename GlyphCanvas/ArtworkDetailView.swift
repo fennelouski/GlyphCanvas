@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct ArtworkDetailView: View {
+    @Environment(\.appTheme) private var theme
     let artworkId: UUID
 
     @EnvironmentObject private var library: ArtworkLibrary
@@ -17,6 +18,8 @@ struct ArtworkDetailView: View {
     @State private var showExportSheet = false
     @State private var exportInFlight = false
     @State private var exportMessage: String?
+    @State private var exportFailed = false
+    @State private var deleteError: String?
 
     var body: some View {
         Group {
@@ -29,22 +32,29 @@ struct ArtworkDetailView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle(manifest.map { GalleryArchiveNaming.displayTitle(titlePrefix: $0.titlePrefix, for: $0.id) } ?? "Artwork")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .task {
+        .task(id: library.imageRevision(for: artworkId)) {
             do {
                 manifest = try library.loadManifest(id: artworkId)
+                loadError = nil
             } catch {
                 loadError = error.localizedDescription
             }
         }
         .toolbar {
             ToolbarItem(placement: .destructiveAction) {
-                Button("Delete", role: .destructive) {
+                Button(role: .destructive) {
                     showDeleteConfirm = true
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                        .labelStyle(.iconOnly)
                 }
+                .help("Delete artwork")
+                .disabled(manifest == nil)
             }
         }
         .confirmationDialog("Delete this artwork?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
@@ -52,6 +62,14 @@ struct ArtworkDetailView: View {
                 deleteArtwork()
             }
             Button("Cancel", role: .cancel) {}
+        }
+        .alert("Could not delete artwork", isPresented: Binding(
+            get: { deleteError != nil },
+            set: { if !$0 { deleteError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(deleteError ?? "")
         }
         .sheet(isPresented: $showExportSheet) {
             if let m = manifest {
@@ -76,50 +94,53 @@ struct ArtworkDetailView: View {
                 previewImage
                     .frame(maxWidth: .infinity)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Created \(manifest.createdAt.formatted(date: .long, time: .shortened))")
-                        .font(.subheadline)
-                    Text("\(manifest.canvasWidth) × \(manifest.canvasHeight) px")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                    Text("\(manifest.operations.count) glyphs")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) { metadata(manifest) }
+                    VStack(alignment: .leading, spacing: 8) { metadata(manifest) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.subheadline)
+                .foregroundStyle(GalleryTheme.bodyMuted)
 
-                NavigationLink(value: AppRoute.editorResume(artworkId)) {
-                    Text("Continue editing")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(12)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { artworkActions }
+                    VStack(alignment: .leading, spacing: 8) { artworkActions }
                 }
-                .buttonStyle(.borderedProminent)
-
-                Button {
-                    showExportSheet = true
-                } label: {
-                    Label("Export…", systemImage: "square.and.arrow.down")
-                        .frame(maxWidth: .infinity)
-                        .padding(10)
-                }
-                .buttonStyle(.bordered)
-
-                if let msg = exportMessage {
-                    Text(msg)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if let message = exportMessage {
+                    GlyphResultMessage(message: message, isError: exportFailed)
                 }
             }
-            .padding()
+            .padding(20)
+            .frame(maxWidth: 740)
+            .frame(maxWidth: .infinity)
         }
+        .glyphScrollEdges()
+    }
+
+    @ViewBuilder
+    private func metadata(_ manifest: ArtworkManifest) -> some View {
+        Label(manifest.createdAt.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
+        Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px", systemImage: "aspectratio")
+        Label("\(manifest.operations.count) glyphs", systemImage: "textformat")
+    }
+
+    @ViewBuilder
+    private var artworkActions: some View {
+        NavigationLink(value: AppRoute.editorResume(artworkId)) {
+            Label("Continue editing", systemImage: "paintbrush.pointed")
+        }
+        .buttonStyle(GlyphButtonStyle(surface: .filled))
+
+        Button("Export", systemImage: "square.and.arrow.up") {
+            exportMessage = nil
+            showExportSheet = true
+        }
+        .buttonStyle(GlyphButtonStyle(surface: .tinted))
     }
 
     @ViewBuilder
     private var previewImage: some View {
         let url = library.previewURL(for: artworkId)
-        AsyncImage(url: url) { phase in
+        ArtworkFilePreview(url: url, revision: library.imageRevision(for: artworkId)) { phase in
             switch phase {
             case .empty:
                 Rectangle()
@@ -131,7 +152,11 @@ struct ArtworkDetailView: View {
                     .resizable()
                     .interpolation(.none)
                     .scaledToFit()
+                    .frame(maxHeight: 570)
+                    .padding(6)
                     .frame(maxWidth: .infinity)
+                    .background(GalleryTheme.plate)
+                    .accessibilityLabel("Mosaic preview")
             case .failure:
                 Rectangle()
                     .fill(Color.secondary.opacity(0.1))
@@ -152,7 +177,7 @@ struct ArtworkDetailView: View {
             try library.deleteArtwork(id: artworkId)
             dismiss()
         } catch {
-            loadError = error.localizedDescription
+            deleteError = error.localizedDescription
         }
     }
 
@@ -165,6 +190,7 @@ struct ArtworkDetailView: View {
         case .success(let image):
             guard let data = ArtworkExporter.encodePNG(image) else {
                 await MainActor.run {
+                    exportFailed = true
                     exportMessage = "Could not encode PNG."
                     showExportSheet = false
                 }
@@ -175,11 +201,13 @@ struct ArtworkDetailView: View {
             await MainActor.run {
                 switch saveResult {
                 case .success(let message):
+                    exportFailed = false
                     exportMessage = message
                 case .failure(let error):
                     if error is PNGExportUserCancelled {
                         exportMessage = nil
                     } else {
+                        exportFailed = true
                         exportMessage = "Save failed: \(error.localizedDescription)"
                     }
                 }
@@ -187,6 +215,7 @@ struct ArtworkDetailView: View {
             }
         case .failure(let error):
             await MainActor.run {
+                exportFailed = true
                 exportMessage = "Export failed: \(error.localizedDescription)"
                 showExportSheet = false
             }
@@ -202,11 +231,13 @@ struct ArtworkDetailView: View {
             await MainActor.run {
                 switch saveResult {
                 case .success(let message):
+                    exportFailed = false
                     exportMessage = message
                 case .failure(let error):
                     if error is PNGExportUserCancelled {
                         exportMessage = nil
                     } else {
+                        exportFailed = true
                         exportMessage = "Save failed: \(error.localizedDescription)"
                     }
                 }
@@ -236,6 +267,7 @@ struct ArtworkDetailView: View {
             }.value
             guard let data = encoded else {
                 await MainActor.run {
+                    exportFailed = true
                     exportMessage = "Could not encode GIF."
                     showExportSheet = false
                 }
@@ -245,6 +277,7 @@ struct ArtworkDetailView: View {
                 _ = try await GIFExportCache.shared.store(data: data, manifest: manifest, config: config)
             } catch {
                 await MainActor.run {
+                    exportFailed = true
                     exportMessage = "Cache write failed: \(error.localizedDescription)"
                     showExportSheet = false
                 }
@@ -255,11 +288,13 @@ struct ArtworkDetailView: View {
             await MainActor.run {
                 switch saveResult {
                 case .success(let message):
+                    exportFailed = false
                     exportMessage = message
                 case .failure(let error):
                     if error is PNGExportUserCancelled {
                         exportMessage = nil
                     } else {
+                        exportFailed = true
                         exportMessage = "Save failed: \(error.localizedDescription)"
                     }
                 }
@@ -267,6 +302,7 @@ struct ArtworkDetailView: View {
             }
         case .failure(let error):
             await MainActor.run {
+                exportFailed = true
                 exportMessage = "GIF render failed: \(error.localizedDescription)"
                 showExportSheet = false
             }

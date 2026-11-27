@@ -10,13 +10,18 @@ import SwiftUI
 import AppKit
 #endif
 
-/// Rotate and crop before the image is sent to the studio engine. Chrome is icon-first; confirm uses the word "Next".
+/// Rotate and crop before the image is sent to the studio engine.
 struct ImportImageAdjustView: View {
     let image: CGImage
     var onCancel: () -> Void
     var onComplete: (CGImage) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var workingImage: CGImage
+    @State private var rotation = 0
+    @State private var adjustmentFailed = false
+    @GestureState private var activeHandle: CropHandle?
+    private static let handleTargetSize: CGFloat = 44
     /// Normalized crop in top-left coordinates (0…1), matching SwiftUI layout.
     @State private var cropNorm = CGRect(x: 0, y: 0, width: 1, height: 1)
 
@@ -28,42 +33,44 @@ struct ImportImageAdjustView: View {
     }
 
     private var minNormWidth: CGFloat {
-        max(2.0 / CGFloat(workingImage.width), 32.0 / CGFloat(workingImage.width))
+        min(1, 32 / CGFloat(workingImage.width))
     }
 
     private var minNormHeight: CGFloat {
-        max(2.0 / CGFloat(workingImage.height), 32.0 / CGFloat(workingImage.height))
+        min(1, 32 / CGFloat(workingImage.height))
     }
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            GalleryTheme.plate.ignoresSafeArea()
             VStack(spacing: 0) {
                 topBar
                 cropStage
                 bottomBar
             }
         }
+        .preferredColorScheme(.dark)
+        .alert("Could not adjust image", isPresented: $adjustmentFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Change the crop or choose another image.")
+        }
     }
 
     private var topBar: some View {
         HStack {
-            Button {
-                onCancel()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Color.white.opacity(0.12), in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Cancel")
-
+            GlyphIconAction(title: "Cancel", symbol: "xmark", action: onCancel)
             Spacer()
+            GlyphSectionHeading(title: "Crop image", symbol: "crop")
+            Spacer()
+            GlyphIconAction(title: "Reset crop", symbol: "arrow.counterclockwise") {
+                withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
+                    cropNorm = CGRect(x: 0, y: 0, width: 1, height: 1)
+                }
+            }
+            .disabled(cropNorm == CGRect(x: 0, y: 0, width: 1, height: 1))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(12)
     }
 
     private var cropStage: some View {
@@ -80,6 +87,9 @@ struct ImportImageAdjustView: View {
 
             ZStack(alignment: .topLeading) {
                 imageLayer(fitted: fitted)
+                    .id(rotation)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
                 dimmingLayer(fitted: fitted, cropFrame: cropFrame)
                 cropBorder(cropFrame: cropFrame)
                 ForEach(CropHandle.allCases, id: \.self) { handle in
@@ -93,7 +103,7 @@ struct ImportImageAdjustView: View {
             .frame(width: container.width, height: container.height)
             .coordinateSpace(name: "importAdjustStage")
         }
-        .padding(.horizontal, 12)
+        .padding(Self.handleTargetSize / 2 + 4)
     }
 
     private func imageLayer(fitted: CGRect) -> some View {
@@ -147,22 +157,34 @@ struct ImportImageAdjustView: View {
 
     private func handleKnob(handle: CropHandle, cropFrame: CGRect, fitted: CGRect) -> some View {
         let center = handle.center(in: cropFrame)
-        let knobSize: CGFloat = 28
+        let isActive = activeHandle == handle
         return Circle()
-            .fill(Color.white.opacity(0.95))
-            .frame(width: knobSize, height: knobSize)
+            .fill(isActive ? GalleryTheme.accentFill : .white)
+            .frame(width: 16, height: 16)
             .overlay {
                 Circle()
                     .strokeBorder(Color.black.opacity(0.25), lineWidth: 1)
             }
+            .scaleEffect(isActive && !reduceMotion ? 1.25 : 1)
+            .frame(width: Self.handleTargetSize, height: Self.handleTargetSize)
+            .contentShape(Rectangle())
             .position(center)
+            .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.press, value: isActive)
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named("importAdjustStage"))
+                    .updating($activeHandle) { _, active, _ in active = handle }
                     .onChanged { value in
                         applyDrag(handle: handle, finger: value.location, fitted: fitted)
                     }
             )
             .accessibilityLabel(handle.accessibilityLabel)
+            .accessibilityAdjustableAction { direction in
+                let distance: CGFloat = direction == .increment ? 10 : -10
+                let x = center.x <= cropFrame.midX ? distance : -distance
+                let y = center.y <= cropFrame.midY ? distance : -distance
+                applyDrag(handle: handle, finger: CGPoint(x: center.x + x, y: center.y + y), fitted: fitted)
+            }
+            .glyphHaptic(.selection, trigger: isActive, when: isActive)
     }
 
     private func applyDrag(handle: CropHandle, finger: CGPoint, fitted: CGRect) {
@@ -236,59 +258,37 @@ struct ImportImageAdjustView: View {
     }
 
     private var bottomBar: some View {
-        HStack(spacing: 24) {
-            Button {
-                rotate(ccw: true)
-            } label: {
-                Image(systemName: "rotate.left")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .background(Color.white.opacity(0.14), in: Circle())
+        HStack(spacing: 8) {
+            GlyphIconAction(title: "Rotate counterclockwise", symbol: "rotate.left") {
+                rotate(counterclockwise: true)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Rotate counterclockwise")
-
-            Button {
-                rotate(ccw: false)
-            } label: {
-                Image(systemName: "rotate.right")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .background(Color.white.opacity(0.14), in: Circle())
+            GlyphIconAction(title: "Rotate clockwise", symbol: "rotate.right") {
+                rotate(counterclockwise: false)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Rotate clockwise")
-
-            Spacer(minLength: 12)
-
-            Button {
-                commit()
-            } label: {
-                Text("Next")
-                    .font(.headline.weight(.semibold))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 14)
-                    .background(Color.white, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Next")
+            Spacer(minLength: 8)
+            GlyphIconAction(title: "Create mosaic", symbol: "arrow.right", surface: .filled, action: commit)
+                .accessibilityIdentifier("crop.createMosaic")
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 20)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 16)
     }
 
-    private func rotate(ccw: Bool) {
-        let turns = ccw ? 1 : -1
-        guard let rotated = ImageProcessing.cgImageRotatedQuarterTurns(workingImage, quarterTurns: turns) else { return }
-        workingImage = rotated
-        cropNorm = CGRect(x: 0, y: 0, width: 1, height: 1)
+    private func rotate(counterclockwise: Bool) {
+        let turns = counterclockwise ? 1 : -1
+        guard let rotated = ImageProcessing.cgImageRotatedQuarterTurns(workingImage, quarterTurns: turns) else {
+            adjustmentFailed = true
+            return
+        }
+        withAnimation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change) {
+            workingImage = rotated
+            rotation += turns
+            cropNorm = CGRect(x: 0, y: 0, width: 1, height: 1)
+        }
     }
 
     private func commit() {
         guard let cropped = ImageProcessing.cgImageCroppingNormalizedTopLeft(workingImage, normalizedRect: cropNorm) else {
+            adjustmentFailed = true
             return
         }
         onComplete(cropped)

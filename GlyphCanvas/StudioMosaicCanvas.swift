@@ -6,28 +6,12 @@
 import CoreGraphics
 import SwiftUI
 
-// MARK: - Conditional pan (avoid competing with outer ScrollView at 1× zoom)
-
-private struct ConditionalPanGestureModifier<G: Gesture>: ViewModifier {
-    let isActive: Bool
-    let gesture: G
-
-    func body(content: Content) -> some View {
-        if isActive {
-            AnyView(content.simultaneousGesture(gesture))
-        } else {
-            AnyView(content)
-        }
-    }
-}
-
 // MARK: - Mosaic layers (no gestures)
 
 struct StudioMosaicLayers: View {
     let displayImage: CGImage
     var sourceOverlay: CGImage?
     var showSourceOverlay: Bool
-    var imagePadding: CGFloat = 10
     var recentGlyphs: [GlyphOperation] = []
 
     var body: some View {
@@ -39,13 +23,11 @@ struct StudioMosaicLayers: View {
                 .overlay {
                     GlyphRevealOverlay(recentGlyphs: recentGlyphs, imagePixelWidth: displayImage.width)
                 }
-                .padding(imagePadding)
             if showSourceOverlay, let source = sourceOverlay {
                 Image(decorative: source, scale: 1.0)
                     .resizable()
                     .interpolation(.none)
                     .scaledToFit()
-                    .padding(imagePadding)
                     .opacity(0.22)
                     .allowsHitTesting(false)
             }
@@ -62,9 +44,10 @@ struct StudioMosaicInteractiveCanvas: View {
     var imagePadding: CGFloat = 10
     var recentGlyphs: [GlyphOperation] = []
 
-    /// When set, single-tap opens fullscreen (embedded mode only).
-    var onRequestFullscreen: (() -> Void)?
-    var scrollDisabledBinding: Binding<Bool>?
+    var onCanvasTap: (() -> Void)?
+    var isZoomed: Binding<Bool>?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let doubleTapScale: CGFloat = 2.0
     private static let minScale: CGFloat = 1.0
@@ -82,60 +65,99 @@ struct StudioMosaicInteractiveCanvas: View {
         min(Self.maxScale, max(Self.minScale, pinchBaseScale * pinchGestureMagnification))
     }
 
+    private var zoomedIn: Bool { liveScale > 1.02 }
+
     var body: some View {
-        GeometryReader { geo in
-            let fitted = fittedContentSize(in: geo.size, image: displayImage, padding: imagePadding)
-            let zoomedForPan = liveScale > 1.02
-            ZStack {
-                StudioMosaicLayers(
-                    displayImage: displayImage,
-                    sourceOverlay: sourceOverlay,
-                    showSourceOverlay: showSourceOverlay,
-                    imagePadding: imagePadding,
-                    recentGlyphs: recentGlyphs
-                )
-                .scaleEffect(liveScale, anchor: .center)
-                .offset(dragOffset)
-                .frame(width: fitted.width, height: fitted.height)
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .onAppear {
-                containerSize = geo.size
-                fittedContentSize = fitted
-            }
-            .onChange(of: geo.size) { _, new in
-                containerSize = new
-                fittedContentSize = fittedContentSize(in: new, image: displayImage, padding: imagePadding)
-                dragOffset = clampOffset(
-                    dragOffset,
-                    scale: liveScale,
-                    container: new,
-                    content: fittedContentSize
-                )
-                dragStartOffset = dragOffset
-            }
+        GeometryReader { geometry in
+            interactiveArtwork(in: geometry.size)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mosaic canvas")
+        .accessibilityIdentifier("studio.artworkPreview")
+        .accessibilityValue(Double(liveScale).formatted(.percent.precision(.fractionLength(0))))
+        .accessibilityAction(named: Text(zoomedIn ? "Fit artwork" : "Zoom in")) {
+            toggleZoom()
+        }
+        .overlay(alignment: .topLeading) {
+            GlyphIconAction(title: zoomedIn ? "Fit artwork" : "Zoom in",
+                            symbol: zoomedIn ? "arrow.down.right.and.arrow.up.left" : "plus.magnifyingglass",
+                            action: toggleZoom)
+                .accessibilityIdentifier("canvas.zoom")
+                .padding(10)
+        }
+        .onChange(of: zoomedIn, initial: true) { _, zoomed in
+            isZoomed?.wrappedValue = zoomed
+        }
+        .onDisappear { isZoomed?.wrappedValue = false }
+    }
+
+    private func interactiveArtwork(in size: CGSize) -> some View {
+        let fitted = fittedContentSize(in: size, image: displayImage, padding: imagePadding)
+        return canvas(in: size, fitted: fitted)
             .modifier(CanvasTapGesturesModifier(
-                onRequestFullscreen: onRequestFullscreen,
-                onDoubleTap: {
-                    toggleDoubleTapZoom()
-                }
+                onCanvasTap: onCanvasTap,
+                onDoubleTap: toggleZoom
             ))
             .simultaneousGesture(magnificationGesture)
-            .modifier(ConditionalPanGestureModifier(
-                isActive: zoomedForPan,
-                gesture: dragGesture(container: geo.size, fitted: fitted)
-            ))
-            .onChange(of: liveScale) { _, newValue in
-                scrollDisabledBinding?.wrappedValue = newValue > 1.02
+            .highPriorityGesture(
+                dragGesture(container: size, fitted: fitted),
+                including: zoomedIn ? .all : .subviews
+            )
+            .onChange(of: size, initial: true) { _, new in
+                containerSize = new
+                fittedContentSize = fitted
+                dragOffset = clampOffset(dragOffset, scale: liveScale, container: new, content: fitted)
+                dragStartOffset = dragOffset
             }
+
+    }
+
+    private func canvas(in size: CGSize, fitted: CGSize) -> some View {
+        let fadeDepth: CGFloat = 16
+        let viewport = CGRect(origin: .zero, size: size)
+        let offset = clampOffset(dragOffset, scale: liveScale, container: size, content: fitted)
+        let renderedSize = CGSize(width: fitted.width * liveScale, height: fitted.height * liveScale)
+        let artwork = CGRect(
+            x: viewport.midX - renderedSize.width / 2 + offset.width,
+            y: viewport.midY - renderedSize.height / 2 + offset.height,
+            width: renderedSize.width,
+            height: renderedSize.height
+        )
+
+        return StudioMosaicLayers(
+            displayImage: displayImage,
+            sourceOverlay: sourceOverlay,
+            showSourceOverlay: showSourceOverlay,
+            recentGlyphs: recentGlyphs
+        )
+        .frame(width: fitted.width, height: fitted.height)
+        .scaleEffect(liveScale)
+        .offset(offset)
+        .position(x: viewport.midX, y: viewport.midY)
+        .frame(width: size.width, height: size.height)
+        .clipped()
+        .overlay {
+            GlyphViewportEdges(
+                color: GalleryTheme.plate,
+                strength: EdgeInsets(
+                    top: fadeStrength(viewport.minY - artwork.minY, depth: fadeDepth),
+                    leading: fadeStrength(viewport.minX - artwork.minX, depth: fadeDepth),
+                    bottom: fadeStrength(artwork.maxY - viewport.maxY, depth: fadeDepth),
+                    trailing: fadeStrength(artwork.maxX - viewport.maxX, depth: fadeDepth)
+                ),
+                depth: fadeDepth
+            )
         }
+        .contentShape(Rectangle())
+    }
+
+    private func fadeStrength(_ overflow: CGFloat, depth: CGFloat) -> CGFloat {
+        min(1, max(0, overflow / depth))
     }
 
     private var magnificationGesture: some Gesture {
-        MagnificationGesture()
-            .onChanged { pinchGestureMagnification = $0 }
+        MagnifyGesture()
+            .onChanged { pinchGestureMagnification = $0.magnification }
             .onEnded { _ in
                 pinchBaseScale = min(Self.maxScale, max(Self.minScale, pinchBaseScale * pinchGestureMagnification))
                 pinchGestureMagnification = 1.0
@@ -170,21 +192,13 @@ struct StudioMosaicInteractiveCanvas: View {
             }
     }
 
-    private func toggleDoubleTapZoom() {
-        if liveScale > 1.25 {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                pinchBaseScale = 1.0
-                pinchGestureMagnification = 1.0
-                dragOffset = .zero
-                dragStartOffset = .zero
-            }
-        } else {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                pinchBaseScale = Self.doubleTapScale
-                pinchGestureMagnification = 1.0
-                dragOffset = .zero
-                dragStartOffset = .zero
-            }
+    private func toggleZoom() {
+        let zoom = zoomedIn ? Self.minScale : Self.doubleTapScale
+        withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
+            pinchBaseScale = zoom
+            pinchGestureMagnification = 1
+            dragOffset = .zero
+            dragStartOffset = .zero
         }
     }
 
@@ -216,15 +230,15 @@ struct StudioMosaicInteractiveCanvas: View {
 
 /// Applies double-tap before single-tap so single-tap waits for double-tap to fail (UIKit semantics on Apple platforms).
 private struct CanvasTapGesturesModifier: ViewModifier {
-    let onRequestFullscreen: (() -> Void)?
+    let onCanvasTap: (() -> Void)?
     let onDoubleTap: () -> Void
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if let onFullscreen = onRequestFullscreen {
+        if let onCanvasTap {
             content
                 .onTapGesture(count: 2, perform: onDoubleTap)
-                .onTapGesture(count: 1, perform: onFullscreen)
+                .onTapGesture(count: 1, perform: onCanvasTap)
         } else {
             content
                 .onTapGesture(count: 2, perform: onDoubleTap)
@@ -248,20 +262,20 @@ struct StudioMosaicFullscreenShell: View {
                 sourceOverlay: sourceOverlay,
                 showSourceOverlay: showSourceOverlay,
                 imagePadding: 10,
-                recentGlyphs: recentGlyphs,
-                onRequestFullscreen: nil,
-                scrollDisabledBinding: nil
+                recentGlyphs: recentGlyphs
             )
-            .background(Color.black.opacity(0.92))
+            .background(GalleryTheme.plate.ignoresSafeArea())
             .navigationTitle("Canvas")
             #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button("Done", systemImage: "xmark") {
                         isPresented = false
                     }
+                    .labelStyle(.iconOnly)
+                    .help("Done")
                 }
             }
         }

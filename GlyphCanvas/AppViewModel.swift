@@ -69,7 +69,11 @@ final class AppViewModel: ObservableObject {
     /// When true, the optimization loop skips live canvas snapshots (e.g. scene backgrounded).
     @Published var suppressLiveDisplayUpdates = false
 
-    @Published var exportMessage: String?
+    @Published private(set) var exportMessage: String?
+    @Published private(set) var exportMessageIsError = false
+    @Published private(set) var isPreparingCanvas = false
+    @Published private(set) var isExportingPNG = false
+    @Published private(set) var imageImportError: String?
 
     /// Gallery row id for this studio session; cleared on new source image, set when restoring from gallery or after first save.
     private(set) var activeArtworkID: UUID?
@@ -151,15 +155,14 @@ final class AppViewModel: ObservableObject {
 
     /// Redraws from source when an output-affecting setting differs from the running session.
     func regenerateIfOutputSettingsChanged() {
-        guard hasLoadedImage, let last = lastEncodingSnapshot else { return }
+        guard !isPreparingCanvas, hasLoadedImage, let last = lastEncodingSnapshot else { return }
         guard EncodingSessionSnapshot.capture(from: self).ignoringSpeed != last.ignoringSpeed else { return }
-        if sessionIsRestoredArtwork {
-            activeArtworkID = nil
-            sessionIsRestoredArtwork = false
+        isPreparingCanvas = true
+        Task {
+            defer { isPreparingCanvas = false }
+            await rebuildCanvasFromSource(applyStudioPreset: false)
         }
-        Task { await rebuildCanvasFromSource(applyStudioPreset: false) }
-    }
-}
+    }}
 
 extension AppViewModel {
     func loadRecentStampSets(from json: String) {
@@ -210,95 +213,86 @@ extension AppViewModel {
         }
     }
 
-    func loadImage(_ image: CGImage, hints: ImportHints? = nil) {
+    func loadImage(_ image: CGImage, hints: ImportHints? = nil, preservingIn library: ArtworkLibrary? = nil) async {
+        guard !isPreparingCanvas else { return }
+        isPreparingCanvas = true
+        imageImportError = nil
+        exportMessage = nil
+        defer { isPreparingCanvas = false }
+
+        do {
+            let downscaled = try ImageProcessing.downscaledImage(image, maxDimension: 512)
+            let background = (try? ImageProcessing.darkestAmongTopFiveCommonColors(from: downscaled))
+                ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
+            let newEngine = try GlyphRenderEngine(
+                target: downscaled,
+                canvasBackground: background,
+                initialEncodingComparisonMode: encodingComparisonMode
+            )
+            let snapshot = try newEngine.snapshot()
+
+            await pauseAndAwaitTask()
+            if hasLoadedImage, let library,
+               !performPersistArtworkToLibrary(library: library, userInitiated: true, bumpCreatedAt: true) {
+                imageImportError = String(localized: "The current mosaic couldn’t be saved. It’s still open in Studio.")
+                return
+            }
+
+            endTimelinePlayback()
+            try await historyStore.reset(width: downscaled.width, height: downscaled.height, canvasBackground: background)
+            sourceImageForOverlay = downscaled
+            engine = newEngine
+            displayImage = snapshot
+            iterationCount = 0
+            glyphCount = 0
+            glyphHistory = []
+            playbackIndex = 0
+            isStopped = false
+            scoreEMA = nil
+            referenceError = nil
+            progressEstimate = 0
+            measuredIterationsPerSecond = 0
+            clearOptimizationDebug()
+            applyStudioPresetFromSettings()
+            activeArtworkID = nil
+            sessionIsRestoredArtwork = false
+            updateImportTitle(from: hints)
+            encodingAutostartSuppressed = false
+            attemptEncodingAutostartIfEligible()
+        } catch {
+            imageImportError = String(localized: "Choose another image and try again.")
+        }
+    }
+
+    private func updateImportTitle(from hints: ImportHints?) {
         importGeocodeTask?.cancel()
         importGeocodeTask = nil
         importTitleRefinementGeneration += 1
-        let refinementGen = importTitleRefinementGeneration
-        let titleSnapshot = ImportTitleBuilder.provisionalPrefixAndLocation(hints: hints)
-        pendingImportTitlePrefix = titleSnapshot.prefix
+        let generation = importTitleRefinementGeneration
+        let title = ImportTitleBuilder.provisionalPrefixAndLocation(hints: hints)
+        pendingImportTitlePrefix = title.prefix
 
-        if let loc = titleSnapshot.location {
-            let capDate = titleSnapshot.captureDate
-            importGeocodeTask = Task { [weak self] in
-                guard let place = await ImportGeocoding.placeLabel(for: loc) else { return }
-                let merged = ImportTitleBuilder.prefix(placeName: place, captureDate: capDate) ?? place
-                await MainActor.run { [weak self] in
-                    guard let self else { return }
-                    guard refinementGen == self.importTitleRefinementGeneration else { return }
-                    self.pendingImportTitlePrefix = merged
-                    if let aid = self.activeArtworkID, let lib = self.galleryLibrary {
-                        try? lib.updateTitlePrefix(id: aid, titlePrefix: merged)
-                    }
-                }
-            }
-        }
-
-        Task {
-            await pauseAndAwaitTask()
-            do {
-                let downscaled = try ImageProcessing.downscaledImage(image, maxDimension: 512)
-                let canvasBG =
-                    (try? ImageProcessing.darkestAmongTopFiveCommonColors(from: downscaled))
-                    ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
-                try await historyStore.reset(width: downscaled.width, height: downscaled.height, canvasBackground: canvasBG)
-                let encMode = await MainActor.run { self.encodingComparisonMode }
-                let engine = try GlyphRenderEngine(
-                    target: downscaled,
-                    canvasBackground: canvasBG,
-                    initialEncodingComparisonMode: encMode
-                )
-                let snapshot = try engine.snapshot()
-                await MainActor.run {
-                    self.sourceImageForOverlay = downscaled
-                    self.engine = engine
-                    self.displayImage = snapshot
-                    self.iterationCount = 0
-                    self.glyphCount = 0
-                    self.glyphHistory = []
-                    self.playbackIndex = 0
-                    self.isPlayingBack = false
-                    self.isStopped = false
-                    self.playbackTask?.cancel()
-                    self.playbackTask = nil
-                    self.scoreEMA = nil
-                    self.referenceError = nil
-                    self.progressEstimate = 0
-                    self.measuredIterationsPerSecond = 0
-                    self.clearOptimizationDebug()
-                    self.applyStudioPresetFromSettings()
-                    self.activeArtworkID = nil
-                    self.sessionIsRestoredArtwork = false
-                    self.encodingAutostartSuppressed = false
-                    self.captureEncodingSessionSnapshot()
-                    self.attemptEncodingAutostartIfEligible()
-                }
-            } catch {
-                await MainActor.run {
-                    self.sourceImageForOverlay = nil
-                    self.engine = nil
-                    self.displayImage = nil
-                    self.iterationCount = 0
-                    self.glyphCount = 0
-                    self.glyphHistory = []
-                    self.playbackIndex = 0
-                    self.activeArtworkID = nil
-                    self.pendingImportTitlePrefix = nil
-                }
+        guard let location = title.location else { return }
+        importGeocodeTask = Task { [weak self] in
+            guard let place = await ImportGeocoding.placeLabel(for: location),
+                  let self, generation == self.importTitleRefinementGeneration else { return }
+            let merged = ImportTitleBuilder.prefix(placeName: place, captureDate: title.captureDate) ?? place
+            self.pendingImportTitlePrefix = merged
+            if let artworkID = self.activeArtworkID, let library = self.galleryLibrary {
+                try? library.updateTitlePrefix(id: artworkID, titlePrefix: merged)
             }
         }
     }
 
     func start() {
-        guard !isRunning, engine != nil, playbackIndex == glyphHistory.count else { return }
+        guard optimizationTask == nil, engine != nil, playbackIndex == glyphHistory.count else { return }
         encodingAutostartSuppressed = false
+        isStopped = false
         captureEncodingSessionSnapshot()
         if let library = galleryLibrary {
             performPersistArtworkToLibrary(
                 library: library,
-                userInitiated: false,
-                bumpCreatedAt: false,
-                successMessage: nil
+                userInitiated: false
             )
         }
         isRunning = true
@@ -319,40 +313,36 @@ extension AppViewModel {
     }
 
     func pause() async {
-        let task = optimizationTask
-        optimizationTask = nil
-        isRunning = false
-        task?.cancel()
-        if let task {
-            await task.value
-        }
+        await pauseAndAwaitTask()
         autosave()
     }
 
     func pauseEncodingAndSuppressAutostart() async {
-        await pause()
         encodingAutostartSuppressed = true
+        isStopped = true
+        await pause()
     }
 
-    func reset() {
-        Task {
-            await rebuildCanvasFromSource(applyStudioPreset: true)
-        }
+    func reset() async {
+        guard !isPreparingCanvas else { return }
+        isPreparingCanvas = true
+        defer { isPreparingCanvas = false }
+        await rebuildCanvasFromSource(applyStudioPreset: true)
     }
 
-    /// Smart restart: replays committed history when encoding settings are unchanged; otherwise regenerates from source.
-    func restartAnimation(library: ArtworkLibrary) {
-        Task {
-            await pauseAndAwaitTask()
-            endTimelinePlayback()
-            encodingAutostartSuppressed = false
+    /// Smart restart: replays committed history when encoding configuration is unchanged.
+    func restartAnimation(library: ArtworkLibrary) async {
+        guard !isPreparingCanvas else { return }
+        isPreparingCanvas = true
+        defer { isPreparingCanvas = false }
+        await pauseAndAwaitTask()
+        endTimelinePlayback()
+        encodingAutostartSuppressed = false
 
-            let shouldRegenerate = glyphHistory.isEmpty || encodingConfigHasChanged
-            if shouldRegenerate {
-                await rebuildCanvasFromSource(applyStudioPreset: false)
-            } else {
-                await restartTimelinePlayback(library: library)
-            }
+        if glyphHistory.isEmpty || encodingConfigHasChanged {
+            await rebuildCanvasFromSource(applyStudioPreset: false)
+        } else {
+            await restartTimelinePlayback(library: library)
         }
     }
 
@@ -362,114 +352,64 @@ extension AppViewModel {
     }
 
     /// Writes the current canvas to disk; updates `activeArtworkID`. Silent failures when `userInitiated` is false (e.g. playback auto-archive).
-    /// When `pauseOptimizationFirst` is false, the optimization loop is left running (e.g. save at `start()` before the detached task runs).
     func persistArtworkToLibrary(
         library: ArtworkLibrary,
-        userInitiated: Bool,
-        bumpCreatedAt: Bool = false,
-        successMessage: String? = nil,
-        pauseOptimizationFirst: Bool = true
+        userInitiated: Bool
     ) async {
-        if pauseOptimizationFirst {
-            await pauseAndAwaitTask()
-        }
-        performPersistArtworkToLibrary(
-            library: library,
-            userInitiated: userInitiated,
-            bumpCreatedAt: bumpCreatedAt,
-            successMessage: successMessage
-        )
+        await pauseAndAwaitTask()
+        performPersistArtworkToLibrary(library: library, userInitiated: userInitiated)
     }
 
     /// Main-actor snapshot write used by `persistArtworkToLibrary` and `start()` (without pausing the optimizer).
+    @discardableResult
     private func performPersistArtworkToLibrary(
         library: ArtworkLibrary,
         userInitiated: Bool,
-        bumpCreatedAt: Bool,
-        successMessage: String?
-    ) {
+        bumpCreatedAt: Bool = false
+    ) -> Bool {
         guard let source = sourceImageForOverlay else {
-            if userInitiated { exportMessage = "No source image to save." }
-            return
+            if userInitiated { setExportMessage("No source image to save.", isError: true) }
+            return false
         }
-        let preview: CGImage?
-        if let eng = engine, playbackIndex == glyphHistory.count, !isPlayingBack {
-            preview = try? eng.snapshot()
-        } else {
-            preview = displayImage
-        }
-        guard let preview else {
-            if userInitiated { exportMessage = "Nothing to save." }
-            return
-        }
-        let ops = glyphHistory
-        let messageOnSuccess = successMessage ?? "Saved to gallery."
         do {
-            let id = try library.saveArtwork(
+            // A gallery document stores the complete timeline. Its preview must show that same frame.
+            guard let preview = try engine?.snapshot() else {
+                if userInitiated { setExportMessage("Nothing to save.", isError: true) }
+                return false
+            }
+            activeArtworkID = try library.saveArtwork(
                 source: source,
                 preview: preview,
-                operations: ops,
+                operations: glyphHistory,
                 existingArtworkID: activeArtworkID,
                 bumpCreatedAt: bumpCreatedAt,
                 titlePrefix: pendingImportTitlePrefix
             )
-            activeArtworkID = id
-            if userInitiated {
-                exportMessage = messageOnSuccess
-            }
+            if userInitiated { setExportMessage("Saved to gallery.") }
+            return true
         } catch {
-            if userInitiated {
-                exportMessage = "Save failed: \(error.localizedDescription)"
-            }
+            if userInitiated { setExportMessage("Save failed: \(error.localizedDescription)", isError: true) }
+            return false
         }
     }
 
-    /// Silent background save so Home's gallery and "Continue" card reflect progress without a manual save.
+    /// Updates the gallery with drawing progress without displaying a save notice.
     fileprivate func autosave() {
         guard let library = galleryLibrary, !glyphHistory.isEmpty else { return }
-        performPersistArtworkToLibrary(library: library, userInitiated: false, bumpCreatedAt: false, successMessage: nil)
-    }
-
-    /// Archives the current canvas when starting a new image from the gallery, then clears the studio session.
-    func beginNewImageSession(library: ArtworkLibrary) async {
-        await pauseAndAwaitTask()
-        if sourceImageForOverlay != nil {
-            await persistArtworkToLibrary(
-                library: library,
-                userInitiated: true,
-                bumpCreatedAt: true,
-                successMessage: "Previous artwork saved to gallery."
-            )
-        }
-        sourceImageForOverlay = nil
-        engine = nil
-        displayImage = nil
-        iterationCount = 0
-        glyphCount = 0
-        glyphHistory = []
-        playbackIndex = 0
-        isPlayingBack = false
-        isStopped = false
-        playbackTask?.cancel()
-        playbackTask = nil
-        scoreEMA = nil
-        referenceError = nil
-        progressEstimate = 0
-        measuredIterationsPerSecond = 0
-        clearOptimizationDebug()
-        activeArtworkID = nil
-        encodingAutostartSuppressed = false
-        pendingImportTitlePrefix = nil
+        performPersistArtworkToLibrary(library: library, userInitiated: false, bumpCreatedAt: false)
     }
 
     /// Rebuilds engine and history from a saved gallery document.
     func restoreArtwork(id: UUID, library: ArtworkLibrary) async {
+        guard !isPreparingCanvas else { return }
+        isPreparingCanvas = true
+        defer { isPreparingCanvas = false }
         await pauseAndAwaitTask()
         do {
             let manifest = try library.loadManifest(id: id)
             let source = try library.loadSourceImage(id: id)
             guard source.width == manifest.canvasWidth, source.height == manifest.canvasHeight else {
-                exportMessage = "Canvas size mismatch for this artwork."
+                setExportMessage("Canvas size mismatch for this artwork.", isError: true)
                 return
             }
             let canvasBG =
@@ -512,7 +452,7 @@ extension AppViewModel {
             applyStudioPresetFromSettings()
             captureEncodingSessionSnapshot()
         } catch {
-            exportMessage = "Could not open artwork: \(error.localizedDescription)"
+            setExportMessage("Could not open artwork: \(error.localizedDescription)", isError: true)
             sourceImageForOverlay = nil
             self.engine = nil
             displayImage = nil
@@ -520,6 +460,7 @@ extension AppViewModel {
             glyphCount = 0
             playbackIndex = 0
             activeArtworkID = nil
+            sessionIsRestoredArtwork = false
             pendingImportTitlePrefix = nil
         }
     }
@@ -559,7 +500,9 @@ extension AppViewModel {
         if idx == count, !isPlayingBack {
             displayImage = try? engine.snapshot()
         } else {
-            displayImage = try? await historyStore.render(upTo: idx)
+            let rendered = try? await historyStore.render(upTo: idx)
+            guard !Task.isCancelled, self.engine === engine, playbackIndex == idx else { return }
+            displayImage = rendered
         }
     }
 
@@ -611,23 +554,10 @@ extension AppViewModel {
         }
     }
 
-    /// Looping playback for gallery fullscreen (does not toggle off studio timeline behavior elsewhere).
-    func startLoopingPlayback(library: ArtworkLibrary) {
-        guard !glyphHistory.isEmpty else { return }
+    /// Starts looping a loaded gallery document. Viewing an artwork does not write to its archive.
+    func startLoopingPlayback() {
         playbackLoops = true
-        isPlayingBack = false
-        playbackTask?.cancel()
-        playbackTask = nil
-        Task {
-            await persistArtworkToLibrary(library: library, userInitiated: false)
-            await MainActor.run {
-                if self.playbackIndex >= self.glyphHistory.count {
-                    self.playbackIndex = 0
-                }
-                self.isPlayingBack = true
-                self.playbackTask = Task { await self.runPlaybackLoop() }
-            }
-        }
+        resumeGalleryLoopPlayback()
     }
 
     private func runPlaybackLoop() async {
@@ -635,7 +565,12 @@ extension AppViewModel {
             let stepNanos = await MainActor.run {
                 UInt64((1_000_000_000.0 / max(1.0, self.playbackGlyphsPerSecond)).rounded())
             }
-            try? await Task.sleep(nanoseconds: max(1, stepNanos))
+            do {
+                try await Task.sleep(nanoseconds: max(1, stepNanos))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
             let done = await MainActor.run { () -> Bool in
                 guard self.isPlayingBack else { return true }
                 if self.playbackIndex >= self.glyphHistory.count {
@@ -655,10 +590,9 @@ extension AppViewModel {
             await refreshTimelineDisplay()
             if done { break }
         }
-        await MainActor.run {
-            self.playbackTask = nil
-            Task { await self.refreshTimelineDisplay() }
-        }
+        guard !Task.isCancelled else { return }
+        playbackTask = nil
+        await refreshTimelineDisplay()
     }
 
     /// Pauses looping gallery playback without clearing the loop intent (used by gallery fullscreen).
@@ -669,18 +603,11 @@ extension AppViewModel {
     }
 
     /// Resumes gallery looping playback after `pauseGalleryLoopPlayback`.
-    func resumeGalleryLoopPlayback(library: ArtworkLibrary) {
-        guard playbackLoops, !glyphHistory.isEmpty else { return }
-        Task {
-            await persistArtworkToLibrary(library: library, userInitiated: false)
-            await MainActor.run {
-                if self.playbackIndex >= self.glyphHistory.count {
-                    self.playbackIndex = 0
-                }
-                self.isPlayingBack = true
-                self.playbackTask = Task { await self.runPlaybackLoop() }
-            }
-        }
+    func resumeGalleryLoopPlayback() {
+        guard playbackLoops, !isPlayingBack, !glyphHistory.isEmpty else { return }
+        if playbackIndex >= glyphHistory.count { playbackIndex = 0 }
+        isPlayingBack = true
+        playbackTask = Task { await runPlaybackLoop() }
     }
 
     /// Truncates history at the current `playbackIndex` and rebuilds the optimizer canvas (timeline fork).
@@ -703,15 +630,24 @@ extension AppViewModel {
             }
         } catch {
             await MainActor.run {
-                self.exportMessage = "Could not update timeline."
+                self.setExportMessage("Could not update timeline.", isError: true)
             }
         }
     }
 
     func exportPNG(library: ArtworkLibrary? = nil) {
+        guard !isExportingPNG else { return }
+        isExportingPNG = true
+        exportMessage = nil
         Task {
+            defer { isExportingPNG = false }
             await exportPNGAsync(library: library)
         }
+    }
+
+    private func setExportMessage(_ message: String?, isError: Bool = false) {
+        exportMessageIsError = isError
+        exportMessage = message
     }
 
     @MainActor
@@ -722,13 +658,15 @@ extension AppViewModel {
 
     private func exportPNGAsync(library: ArtworkLibrary?) async {
         guard let cgImage = displayImage, let data = PNGExport.data(from: cgImage) else {
-            await MainActor.run { exportMessage = "Could not encode PNG." }
+            await MainActor.run { setExportMessage("Could not encode PNG.", isError: true) }
             return
         }
         #if os(iOS)
         await exportToPhotos(data: data, library: library)
         #elseif os(macOS)
         await exportWithSavePanel(data: data, library: library)
+        #else
+        setExportMessage(String(localized: "PNG export is unavailable on this device."), isError: true)
         #endif
     }
 
@@ -737,11 +675,11 @@ extension AppViewModel {
         let result = await PNGExportPlatform.save(data: data, suggestedFilename: "GlyphCanvas.png")
         switch result {
         case .success(let message):
-            await MainActor.run { exportMessage = message }
+            await MainActor.run { setExportMessage(message) }
             await maybeAutoArchiveAfterExport(library: library, photosSucceeded: true)
         case .failure(let error):
             await MainActor.run {
-                exportMessage = "Save failed: \(error.localizedDescription)"
+                setExportMessage("Save failed: \(error.localizedDescription)", isError: true)
             }
         }
     }
@@ -752,14 +690,14 @@ extension AppViewModel {
         let result = await PNGExportPlatform.save(data: data, suggestedFilename: "GlyphCanvas.png")
         switch result {
         case .success(let message):
-            await MainActor.run { exportMessage = message }
+            await MainActor.run { setExportMessage(message) }
             await maybeAutoArchiveAfterExport(library: library, photosSucceeded: true)
         case .failure(let error):
             await MainActor.run {
                 if error is PNGExportUserCancelled {
                     exportMessage = nil
                 } else {
-                    exportMessage = "Save failed: \(error.localizedDescription)"
+                    setExportMessage("Save failed: \(error.localizedDescription)", isError: true)
                 }
             }
         }
@@ -783,13 +721,11 @@ extension AppViewModel {
 
 private extension AppViewModel {
     func pauseAndAwaitTask() async {
-        let task = optimizationTask
-        optimizationTask = nil
-        task?.cancel()
-        await MainActor.run { self.isRunning = false }
-        if let task {
-            await task.value
-        }
+        // The loop clears this reference after its final history and display updates.
+        // Keep it available so overlapping stop requests wait for the same work.
+        guard let task = optimizationTask else { return }
+        task.cancel()
+        await task.value
     }
 
     var encodingConfigHasChanged: Bool {
@@ -816,7 +752,6 @@ private extension AppViewModel {
             let canvasBG =
                 (try? ImageProcessing.darkestAmongTopFiveCommonColors(from: src))
                 ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
-            try await historyStore.reset(width: src.width, height: src.height, canvasBackground: canvasBG)
             if applyStudioPreset {
                 applyStudioPresetFromSettings()
             }
@@ -827,9 +762,13 @@ private extension AppViewModel {
                 initialEncodingComparisonMode: encMode
             ),
                   let snap = try? engine.snapshot() else {
-                self.engine = nil
-                displayImage = nil
+                setExportMessage(String(localized: "Could not rebuild the mosaic."), isError: true)
                 return
+            }
+            try await historyStore.reset(width: src.width, height: src.height, canvasBackground: canvasBG)
+            if sessionIsRestoredArtwork {
+                activeArtworkID = nil
+                sessionIsRestoredArtwork = false
             }
             self.engine = engine
             displayImage = snap
@@ -849,8 +788,7 @@ private extension AppViewModel {
             captureEncodingSessionSnapshot()
             attemptEncodingAutostartIfEligible()
         } catch {
-            glyphHistory = []
-            playbackIndex = 0
+            setExportMessage(String(localized: "Could not rebuild the mosaic."), isError: true)
         }
     }
 
@@ -1101,7 +1039,10 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
     }
 
     if localIterationCounter > 0 {
-        let skipSnapshot = await MainActor.run { weakViewModel?.suppressLiveDisplayUpdates ?? true }
+        let skipSnapshot = await MainActor.run {
+            guard let vm = weakViewModel else { return true }
+            return vm.suppressLiveDisplayUpdates || vm.playbackIndex != vm.glyphHistory.count || vm.isPlayingBack
+        }
         let eng = await MainActor.run { weakViewModel?.engine }
         if skipSnapshot {
             await MainActor.run {
@@ -1111,7 +1052,9 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
         } else if let eng, let image = try? eng.snapshot() {
             await MainActor.run {
                 guard let vm = weakViewModel else { return }
-                vm.displayImage = image
+                if vm.playbackIndex == vm.glyphHistory.count, !vm.isPlayingBack {
+                    vm.displayImage = image
+                }
                 vm.iterationCount += localIterationCounter
             }
         }

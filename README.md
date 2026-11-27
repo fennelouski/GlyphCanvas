@@ -29,6 +29,7 @@ GlyphCanvas is a SwiftUI app for turning source images into evolving glyph-based
 
 - Built with Swift and SwiftUI
 - Uses standard Xcode test targets for validation
+- Open work and release checks are tracked in [TASKS.md](TASKS.md).
 
 ### WebImagePicker (HTML URL import)
 
