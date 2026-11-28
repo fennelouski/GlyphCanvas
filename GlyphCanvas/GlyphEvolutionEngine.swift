@@ -17,7 +17,7 @@ enum EncodingComparisonMode: String, CaseIterable, Sendable {
     case perceptual
     case edges
 
-    var displayLabel: String {
+    var displayLabel: LocalizedStringResource {
         switch self {
         case .perceptual: "Match"
         case .edges: "Edges"

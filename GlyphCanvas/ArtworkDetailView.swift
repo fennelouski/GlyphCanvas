@@ -33,7 +33,7 @@ struct ArtworkDetailView: View {
             }
         }
         .background(theme.screenBackground.ignoresSafeArea())
-        .navigationTitle(manifest.map { GalleryArchiveNaming.displayTitle(titlePrefix: $0.titlePrefix, for: $0.id) } ?? "Artwork")
+        .navigationTitle(manifest.map { GalleryArchiveNaming.displayTitle(titlePrefix: $0.titlePrefix, for: $0.id) } ?? String(localized: "Artwork"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -120,7 +120,7 @@ struct ArtworkDetailView: View {
     private func metadata(_ manifest: ArtworkManifest) -> some View {
         Label(manifest.createdAt.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
         Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px", systemImage: "aspectratio")
-        Label("\(manifest.operations.count) glyphs", systemImage: "textformat")
+        Label("Glyphs: \(manifest.operations.count)", systemImage: "textformat")
     }
 
     @ViewBuilder
@@ -191,7 +191,7 @@ struct ArtworkDetailView: View {
             guard let data = ArtworkExporter.encodePNG(image) else {
                 await MainActor.run {
                     exportFailed = true
-                    exportMessage = "Could not encode PNG."
+                    exportMessage = String(localized: "Could not encode PNG.")
                     showExportSheet = false
                 }
                 return
@@ -208,7 +208,7 @@ struct ArtworkDetailView: View {
                         exportMessage = nil
                     } else {
                         exportFailed = true
-                        exportMessage = "Save failed: \(error.localizedDescription)"
+                        exportMessage = String(localized: "Save failed: \(error.localizedDescription)")
                     }
                 }
                 showExportSheet = false
@@ -216,7 +216,7 @@ struct ArtworkDetailView: View {
         case .failure(let error):
             await MainActor.run {
                 exportFailed = true
-                exportMessage = "Export failed: \(error.localizedDescription)"
+                exportMessage = String(localized: "Export failed: \(error.localizedDescription)")
                 showExportSheet = false
             }
         }
@@ -238,7 +238,7 @@ struct ArtworkDetailView: View {
                         exportMessage = nil
                     } else {
                         exportFailed = true
-                        exportMessage = "Save failed: \(error.localizedDescription)"
+                        exportMessage = String(localized: "Save failed: \(error.localizedDescription)")
                     }
                 }
                 showExportSheet = false
@@ -268,7 +268,7 @@ struct ArtworkDetailView: View {
             guard let data = encoded else {
                 await MainActor.run {
                     exportFailed = true
-                    exportMessage = "Could not encode GIF."
+                    exportMessage = String(localized: "Could not encode GIF.")
                     showExportSheet = false
                 }
                 return
@@ -278,7 +278,7 @@ struct ArtworkDetailView: View {
             } catch {
                 await MainActor.run {
                     exportFailed = true
-                    exportMessage = "Cache write failed: \(error.localizedDescription)"
+                    exportMessage = String(localized: "Cache write failed: \(error.localizedDescription)")
                     showExportSheet = false
                 }
                 return
@@ -295,7 +295,7 @@ struct ArtworkDetailView: View {
                         exportMessage = nil
                     } else {
                         exportFailed = true
-                        exportMessage = "Save failed: \(error.localizedDescription)"
+                        exportMessage = String(localized: "Save failed: \(error.localizedDescription)")
                     }
                 }
                 showExportSheet = false
@@ -303,7 +303,7 @@ struct ArtworkDetailView: View {
         case .failure(let error):
             await MainActor.run {
                 exportFailed = true
-                exportMessage = "GIF render failed: \(error.localizedDescription)"
+                exportMessage = String(localized: "GIF render failed: \(error.localizedDescription)")
                 showExportSheet = false
             }
         }

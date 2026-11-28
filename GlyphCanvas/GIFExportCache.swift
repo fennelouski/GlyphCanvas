@@ -29,7 +29,7 @@ private enum GIFExportCacheCodec {
               let manifestId = UUID(uuidString: idStr),
               let cacheKeyHash = dict["cacheKeyHash"] as? String
         else {
-            throw NSError(domain: "GIFExportCache", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid sidecar JSON."])
+            throw NSError(domain: "GIFExportCache", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Invalid sidecar JSON.")])
         }
         return GIFExportCacheEntry(createdAt: created, manifestId: manifestId, cacheKeyHash: cacheKeyHash)
     }

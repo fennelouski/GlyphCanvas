@@ -7,10 +7,46 @@ import CoreGraphics
 import Darwin
 import Foundation
 import simd
+import SwiftUI
 import Testing
 @testable import GlyphCanvas
 
 struct GlyphCanvasTests {
+
+    @Test(arguments: [LayoutDirection.leftToRight, .rightToLeft])
+    @MainActor
+    func comparisonFeatherFadesAwayFromTheLeadingEdge(direction: LayoutDirection) throws {
+        let width = 32
+        let height = 4
+        let sample = Color.white
+            .mask(alignment: .leading) {
+                HStack(spacing: 0) {
+                    Rectangle().frame(width: 12)
+                    GlyphDirectionalGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 12)
+                }
+            }
+            .background(Color.black)
+            .frame(width: CGFloat(width), height: CGFloat(height))
+            .environment(\.layoutDirection, direction)
+
+        let image = try #require(ImageRenderer(content: sample).cgImage)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        try pixels.withUnsafeMutableBytes { buffer in
+            let context = try #require(CGContext(
+                data: buffer.baseAddress, width: width, height: height,
+                bitsPerComponent: 8, bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        let physicalRow = Array(pixels.prefix(width))
+        let leadingToTrailing = direction == .leftToRight ? physicalRow : Array(physicalRow.reversed())
+
+        #expect(leadingToTrailing[4] == 255)
+        #expect(leadingToTrailing[13] > leadingToTrailing[21])
+        #expect(leadingToTrailing[28] == 0)
+    }
 
     @Test func captionWordsGroupIntoLinesOnPausesAndLength() {
         let words = [
@@ -749,6 +785,34 @@ struct GlyphCanvasTests {
     @Test func stampSetCharacterModeProducesOrderedUniqueStrings() {
         let s = StampSetPipeline.filteredOrderedUniqueCharacters(from: "aba", mode: .both)
         #expect(s == ["a", "b"])
+    }
+
+    @Test(arguments: [
+        ("ar", "ع", "٣"), ("he", "ך", "3"), ("ur", "ڑ", "۳"), ("bn", "ক", "৩"),
+        ("el", "ω", "3"), ("hi", "क़", "३"), ("ja", "あ", "3"), ("ko", "한", "3"),
+        ("zh-Hans", "画", "3"), ("zh-Hant", "畫", "3"), ("zh-HK", "嘅", "3")
+    ])
+    func stampDefaultsIncludeLocalLettersAndDigits(tag: String, letter: Character, digit: Character) {
+        let alphabet = StampAlphabet.forLanguage(tag)
+        let base = GlyphCanvasCharacterSetDefaults.baseString(for: alphabet, locale: Locale(identifier: tag))
+        #expect(base.contains(letter))
+        #expect(base.contains(digit))
+        #expect(Set(base).count == base.count)
+    }
+
+    @Test func caseFilterPreservesUncasedLettersAndClusters() {
+        let raw = "Aaعךあक़"
+        #expect(StampSetPipeline.filteredOrderedUniqueCharacters(from: raw, mode: .uppercase) == ["A", "ع", "ך", "あ", "क़"])
+        #expect(StampSetPipeline.filteredOrderedUniqueCharacters(from: raw, mode: .lowercase) == ["a", "ع", "ך", "あ", "क़"])
+    }
+
+    @Test func localizedCasePresetsKeepTurkishIAndGermanSharpS() {
+        let turkish = StampAlphabet.forLanguage("tr").letterPresets(locale: Locale(identifier: "tr"))
+        #expect(turkish.uppercase.contains("Iİ"))
+        #expect(turkish.lowercase.contains("ıi"))
+        let german = StampAlphabet.forLanguage("de").letterPresets(locale: Locale(identifier: "de"))
+        #expect(german.uppercase.contains("ẞ"))
+        #expect(german.lowercase.contains("ß"))
     }
 
     @Test func stampSetWordModeKeepsApostropheAndStripsEdgePunctuation() {

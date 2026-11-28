@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "«GlyphCanvas» камерасы, оның ішінде жаңа фотографиясы көретінді.";
+"NSPhotoLibraryAddUsageDescription" = "«GlyphCanvas» бағдарламасы, экспорттық-қашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқашқа";
+"NSPhotoLibraryUsageDescription" = "«GlyphCanvas» фото-библиотекасы үшін сіздің фотографиялық қағидасы бар, оның ішінде қағидалар бар.";
+"NSSpeechRecognitionUsageDescription" = "Бұл үшін, GlyphCanvas-ның өзіңізді, бұл видеодан шығарылады және глиф-ге сенің көтеріңіз.";

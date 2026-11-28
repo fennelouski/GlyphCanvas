@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "మూల చిత్రం కోసం కొత్త ఫోటో తీయాలని మీరు ఎంచుకున్నప్పుడు GlyphCanvas కెమెరాను ఉపయోగిస్తుంది.";
+"NSPhotoLibraryAddUsageDescription" = "మీరు ఎగుమతిను ఎంచుకొన్నప్పుడు GlyphCanvas ఎగుమతిచేసిన చిత్రాలను మీ ఫొటో లైబ్రరీనకు దాచవచ్చు.";
+"NSPhotoLibraryUsageDescription" = "మీరు మూల చిత్రాన్ని ఎంచుకొనేందుకు GlyphCanvas మీ ఫొటో లైబ్రరీని అనుమతించవలసి వస్తుంది.";
+"NSSpeechRecognitionUsageDescription" = "మీరు ఎంచుకున్న వీడియోలో మాటలను GlyphCanvas గుర్తించి, వాటిని గ్లిఫ్ ఉపశీర్షికలుగా మారుస్తుంది.";

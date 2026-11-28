@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @StateObject private var library = ArtworkLibrary()
+    @StateObject private var library = Self.makeLibrary()
     @StateObject private var navigationHistory = MacNavigationHistory()
     @State private var studioAutoPresentImagePicker = false
     @State private var scheduledGIFCachePrune = false
@@ -15,6 +15,17 @@ struct RootView: View {
 
     private var theme: AppTheme { AppTheme(rawValue: storedTheme) ?? .printStudio }
 
+    private static func makeLibrary() -> ArtworkLibrary {
+        #if DEBUG
+        if let rawID = UserDefaults.standard.string(forKey: "debugArtworkLibrary"),
+           let id = UUID(uuidString: rawID) {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString, isDirectory: true)
+            return ArtworkLibrary(rootURL: directory)
+        }
+        #endif
+        return ArtworkLibrary()
+    }
+
     var body: some View {
         tabContainer
             .glyphHaptic(.selection, trigger: navigationHistory.selectedTab)
@@ -22,6 +33,10 @@ struct RootView: View {
             .environmentObject(library)
             .environmentObject(navigationHistory)
             .environment(\.appTheme, theme)
+            // On macOS the system language and a window’s app language can differ.
+            .environment(\.layoutDirection,
+                         StampAlphabet.currentLocale.language.characterDirection == .rightToLeft
+                            ? .rightToLeft : .leftToRight)
             .onChange(of: navigationHistory.galleryPath) { old, new in
                 navigationHistory.handleGalleryPathChange(from: old, to: new)
             }

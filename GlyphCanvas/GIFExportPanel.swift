@@ -24,7 +24,7 @@ struct GIFExportPanel: View {
     var body: some View {
         List {
             Section {
-                Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px · \(manifest.operations.count) glyphs",
+                Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px · Glyphs: \(manifest.operations.count)",
                       systemImage: "film")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -125,7 +125,7 @@ struct GIFExportPanel: View {
                     step: 1
                 )
                 .accessibilityLabel("Frame count")
-                Text("\(config.frameCount) frames — ~\(String(format: "%.2f", config.duration)) s")
+                Text("Frames: \(config.frameCount) · ~\(config.duration.formatted(.number.precision(.fractionLength(2)))) s")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
 
@@ -148,7 +148,7 @@ struct GIFExportPanel: View {
                     in: minDur...maxDur,
                     step: 0.5
                 ) {
-                    Text("Length: \(String(format: "%.1f", config.duration)) s")
+                    Text("Length: \(config.duration.formatted(.number.precision(.fractionLength(1)))) s")
                         .font(.caption.monospacedDigit())
                 }
             } header: {

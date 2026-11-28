@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas използва камерата, когато изберете да вземете нова снимка като източник на изображение.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas може да съхранява изнесени изображения в библиотеката си с снимки, когато изберете Износ.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas трябва да има достъп до библиотеката си с снимки, така че да можете да изберете източник на изображение.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas се записва в видео, което изберете, за да превърнете това, което се казва в глиф капки.";

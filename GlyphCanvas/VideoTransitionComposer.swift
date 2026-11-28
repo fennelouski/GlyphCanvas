@@ -208,7 +208,7 @@ nonisolated struct TransitionSource: @unchecked Sendable {
     static func load(_ url: URL) async throws -> TransitionSource {
         let asset = AVURLAsset(url: url)
         guard let video = try await asset.loadTracks(withMediaType: .video).first else {
-            throw NSError(domain: "GlyphTransition", code: 2, userInfo: [NSLocalizedDescriptionKey: "That file has no video track."])
+            throw NSError(domain: "GlyphTransition", code: 2, userInfo: [NSLocalizedDescriptionKey: String(localized: "That file has no video track.")])
         }
         let (natural, transform, fps) = try await video.load(.naturalSize, .preferredTransform, .nominalFrameRate)
         let audio = try await asset.loadTracks(withMediaType: .audio).first

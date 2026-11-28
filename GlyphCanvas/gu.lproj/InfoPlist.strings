@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas કેમેરા વાપરે છે જ્યારે તમે સ્ત્રોત ચિત્ર તરીકે નવો ફોટો લેવાનું પસંદ કરો.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas તમારા ફોટો લાઇબ્રેરીમાં નિકાસ થયેલ ચિત્રો સંગ્રહી શકે છે જ્યારે તમે નિકાસ પસંદ કરો.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas ને તમારા ફોટો લાઇબ્રેરીને વાપરવાની જરૂર છે જેથી તમે સ્ત્રોત ચિત્રને પસંદ કરી શકો.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas તમે પસંદ કરેલ વિડીયોને સાંભળે છે જેથી તમે જે કહેલ છે તે glyph captions માં ફેરવી શકો.";

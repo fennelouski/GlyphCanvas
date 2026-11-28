@@ -1,4 +1,6 @@
-/* Localized privacy usage descriptions */
+/* GlyphCanvas permission prompts. */
+
 "NSCameraUsageDescription" = "GlyphCanvas usa la cámara cuando eliges tomar una foto nueva como imagen de origen.";
-"NSPhotoLibraryUsageDescription" = "GlyphCanvas necesita acceso a tu fototeca para que puedas elegir una imagen de origen.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas puede guardar imágenes exportadas en tu fototeca cuando eliges Exportar.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas necesita acceso a tu fototeca para que puedas elegir una imagen de origen.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas se enumera a un vídeo que usted elige para convertir lo que se dice en capciones de glif.";

@@ -70,7 +70,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     static let storageKey = "glyphCanvas.appTheme"
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .printStudio: "Print Studio"
         case .aurora: "Aurora"
@@ -127,8 +127,8 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var gradientBottom: Color { .adaptive(light: palette.lightBottom, dark: palette.darkBottom) }
 
     /// Full-screen background for every main page.
-    var screenBackground: LinearGradient {
-        LinearGradient(colors: [gradientTop, gradientBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+    var screenBackground: GlyphDirectionalGradient {
+        GlyphDirectionalGradient(colors: [gradientTop, gradientBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     /// Cards float on the gradient as frosted tints rather than opaque grey slabs.

@@ -14,7 +14,7 @@ enum GIFExportAspect: String, CaseIterable, Identifiable, Sendable, Codable, Has
 
     var id: String { rawValue }
 
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
         case .source: return "Match artwork"
         case .portrait9x16: return "Portrait 9:16"
@@ -54,7 +54,7 @@ enum GIFExportPreset: String, CaseIterable, Identifiable, Sendable, Codable {
 
     var id: String { rawValue }
 
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
         case .iMessage: return "iMessage"
         case .discord: return "Discord"
@@ -64,7 +64,7 @@ enum GIFExportPreset: String, CaseIterable, Identifiable, Sendable, Codable {
         case .emailSafe: return "Email-safe"
         case .githubReadme: return "GitHub README"
         case .tenorGiphy: return "Tenor / GIPHY"
-        case .iosSticker: return "iOS sticker-ish"
+        case .iosSticker: return "iOS sticker"
         case .webEmbed: return "Web embed"
         case .socialReel: return "TikTok / Reels (9:16)"
         }

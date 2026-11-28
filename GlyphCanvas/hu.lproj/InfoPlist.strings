@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "A GlyphCanvas a fényképezőgépet használja, amikor úgy dönt, hogy új fotót készít a forrásképeként.";
+"NSPhotoLibraryAddUsageDescription" = "A GlyphCanvas exportált képeket menthet a fotókönyvtárba, amikor kiválasztja az exportot.";
+"NSPhotoLibraryUsageDescription" = "A GlyphCanvas hozzáférést igényel a fotókönyvtárához, hogy kiválaszthassa a forráskódot.";
+"NSSpeechRecognitionUsageDescription" = "A GlyphCanvas egy videót tartalmaz, amelyet kiválaszt, hogy a mondottakat glif kapciókba alakítsa át.";

@@ -142,9 +142,9 @@ struct ArtworkExportSheet: View {
         .scrollContentBackground(.hidden)
     }
 
-    private func rowTitle(for preset: ArtworkExportResolution) -> String {
+    private func rowTitle(for preset: ArtworkExportResolution) -> LocalizedStringKey {
         let (w, h) = preset.targetSize(for: manifest)
-        return "\(preset.presetTitle) — \(w) × \(h) px"
+        return "\(Text(preset.presetTitle)) — \(w) × \(h) px"
     }
 }
 

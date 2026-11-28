@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas käyttää kameraa, kun valitset uuden valokuvan lähteenä.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas voi tallentaa vientiä kuvia valokuvakirjastoon, kun valitset Export.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas tarvitsee pääsyn valokuvakirjastoon, jotta voit valita lähteen kuvan.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas luetellaan videolle, jonka valitset kääntämään sanottu glyf-kuvauksiksi.";

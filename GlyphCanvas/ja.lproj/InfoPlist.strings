@@ -1,4 +1,6 @@
-/* Localized privacy usage descriptions */
+/* GlyphCanvas permission prompts. */
+
 "NSCameraUsageDescription" = "GlyphCanvas は、新しい写真をソース画像として撮影する場合にカメラを使用します。";
-"NSPhotoLibraryUsageDescription" = "GlyphCanvas はソース画像を選ぶためにフォトライブラリへのアクセスが必要です。";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas は、書き出し時にエクスポートした画像をフォトライブラリに保存できます。";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas はソース画像を選ぶためにフォトライブラリへのアクセスが必要です。";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas は、あなたが言ったことをグリフキャプションに変換するために選択したビデオにリストします。";

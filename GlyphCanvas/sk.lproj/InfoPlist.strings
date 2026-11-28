@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas používa fotoaparát, keď sa rozhodnete, že si vezmete novú fotografiu ako zdrojový obrázok.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas môže uložiť vyvážené obrázky do vašej knižnice fotografií, keď si vyberete Export.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas potrebuje prístup k vašej knižnici fotografií, aby ste si mohli vybrať zdrojový obrázok.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas sa uvádza na video, ktoré si vyberáte, aby sa to, čo sa hovorí, zmenilo na glyph captions.";

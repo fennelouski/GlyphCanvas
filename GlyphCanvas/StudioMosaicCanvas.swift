@@ -70,6 +70,7 @@ struct StudioMosaicInteractiveCanvas: View {
     var body: some View {
         GeometryReader { geometry in
             interactiveArtwork(in: geometry.size)
+                .environment(\.layoutDirection, .leftToRight)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mosaic canvas")

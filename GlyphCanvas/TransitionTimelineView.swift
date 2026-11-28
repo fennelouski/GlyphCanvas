@@ -42,6 +42,8 @@ struct TransitionTimelineView: View {
                     .frame(width: max(1, max(edit.outputDuration, edit.clip1Available) * scale), height: totalHeight, alignment: .topLeading)
                     .padding(.horizontal, half)
             }
+            // The playhead and trim gestures use physical x-coordinates.
+            .environment(\.layoutDirection, .leftToRight)
             .scrollPosition($position)
             .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.x }) { _, x in
                 if userScrolling { onScrub(max(0, Double(x / scale))) }

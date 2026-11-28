@@ -21,7 +21,7 @@ enum ArtworkExportResolution: String, CaseIterable, Sendable {
     }
 
     /// Short label for UI rows.
-    nonisolated var presetTitle: String {
+    nonisolated var presetTitle: LocalizedStringResource {
         switch self {
         case .original: return "Original"
         case .twoK: return "2K"

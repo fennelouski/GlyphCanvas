@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "جب آپ اصل تصویر کے لیے نئی تصویر لینا چنتے ہیں تو GlyphCanvas کیمرا استعمال کرتا ہے۔";
+"NSPhotoLibraryAddUsageDescription" = "جب آپ برآمد کرتے ہیں تو GlyphCanvas برآمد شدہ تصاویر آپ کی تصویری لائبریری میں محفوظ کر سکتا ہے۔";
+"NSPhotoLibraryUsageDescription" = "اصل تصویر چننے کے لیے GlyphCanvas کو آپ کی تصویری لائبریری تک رسائی درکار ہے۔";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas آپ کی منتخب ویڈیو کی گفتگو سے نقشوں کے ذیلی عنوانات بناتا ہے۔";

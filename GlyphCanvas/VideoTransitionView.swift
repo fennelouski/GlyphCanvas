@@ -213,7 +213,8 @@ private struct TransitionInspector: View {
             }
             volumeRow("Background volume", volume: $edit.clip1Volume)
             volumeRow("Incoming volume", volume: $edit.clip2Volume)
-            row("Audio crossfade", value: String(format: "%.1fs", edit.audioFade)) {
+            row("Audio crossfade", value: Measurement(value: edit.audioFade, unit: UnitDuration.seconds)
+                .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))) {
                 Slider(value: $edit.audioFade, in: 0...3, step: 0.1)
             }
             if edit.clip1AudioTail < edit.audioFade - 0.05 {

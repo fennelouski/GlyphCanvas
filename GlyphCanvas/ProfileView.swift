@@ -139,7 +139,7 @@ struct ProfileView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 8)
                             if showDetail {
-                                Image(systemName: "chevron.right")
+                                Image(systemName: "chevron.forward")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(GalleryTheme.bodyMuted)
                                     .accessibilityHidden(true)
@@ -269,8 +269,9 @@ struct ProfileView: View {
                 .foregroundStyle(settingsAccent)
                 .lineLimit(4)
                 .accessibilityLabel("Stamp preview")
+                .accessibilityIdentifier("settings.stampPreview")
                 .accessibilityValue(profileActiveStamps.prefix(16).joined(separator: ", "))
-            Text("\(profileActiveStampCount) unique stamps")
+            Text("Unique stamps: \(profileActiveStampCount)")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(GalleryTheme.bodyMuted)
         }
@@ -384,11 +385,16 @@ struct ProfileView: View {
                 .font(.caption)
                 .foregroundStyle(GalleryTheme.bodyMuted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: presetMinimumWidth), alignment: .leading)], alignment: .leading, spacing: 8) {
-                stampPresetButton("A–Z", PredefinedStampSets.uppercaseLetters)
-                stampPresetButton("a–z", PredefinedStampSets.lowercaseLetters)
-                stampPresetButton("0–9", PredefinedStampSets.digits)
-                stampPresetButton("Punctuation", PredefinedStampSets.punctuation)
-                stampPresetButton("Emoji", PredefinedStampSets.emoji)
+                ForEach(PredefinedStampSets.localized) { preset in
+                    Button {
+                        PredefinedStampSets.mergeAppendingUnique(into: &storedBaseCharacterSet, preset: preset.stamps)
+                    } label: {
+                        Text(preset.title)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .buttonStyle(GlyphButtonStyle(surface: .tinted))
+                    .tint(settingsAccent)
+                }
             }
         }
     }
@@ -424,14 +430,6 @@ struct ProfileView: View {
                 }
             }
         }
-    }
-
-    private func stampPresetButton(_ title: String, _ preset: String) -> some View {
-        Button(title) {
-            PredefinedStampSets.mergeAppendingUnique(into: &storedBaseCharacterSet, preset: preset)
-        }
-        .buttonStyle(GlyphButtonStyle(surface: .tinted))
-        .tint(settingsAccent)
     }
 
     private var caseFilterCard: some View {
@@ -496,10 +494,10 @@ struct ProfileView: View {
     private func syncGalleryFromDisk() {
         do {
             try library.reloadFromDisk()
-            alertTitle = "Gallery reloaded"
-            alertMessage = "Gallery index reloaded from disk."
+            alertTitle = String(localized: "Gallery reloaded")
+            alertMessage = String(localized: "Gallery index reloaded from disk.")
         } catch {
-            alertTitle = "Reload failed"
+            alertTitle = String(localized: "Reload failed")
             alertMessage = error.localizedDescription
         }
         showAlert = true
@@ -528,7 +526,6 @@ struct ProfileView: View {
         do {
             try library.deleteAllArtworks()
             GlyphCanvasStorageKey.clearAllGlyphCanvasKeys()
-            storedBaseCharacterSet = GlyphCanvasCharacterSetDefaults.baseString
             storedCharacterCaseMode = CharacterCaseMode.both.rawValue
             highDetailMode = true
             autoArchive = false
@@ -537,10 +534,10 @@ struct ProfileView: View {
             storedEncodingComparisonMode = EncodingComparisonMode.perceptual.rawValue
             debugOptimizationOverlay = false
             hapticFeedback = false
-            alertTitle = "Data removed"
-            alertMessage = "Local gallery and GlyphCanvas settings were cleared."
+            alertTitle = String(localized: "Data removed")
+            alertMessage = String(localized: "Local gallery and GlyphCanvas settings were cleared.")
         } catch {
-            alertTitle = "Delete failed"
+            alertTitle = String(localized: "Delete failed")
             alertMessage = error.localizedDescription
         }
         showAlert = true
@@ -552,7 +549,7 @@ struct ProfileView: View {
 private enum SettingsSection: String, CaseIterable, Identifiable {
     case preferences, encoding, system, critical
     var id: Self { self }
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .preferences: "Preferences"
         case .encoding: "Default style"
@@ -602,7 +599,7 @@ private struct SettingsToggleRow: View {
 
 private struct SettingsLinkRow: View {
     let icon: String
-    let title: String
+    let title: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
@@ -631,8 +628,8 @@ private struct ThemePicker: View {
                         storedTheme = option.rawValue
                     } label: {
                         VStack(spacing: 6) {
-                            Circle()
-                                .fill(option.screenBackground)
+                            option.screenBackground
+                                .clipShape(Circle())
                                 .overlay(Circle().fill(option.accent).padding(swatchSize * 0.32))
                                 .overlay(Circle().strokeBorder(isSelected ? option.accent : GalleryTheme.studioStroke, lineWidth: isSelected ? 3 : 1))
                                 .frame(width: swatchSize, height: swatchSize)
@@ -642,7 +639,7 @@ private struct ThemePicker: View {
                         }
                     }
                     .buttonStyle(GlyphButtonStyle())
-                    .accessibilityLabel("\(option.title) theme")
+                    .accessibilityLabel(option.title)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .accessibilityIdentifier("settings.theme.\(option.rawValue)")
                 }

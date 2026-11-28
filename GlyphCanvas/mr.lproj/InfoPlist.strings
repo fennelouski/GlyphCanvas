@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas कॅमेरा वापरतो, तेव्हा आपण एक नवीन फोटो स्रोत चित्र म्हणून घेतो.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas आपल्या फोटो पुस्तकाला निर्यात केलेले चित्र सोडवण्यासाठी आपण निर्यात करायला तयार आहे.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas आपल्या फोटो पुस्तकाला प्रवेश करण्याची गरज आहे, ताकि आपला स्रोत चित्र काढू शकता.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas एक व्हिडिओवर लिहिता आहे जिसे तुम्ही म्हणाल्याचे ग्लीफ कप्शनमध्ये बदलण्यासाठी चुकून घेतले आहे.";

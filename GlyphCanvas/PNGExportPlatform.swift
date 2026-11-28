@@ -25,7 +25,7 @@ enum PNGExportPlatform {
         #elseif os(macOS)
         await saveWithPanel(data: data, suggestedFilename: suggestedFilename)
         #else
-        .failure(NSError(domain: "GlyphCanvas", code: -1, userInfo: [NSLocalizedDescriptionKey: "Unsupported platform."]))
+        .failure(NSError(domain: "GlyphCanvas", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Unsupported platform.")]))
         #endif
     }
 
@@ -36,7 +36,7 @@ enum PNGExportPlatform {
         #elseif os(macOS)
         await saveGIFWithPanel(data: data, suggestedFilename: suggestedFilename)
         #else
-        .failure(NSError(domain: "GlyphCanvas", code: -1, userInfo: [NSLocalizedDescriptionKey: "Unsupported platform."]))
+        .failure(NSError(domain: "GlyphCanvas", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Unsupported platform.")]))
         #endif
     }
 
@@ -44,7 +44,7 @@ enum PNGExportPlatform {
     private static func saveToPhotos(data: Data) async -> Result<String, Error> {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            return .failure(NSError(domain: "GlyphCanvas", code: 1, userInfo: [NSLocalizedDescriptionKey: "Photos access denied."]))
+            return .failure(NSError(domain: "GlyphCanvas", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Photos access denied.")]))
         }
         let temp = FileManager.default.temporaryDirectory
             .appendingPathComponent("GlyphCanvas-\(UUID().uuidString).png")
@@ -54,7 +54,7 @@ enum PNGExportPlatform {
                 PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: temp)
             }
             try? FileManager.default.removeItem(at: temp)
-            return .success("Saved to Photos.")
+            return .success(String(localized: "Saved to Photos."))
         } catch {
             try? FileManager.default.removeItem(at: temp)
             return .failure(error)
@@ -64,7 +64,7 @@ enum PNGExportPlatform {
     private static func saveGIFToPhotos(data: Data) async -> Result<String, Error> {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            return .failure(NSError(domain: "GlyphCanvas", code: 1, userInfo: [NSLocalizedDescriptionKey: "Photos access denied."]))
+            return .failure(NSError(domain: "GlyphCanvas", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Photos access denied.")]))
         }
         let temp = FileManager.default.temporaryDirectory
             .appendingPathComponent("GlyphCanvas-\(UUID().uuidString).gif")
@@ -75,7 +75,7 @@ enum PNGExportPlatform {
                 request.addResource(with: .photo, fileURL: temp, options: nil)
             }
             try? FileManager.default.removeItem(at: temp)
-            return .success("Saved GIF to Photos.")
+            return .success(String(localized: "Saved GIF to Photos."))
         } catch {
             try? FileManager.default.removeItem(at: temp)
             return .failure(error)
@@ -94,7 +94,7 @@ enum PNGExportPlatform {
             }
             do {
                 try data.write(to: url)
-                return .success("Saved.")
+                return .success(String(localized: "Saved."))
             } catch {
                 return .failure(error)
             }
@@ -111,7 +111,7 @@ enum PNGExportPlatform {
             }
             do {
                 try data.write(to: url)
-                return .success("Saved.")
+                return .success(String(localized: "Saved."))
             } catch {
                 return .failure(error)
             }

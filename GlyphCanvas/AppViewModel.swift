@@ -347,17 +347,19 @@ extension AppViewModel {
     }
 
     /// Persists source, rendered preview, and glyph operations for gallery / resume.
-    func saveArtworkToLibrary(library: ArtworkLibrary) async {
+    @discardableResult
+    func saveArtworkToLibrary(library: ArtworkLibrary) async -> Bool {
         await persistArtworkToLibrary(library: library, userInitiated: true)
     }
 
     /// Writes the current canvas to disk; updates `activeArtworkID`. Silent failures when `userInitiated` is false (e.g. playback auto-archive).
+    @discardableResult
     func persistArtworkToLibrary(
         library: ArtworkLibrary,
         userInitiated: Bool
-    ) async {
+    ) async -> Bool {
         await pauseAndAwaitTask()
-        performPersistArtworkToLibrary(library: library, userInitiated: userInitiated)
+        return performPersistArtworkToLibrary(library: library, userInitiated: userInitiated)
     }
 
     /// Main-actor snapshot write used by `persistArtworkToLibrary` and `start()` (without pausing the optimizer).
@@ -368,13 +370,13 @@ extension AppViewModel {
         bumpCreatedAt: Bool = false
     ) -> Bool {
         guard let source = sourceImageForOverlay else {
-            if userInitiated { setExportMessage("No source image to save.", isError: true) }
+            if userInitiated { setExportMessage(String(localized: "No source image to save."), isError: true) }
             return false
         }
         do {
             // A gallery document stores the complete timeline. Its preview must show that same frame.
             guard let preview = try engine?.snapshot() else {
-                if userInitiated { setExportMessage("Nothing to save.", isError: true) }
+                if userInitiated { setExportMessage(String(localized: "Nothing to save."), isError: true) }
                 return false
             }
             activeArtworkID = try library.saveArtwork(
@@ -385,10 +387,10 @@ extension AppViewModel {
                 bumpCreatedAt: bumpCreatedAt,
                 titlePrefix: pendingImportTitlePrefix
             )
-            if userInitiated { setExportMessage("Saved to gallery.") }
+            if userInitiated { setExportMessage(String(localized: "Saved to gallery.")) }
             return true
         } catch {
-            if userInitiated { setExportMessage("Save failed: \(error.localizedDescription)", isError: true) }
+            if userInitiated { setExportMessage(String(localized: "Save failed: \(error.localizedDescription)"), isError: true) }
             return false
         }
     }
@@ -409,7 +411,7 @@ extension AppViewModel {
             let manifest = try library.loadManifest(id: id)
             let source = try library.loadSourceImage(id: id)
             guard source.width == manifest.canvasWidth, source.height == manifest.canvasHeight else {
-                setExportMessage("Canvas size mismatch for this artwork.", isError: true)
+                setExportMessage(String(localized: "Canvas size mismatch for this artwork."), isError: true)
                 return
             }
             let canvasBG =
@@ -452,7 +454,7 @@ extension AppViewModel {
             applyStudioPresetFromSettings()
             captureEncodingSessionSnapshot()
         } catch {
-            setExportMessage("Could not open artwork: \(error.localizedDescription)", isError: true)
+            setExportMessage(String(localized: "Could not open artwork: \(error.localizedDescription)"), isError: true)
             sourceImageForOverlay = nil
             self.engine = nil
             displayImage = nil
@@ -630,7 +632,7 @@ extension AppViewModel {
             }
         } catch {
             await MainActor.run {
-                self.setExportMessage("Could not update timeline.", isError: true)
+                self.setExportMessage(String(localized: "Could not update timeline."), isError: true)
             }
         }
     }
@@ -658,7 +660,7 @@ extension AppViewModel {
 
     private func exportPNGAsync(library: ArtworkLibrary?) async {
         guard let cgImage = displayImage, let data = PNGExport.data(from: cgImage) else {
-            await MainActor.run { setExportMessage("Could not encode PNG.", isError: true) }
+            await MainActor.run { setExportMessage(String(localized: "Could not encode PNG."), isError: true) }
             return
         }
         #if os(iOS)
@@ -679,7 +681,7 @@ extension AppViewModel {
             await maybeAutoArchiveAfterExport(library: library, photosSucceeded: true)
         case .failure(let error):
             await MainActor.run {
-                setExportMessage("Save failed: \(error.localizedDescription)", isError: true)
+                setExportMessage(String(localized: "Save failed: \(error.localizedDescription)"), isError: true)
             }
         }
     }
@@ -697,7 +699,7 @@ extension AppViewModel {
                 if error is PNGExportUserCancelled {
                     exportMessage = nil
                 } else {
-                    setExportMessage("Save failed: \(error.localizedDescription)", isError: true)
+                    setExportMessage(String(localized: "Save failed: \(error.localizedDescription)"), isError: true)
                 }
             }
         }
@@ -706,15 +708,13 @@ extension AppViewModel {
 
     private func maybeAutoArchiveAfterExport(library: ArtworkLibrary?, photosSucceeded: Bool) async {
         guard photosSucceeded, GlyphCanvasStorageKey.autoArchiveEnabled(), let library else { return }
-        await saveArtworkToLibrary(library: library)
+        guard await saveArtworkToLibrary(library: library) else { return }
         await MainActor.run {
-            if self.exportMessage == "Saved to gallery." {
-                #if os(iOS)
-                self.exportMessage = "Saved to Photos and archived to gallery."
-                #else
-                self.exportMessage = "Saved and archived to gallery."
-                #endif
-            }
+            #if os(iOS)
+            self.exportMessage = String(localized: "Saved to Photos and archived to gallery.")
+            #else
+            self.exportMessage = String(localized: "Saved and archived to gallery.")
+            #endif
         }
     }
 }

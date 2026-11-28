@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas sử dụng máy ảnh khi bạn chọn chụp ảnh mới như hình ảnh nguồn.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas có thể lưu các hình ảnh xuất vào thư viện ảnh của bạn khi bạn chọn xuất.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas cần truy cập thư viện ảnh của bạn để bạn có thể chọn một hình ảnh nguồn.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas liệt kê một video bạn chọn để chuyển những gì được nói thành các ghi chú glyph.";

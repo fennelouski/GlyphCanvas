@@ -1,5 +1,24 @@
 import SwiftUI
 
+/// Keeps the gradient’s color stops aligned with the surrounding view’s logical edges.
+struct GlyphDirectionalGradient: View {
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    let colors: [Color]
+    let startPoint: UnitPoint
+    let endPoint: UnitPoint
+
+    var body: some View {
+        LinearGradient(colors: colors, startPoint: physicalPoint(startPoint), endPoint: physicalPoint(endPoint))
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func physicalPoint(_ point: UnitPoint) -> UnitPoint {
+        guard layoutDirection == .rightToLeft else { return point }
+        return UnitPoint(x: 1 - point.x, y: point.y)
+    }
+}
+
 /// Softens the edges of artwork or content that extends beyond a viewport.
 struct GlyphViewportEdges: View {
     let color: Color
@@ -26,7 +45,7 @@ struct GlyphViewportEdges: View {
     }
 
     private func fade(from edge: UnitPoint, to inside: UnitPoint, strength: CGFloat) -> some View {
-        LinearGradient(colors: [color, color.opacity(0)], startPoint: edge, endPoint: inside)
+        GlyphDirectionalGradient(colors: [color, color.opacity(0)], startPoint: edge, endPoint: inside)
             .opacity(strength)
     }
 }

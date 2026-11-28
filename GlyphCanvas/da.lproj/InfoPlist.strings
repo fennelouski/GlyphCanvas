@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas bruger kameraet, når du vælger at tage et nyt billede som kildebilledet.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas kan gemme eksporterede billeder til din fotobibliotek, når du vælger Eksport.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas har brug for adgang til din fotobibliotek, så du kan vælge et kildebillede.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas lister til en video, du vælger for at omdanne det, der er sagt til glyph-fragmenter.";

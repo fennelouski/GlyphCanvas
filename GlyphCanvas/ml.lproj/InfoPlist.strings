@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "ഉറവിട ചിത്രത്തിനായി പുതിയൊരു ഫോട്ടോ എടുക്കുമ്പോൾ GlyphCanvas ക്യാമറ ഉപയോഗിക്കുന്നു.";
+"NSPhotoLibraryAddUsageDescription" = "എക്‌സ്‌പോർട്ട് ചെയ്യുമ്പോൾ ചിത്രങ്ങൾ ഫോട്ടോ ലൈബ്രറിയിൽ സംരക്ഷിക്കാൻ GlyphCanvas-ന് കഴിയും.";
+"NSPhotoLibraryUsageDescription" = "ഉറവിട ചിത്രം തിരഞ്ഞെടുക്കാൻ GlyphCanvas-ന് ഫോട്ടോ ലൈബ്രറിയിലേക്ക് പ്രവേശനം ആവശ്യമാണ്.";
+"NSSpeechRecognitionUsageDescription" = "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന വീഡിയോയിലെ സംസാരം GlyphCanvas തിരിച്ചറിഞ്ഞ് ഗ്ലിഫ് അടിക്കുറിപ്പുകളാക്കി മാറ്റുന്നു.";

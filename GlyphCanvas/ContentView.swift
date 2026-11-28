@@ -91,7 +91,11 @@ struct ContentView: View {
                    let data = FileManager.default.contents(atPath: path),
                    let image = ImageProcessing.decodeCGImage(data: data) {
                     didLoadDebugImage = true
-                    Task { await viewModel.loadImage(image, hints: ImportHints(imageData: data)) }
+                    if UserDefaults.standard.bool(forKey: "debugShowCrop") {
+                        stageImageForStudio(image, hints: ImportHints(imageData: data))
+                    } else {
+                        Task { await viewModel.loadImage(image, hints: ImportHints(imageData: data)) }
+                    }
                 }
                 #endif
             }
@@ -354,7 +358,7 @@ struct ContentView: View {
                         HStack {
                             Label("Edit stamps", systemImage: "character.cursor.ibeam")
                             Spacer(minLength: 8)
-                            Image(systemName: "chevron.right")
+                            Image(systemName: "chevron.forward")
                                 .font(.caption.weight(.semibold))
                                 .accessibilityHidden(true)
                         }
@@ -733,7 +737,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private var encodingMetrics: some View {
-        Label("\(viewModel.iterationCount) iterations", systemImage: "arrow.trianglehead.clockwise")
+        Label("Iterations: \(viewModel.iterationCount)", systemImage: "arrow.trianglehead.clockwise")
         Label("\(viewModel.measuredIterationsPerSecond, format: .number.precision(.fractionLength(1))) /s",
               systemImage: "speedometer")
             .accessibilityHint("Measured encoding speed")
@@ -763,7 +767,8 @@ private struct OptimizationDebugPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Debug — \(viewModel.optimizationMode == .greedy ? "Greedy" : "Evolutionary")")
+            let mode = viewModel.optimizationMode == .greedy ? Text("Greedy") : Text("Evolutionary")
+            Text("Debug — \(mode)")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
@@ -780,7 +785,7 @@ private struct OptimizationDebugPanel: View {
             switch viewModel.optimizationMode {
             case .greedy:
                 if let n = viewModel.debugLastEvaluations {
-                    Text("Scored \(n) candidate\(n == 1 ? "" : "s")")
+                    Text("Candidates scored: \(n)")
                         .font(.caption2.monospacedDigit())
                 }
             case .genetic:
@@ -802,13 +807,13 @@ private struct OptimizationDebugPanel: View {
 }
 
 private struct SliderRow: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var value: Double
     let range: ClosedRange<Double>
     let step: Double
 
     var body: some View {
-        StudioParameterSlider(title: LocalizedStringKey(title), symbol: "slider.horizontal.3",
+        StudioParameterSlider(title: title, symbol: "slider.horizontal.3",
                               value: $value, range: range, step: step)
     }
 }

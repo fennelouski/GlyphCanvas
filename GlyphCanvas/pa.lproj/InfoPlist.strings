@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas ਫੋਟੋ ਦੇ ਤੌਰ ਤੇ ਇੱਕ ਨਵ ਫੋਟੋ ਬਣਾਉਣ ਲਈ ਆਪਣੇ ਚੋਣ ਕਰਨ ਲਈ ਫੋਟੋ ਵਰਤਦਾ ਹੈ.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas ਆਪਣੇ ਫੋਟੋ ਫਾਇਲ ਨੂੰ ਆਪਣੇ ਫੋਟੋ ਫਾਇਲ ਨੂੰ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆਉਣ ਲਈ ਆ";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas ਆਪਣੇ ਫੋਟੋ ਫਾਈਬਰਗਲਾਬ ਨੂੰ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਲੋੜ ਹੈ, ਜੋ ਕਿ ਤੁਹਾਨੂੰ ਇੱਕ ਫਾਈਬਰਗਲਾਬ ਪ੍ਰਾਪਤ ਕਰ ਸਕਦੇ ਹੋ.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas ਇੱਕ ਵੀਡੀਓ ਨੂੰ ਨੰਬਰ ਹੈ, ਜੋ ਕਿ ਤੁਹਾਨੂੰ ਗਾਈਫ ਫੈਸ਼ਨ ਵਿੱਚ ਤਬਦੀਲ ਕਰਨ ਲਈ ਚੁਣੋ.";

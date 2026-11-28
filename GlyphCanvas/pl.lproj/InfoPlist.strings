@@ -1,4 +1,6 @@
-/* Localized privacy usage descriptions */
+/* GlyphCanvas permission prompts. */
+
 "NSCameraUsageDescription" = "GlyphCanvas korzysta z aparatu, gdy zdecydujesz się zrobić nowe zdjęcie jako obraz źródłowy.";
-"NSPhotoLibraryUsageDescription" = "GlyphCanvas potrzebuje dostępu do Twojej biblioteki zdjęć, abyś mógł wybrać obraz źródłowy.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas może zapisać wyeksportowane obrazy w bibliotece zdjęć, jeśli wybierzesz opcję Eksportuj.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas potrzebuje dostępu do Twojej biblioteki zdjęć, abyś mógł wybrać obraz źródłowy.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas wymienia wideo, które wybierzesz, aby przekształcić to, co zostało powiedziane w odbiór glif.";

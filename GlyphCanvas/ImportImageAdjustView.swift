@@ -60,6 +60,7 @@ struct ImportImageAdjustView: View {
     private var topBar: some View {
         HStack {
             GlyphIconAction(title: "Cancel", symbol: "xmark", action: onCancel)
+                .accessibilityIdentifier("crop.cancel")
             Spacer()
             GlyphSectionHeading(title: "Crop image", symbol: "crop")
             Spacer()
@@ -69,6 +70,7 @@ struct ImportImageAdjustView: View {
                 }
             }
             .disabled(cropNorm == CGRect(x: 0, y: 0, width: 1, height: 1))
+            .accessibilityIdentifier("crop.reset")
         }
         .padding(12)
     }
@@ -102,6 +104,7 @@ struct ImportImageAdjustView: View {
             }
             .frame(width: container.width, height: container.height)
             .coordinateSpace(name: "importAdjustStage")
+            .environment(\.layoutDirection, .leftToRight)
         }
         .padding(Self.handleTargetSize / 2 + 4)
     }
@@ -178,6 +181,7 @@ struct ImportImageAdjustView: View {
                     }
             )
             .accessibilityLabel(handle.accessibilityLabel)
+            .accessibilityIdentifier("crop.handle.\(handle)")
             .accessibilityAdjustableAction { direction in
                 let distance: CGFloat = direction == .increment ? 10 : -10
                 let x = center.x <= cropFrame.midX ? distance : -distance
@@ -266,7 +270,7 @@ struct ImportImageAdjustView: View {
                 rotate(counterclockwise: false)
             }
             Spacer(minLength: 8)
-            GlyphIconAction(title: "Create mosaic", symbol: "arrow.right", surface: .filled, action: commit)
+            GlyphIconAction(title: "Create mosaic", symbol: "arrow.forward", surface: .filled, action: commit)
                 .accessibilityIdentifier("crop.createMosaic")
         }
         .padding(.horizontal, 12)
@@ -306,7 +310,7 @@ struct ImportImageAdjustView: View {
             }
         }
 
-        var accessibilityLabel: String {
+        var accessibilityLabel: LocalizedStringResource {
             switch self {
             case .topLeft: return "Crop top left"
             case .topRight: return "Crop top right"

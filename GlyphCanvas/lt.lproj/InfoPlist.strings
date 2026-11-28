@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas naudoja fotoaparatą, kai pasirenkate naują nuotrauką kaip šaltinio vaizdą.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas gali išsaugoti eksportuotus vaizdus į jūsų nuotraukų biblioteką, kai pasirenkate eksportuoti.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas turi prieigą prie savo nuotraukų bibliotekos, kad galėtumėte pasirinkti šaltinio vaizdą.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas nurodo vaizdo įrašą, kurį pasirinksite, kad tai, kas sakoma, paverstų glifų užrašomis.";

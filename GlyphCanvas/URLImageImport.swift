@@ -17,15 +17,15 @@ enum URLImageImportError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .invalidURL:
-            return "That doesn’t look like a valid URL."
+            return String(localized: "That doesn’t look like a valid URL.")
         case .notHTTPOrHTTPS:
-            return "Only http and https URLs are supported."
+            return String(localized: "Only http and https URLs are supported.")
         case .httpStatus(let code):
-            return "The server returned an error (HTTP \(code))."
+            return String(localized: "The server returned an error (HTTP \(code)).")
         case .bodyTooLarge:
-            return "The download is too large."
+            return String(localized: "The download is too large.")
         case .notImageAndNotHTML:
-            return "Couldn’t load an image from this address."
+            return String(localized: "Couldn’t load an image from this address.")
         case .network(let message):
             return message
         }
@@ -79,15 +79,15 @@ enum URLImageImportHelpers {
     static func userFacingNetworkMessage(for error: URLError) -> String {
         switch error.code {
         case .notConnectedToInternet, .dataNotAllowed:
-            return "No internet connection. Check Wi‑Fi or cellular, then try again."
+            return String(localized: "No internet connection. Check Wi‑Fi or cellular, then try again.")
         case .cannotFindHost, .dnsLookupFailed:
-            return "Couldn’t reach that host (DNS). Check Wi‑Fi, try without VPN, or open this URL in Safari.\nIf Safari also fails, fix your network or DNS—not GlyphCanvas."
+            return String(localized: "Couldn’t reach that server. Check your connection or try opening the URL in Safari.")
         case .timedOut:
-            return "The request timed out. Check your connection and try again."
+            return String(localized: "The request timed out. Check your connection and try again.")
         case .networkConnectionLost:
-            return "The network connection was lost. Try again."
+            return String(localized: "The network connection was lost. Try again.")
         case .cannotConnectToHost:
-            return "Couldn’t connect to that server. It may be unreachable or temporarily down."
+            return String(localized: "Couldn’t connect to that server. It may be unreachable or temporarily down.")
         default:
             return error.localizedDescription
         }

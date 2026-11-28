@@ -1,4 +1,6 @@
-/* Localized privacy usage descriptions */
-"NSCameraUsageDescription" = "يستخدم GlyphCanvas الكاميرا عندما تختار التقاط صورة جديدة كصورة المصدر.";
-"NSPhotoLibraryUsageDescription" = "يحتاج GlyphCanvas إلى الوصول إلى مكتبة الصور الخاصة بك حتى تتمكن من اختيار الصورة المصدر.";
-"NSPhotoLibraryAddUsageDescription" = "يمكن لـ GlyphCanvas حفظ الصور المصدرة إلى مكتبة الصور الخاصة بك عندما تختار تصدير.";
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "يستخدم GlyphCanvas الكاميرا عندما تختار التقاط صورة جديدة لاستخدامها كصورة أصلية.";
+"NSPhotoLibraryAddUsageDescription" = "يمكن لـ GlyphCanvas حفظ الصور المصدّرة في مكتبة صورك عندما تختار التصدير.";
+"NSPhotoLibraryUsageDescription" = "يحتاج GlyphCanvas إلى الوصول إلى مكتبة صورك لاختيار صورة أصلية.";
+"NSSpeechRecognitionUsageDescription" = "يحلّل GlyphCanvas الكلام في الفيديو الذي تختاره لتحويله إلى تسميات توضيحية من الرموز.";

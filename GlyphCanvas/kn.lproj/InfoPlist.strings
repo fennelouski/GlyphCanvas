@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "ನೀವು ಒಂದು ಹೊಸ ಚಿತ್ರವನ್ನು ಮೂಲ ಚಿತ್ರವಾಗಿ ತೆಗೆದುಕೊಳ್ಳಲು ಆಯ್ಕೆ ಮಾಡಿದಾಗ GlyphCanvas ಛಾಯಾಗ್ರಹಣವನ್ನು ಬಳಸುತ್ತದೆ.";
+"NSPhotoLibraryAddUsageDescription" = "ನೀವು ರಫ್ತು (Export) ಅನ್ನು ಆರಿಸಿದಾಗ, GlyphCanvas ರಫ್ತು ಮಾಡಿದ ಚಿತ್ರಗಳನ್ನು ನಿಮ್ಮ ಫೋಟೋ ಭಂಡಾರಕ್ಕೆ ಉಳಿಸಬಲ್ಲದು.";
+"NSPhotoLibraryUsageDescription" = "ನೀವು ಮೂಲ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು GlyphCanvas ಗೆ ನಿಮ್ಮ ಫೋಟೋ ಭಂಡಾರಕ್ಕೆ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.";
+"NSSpeechRecognitionUsageDescription" = "ನೀವು ಆಯ್ಕೆಮಾಡಿದ ವೀಡಿಯೊದ ಮಾತನ್ನು GlyphCanvas ಗುರುತಿಸಿ, ಅದನ್ನು ಗ್ಲಿಫ್ ಉಪಶೀರ್ಷಿಕೆಗಳಾಗಿ ಪರಿವರ್ತಿಸುತ್ತದೆ.";

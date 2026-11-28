@@ -1,4 +1,6 @@
-/* Localized privacy usage descriptions */
+/* GlyphCanvas permission prompts. */
+
 "NSCameraUsageDescription" = "GlyphCanvas gebruikt de camera wanneer u ervoor kiest een nieuwe foto als bronafbeelding te maken.";
-"NSPhotoLibraryUsageDescription" = "GlyphCanvas heeft toegang nodig tot uw fotobibliotheek, zodat u een bronafbeelding kunt kiezen.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas kan geëxporteerde afbeeldingen opslaan in uw fotobibliotheek als u Exporteren kiest.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas heeft toegang nodig tot uw fotobibliotheek, zodat u een bronafbeelding kunt kiezen.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas lijst op een video die je kiest om te zetten wat gezegd is in glyph capties.";

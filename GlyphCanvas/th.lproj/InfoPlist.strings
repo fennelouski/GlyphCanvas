@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas ใช้กล้องเมื่อคุณเลือกที่จะถ่ายภาพใหม่เป็นภาพแหล่งข้อมูล";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas สามารถบันทึกภาพที่ส่งออกไปยังห้องสมุดภาพของคุณเมื่อคุณเลือกการส่งออก";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas ต้องการเข้าถึงห้องสมุดภาพของคุณเพื่อให้คุณสามารถเลือกภาพแหล่งข้อมูล";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas รายการวิดีโอที่คุณเลือกเพื่อแปลงสิ่งที่กล่าวถึงเป็นกุม glyph";

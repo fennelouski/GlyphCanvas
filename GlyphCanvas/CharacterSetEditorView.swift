@@ -52,7 +52,7 @@ struct CharacterSetEditorView: View {
                 }
 
                 HStack {
-                    Label("\(viewModel.activeStamps.count) unique stamps", systemImage: "textformat")
+                    Label("Unique stamps: \(viewModel.activeStamps.count)", systemImage: "textformat")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -111,13 +111,7 @@ struct CharacterSetEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             GlyphSectionHeading(title: "Add preset", symbol: "plus.square")
             FlowStampPresetChips(
-                items: [
-                    ("A–Z", PredefinedStampSets.uppercaseLetters),
-                    ("a–z", PredefinedStampSets.lowercaseLetters),
-                    ("0–9", PredefinedStampSets.digits),
-                    ("Punct", PredefinedStampSets.punctuation),
-                    ("Emoji", PredefinedStampSets.emoji)
-                ],
+                items: PredefinedStampSets.localized,
                 onTap: { preset in
                     PredefinedStampSets.mergeAppendingUnique(into: &storedBaseCharacterSet, preset: preset)
                 }
@@ -129,30 +123,31 @@ struct CharacterSetEditorView: View {
 // MARK: - Preset chips
 
 private struct FlowStampPresetChips: View {
-    let items: [(String, String)]
+    let items: [PredefinedStampSets.Preset]
     let onTap: (String) -> Void
 
-    @ScaledMetric(relativeTo: .body) private var minimumWidth = 90.0
+    @ScaledMetric(relativeTo: .body) private var minimumWidth = 135.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appliedPreset: String?
+    @State private var appliedPreset: PredefinedStampSets.Preset.Kind?
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 8)], alignment: .leading, spacing: 8) {
-            ForEach(items, id: \.0) { pair in
+            ForEach(items) { preset in
                 Button {
-                    onTap(pair.1)
-                    appliedPreset = pair.0
+                    onTap(preset.stamps)
+                    appliedPreset = preset.id
                 } label: {
-                    if appliedPreset == pair.0 {
-                        Label(pair.0, systemImage: "checkmark")
+                    if appliedPreset == preset.id {
+                        Label(preset.title, systemImage: "checkmark")
                             .labelStyle(.iconOnly)
                             .contentTransition(.opacity)
                     } else {
-                        Text(pair.0)
+                        Text(preset.title)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .buttonStyle(GlyphButtonStyle(surface: .tinted))
-                .accessibilityValue(appliedPreset == pair.0 ? "Applied" : "")
+                .accessibilityValue(appliedPreset == preset.id ? "Applied" : "")
             }
         }
         .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change, value: appliedPreset)

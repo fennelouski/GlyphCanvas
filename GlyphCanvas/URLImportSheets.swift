@@ -169,7 +169,7 @@ struct URLImportSheet: View {
                         .disabled(isLoading)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Load", systemImage: "arrow.right") { Task { await load() } }
+                    Button("Load", systemImage: "arrow.forward") { Task { await load() } }
                         .labelStyle(.iconOnly)
                         .help("Load")
                         .disabled(!canSubmitLoad)

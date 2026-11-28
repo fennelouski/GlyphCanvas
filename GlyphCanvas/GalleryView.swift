@@ -108,7 +108,7 @@ struct GalleryView: View {
                         .lineLimit(2)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(theme.accent)
                     .accessibilityHidden(true)

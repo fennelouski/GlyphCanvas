@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas କ୍ୟାମେରାକୁ ବ୍ୟବହାର କରେ ଯେତେବେଳେ ଆପଣ ଗୋଟିଏ ନୂତନ ଫଟୋକୁ ଉତ୍ସ ପ୍ରତିଛବି ଭାବରେ ବାଛିଥାନ୍ତି।";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas ରପ୍ତାନୀ କରାଯାଇଥିବା ପ୍ରତିଛବିଗୁଡ଼ିକୁ ଆପଣଙ୍କର ଫଟୋ ଲାଇବ୍ରେରୀରେ ସଂରକ୍ଷଣ କରିପାରେ ଯେତେବେଳେ ଆପଣ ରପ୍ତାନି ବାଛିଛନ୍ତି।";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas କୁ ଆପଣଙ୍କର ଫଟୋ ଲାଇବ୍ରେରୀକୁ ପ୍ରବେଶ କରିବାର ଆବଶ୍ୟକତା ଅଛି ଯେପରି ଆପଣ ଗୋଟିଏ ଉତ୍ସ ପ୍ରତିଛବିକୁ ବାଛିପାରିବେ।";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas ଆପଣ ବାଛିଥିବା ଗୋଟିଏ ଭିଡିଓକୁ ଶୁଣେ ଯାହାକି glyph ଶୀର୍ଷକଗୁଡ଼ିକରେ ପରିବର୍ତ୍ତନ ହୋଇଥାଏ।";

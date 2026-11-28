@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas ক্যামেরা ব্যবহার করে যখন আপনি একটি নতুন ছবি ফল ছবি হিসাবে ফল ছবি ফেলতে সিদ্ধান্ত নিতে।";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas আপনার ছবি লাইব্রেরিতে exported ছবি সংরক্ষণ করতে পারেন যখন আপনি Export নির্বাচন করেন।";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas আপনার ফটো লাইব্রেরি অ্যাক্সেস প্রয়োজন যাতে আপনি একটি উৎস ছবি নির্বাচন করতে পারেন।";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas একটি ভিডিও তালিকা করে যা আপনি যা বলেছিলেন গ্লিফ ক্যাপশনগুলিতে পরিণত করতে নির্বাচন করেন।";

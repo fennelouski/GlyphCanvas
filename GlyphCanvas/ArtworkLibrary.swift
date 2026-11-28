@@ -278,10 +278,20 @@ final class ArtworkLibrary: ObservableObject {
     }
 }
 
-enum ArtworkLibraryError: Error {
+enum ArtworkLibraryError: LocalizedError {
     case dimensionMismatch
     case encodeFailure
     case decodeFailure
     case invalidManifest
     case unsupportedVersion
+
+    var errorDescription: String? {
+        switch self {
+        case .dimensionMismatch: String(localized: "The artwork’s canvas dimensions do not match.")
+        case .encodeFailure: String(localized: "Could not save the artwork image.")
+        case .decodeFailure: String(localized: "Could not read the artwork image.")
+        case .invalidManifest: String(localized: "The artwork file is incomplete or damaged.")
+        case .unsupportedVersion: String(localized: "This artwork was saved in an unsupported format version.")
+        }
+    }
 }

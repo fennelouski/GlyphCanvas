@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas utilitza la càmera quan decideix prendre una nova foto com a imatge de font.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas pot salvar imatges exportades a la seva biblioteca de fotos quan triï Export.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas necessita accés a la seva biblioteca de fotos per tal que pugui seleccionar una imatge de font.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas es fa referència a un vídeo que triïs per convertir el que es diu en capcions de glif.";

@@ -1,176 +1,380 @@
-/*
- GlyphCanvas localization table.
-*/
+/* GlyphCanvas interface. */
 
-".navigationTitle(\"\")" = ".navigationTitle(\"\")";
-"\\(config.fps) fps" = "\\(config.fps) fps";
-"\\(config.frameCount) frames — ~\\(String(format:" = "\\(config.frameCount) frames — ~\\(String(format:";
-"\\(dims.width) × \\(dims.height) px" = "\\(dims.width) × \\(dims.height) px";
-"\\(GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id)), \\(Self.formattedArchiveDate(entry.createdAt))" = "\\(GalleryArchiveNaming.displayTitle(titlePrefix: entry.titlePrefix, for: entry.id)), \\(Self.formattedArchiveDate(entry.createdAt))";
-"\\(item.stampCount)" = "\\(item.stampCount)";
-"\\(manifest.canvasWidth) × \\(manifest.canvasHeight) px" = "\\(manifest.canvasWidth) × \\(manifest.canvasHeight) px";
-"\\(manifest.operations.count) glyphs" = "\\(manifest.operations.count) glyphs";
-"\\(recent.stampCount)" = "\\(recent.stampCount)";
-"About GlyphCanvas" = "Ø­ÙÙ GlyphCanvas";
-"Add preset" = "Ø¥Ø¶Ø§ÙØ© Ø¥Ø¹Ø¯Ø§Ø¯ ÙØ³Ø¨Ù";
-"ADD PRESET" = "Ø¥Ø¶Ø§ÙØ© Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯ Ø§ÙÙØ³Ø¨Ù";
-"ART GALLERY" = "ÙØ¹Ø±Ø¶ ÙÙÙ";
-"A–Z" = "A–Z";
-"a–z" = "a–z";
-"BUFFER: \\(bufferEstimateLabel)" = "Ø§ÙÙØ®Ø²Ù Ø§ÙÙØ¤ÙØª: \\(bufferEstimateLabel)";
-"BUILD VERSION" = "Ø¨ÙØ§Ø¡ Ø§ÙÙØ³Ø®Ø©";
-"Build version v \\(GalleryTheme.marketingVersion) stable" = "Build version v \\(GalleryTheme.marketingVersion) stable";
-"Cancel" = "Ø¥ÙØºØ§Ø¡";
-"Canvas" = "ÙÙØ§Ø´";
-"Cap: \\(capFormatted)" = "Ø§ÙØºØ·Ø§Ø¡: \\(capFormatted)";
-"CASE FILTER" = "ÙØ±Ø´Ø­ Ø§ÙØ­Ø§ÙØ©";
-"Case filter" = "ÙØ±Ø´Ø­ Ø§ÙØ­Ø§ÙØ©";
-"Character set" = "ÙØ¬ÙÙØ¹Ø© Ø§ÙØ£Ø­Ø±Ù";
-"Characters" = "Ø§ÙØ´Ø®ØµÙØ§Øª";
-"Check for updates" = "Ø§ÙØªØ­ÙÙ ÙÙ ÙØ¬ÙØ¯ ØªØ­Ø¯ÙØ«Ø§Øª";
-"CHECK FOR UPDATES" = "Ø§ÙØªØ­ÙÙ ÙÙ ÙØ¬ÙØ¯ ØªØ­Ø¯ÙØ«Ø§Øª";
-"Choose from Library" = "Ø§Ø®ØªØ± ÙÙ Ø§ÙÙÙØªØ¨Ø©";
-"Close" = "Ø¥ØºÙØ§Ù";
-"COLLECTED WORKS" = "Ø§ÙØ£Ø¹ÙØ§Ù Ø§ÙÙØ¬ÙØ¹Ø©";
-"Continue editing" = "ÙÙØ§ØµÙØ© Ø§ÙØªØ­Ø±ÙØ±";
-"Continue from here" = "Ø§Ø³ØªÙØ± ÙÙ ÙÙØ§";
-"Create new artwork" = "Ø¥ÙØ´Ø§Ø¡ Ø¹ÙÙ ÙÙÙ Ø¬Ø¯ÙØ¯";
-"Created \\(manifest.createdAt.formatted(date: .long, time: .shortened))" = "Created \\(manifest.createdAt.formatted(date: .long, time: .shortened))";
-"CT_SPEC_01" = "CT_SPEC_01";
-"CT_SPEC_09" = "CT_SPEC_09";
-"CT_SPEC_10" = "CT_SPEC_10";
-"Custom" = "ÙØ®ØµØµ";
-"Debug — \\(viewModel.optimizationMode == .greedy ?" = "Debug — \\(viewModel.optimizationMode == .greedy ?";
-"Delete" = "Ø­Ø°Ù";
-"DELETE ALL DATA" = "Ø§Ø­Ø°Ù Ø¬ÙÙØ¹ Ø§ÙØ¨ÙØ§ÙØ§Øª";
-"Delete All Data" = "Ø­Ø°Ù ÙØ§ÙØ© Ø§ÙØ¨ÙØ§ÙØ§Øª";
-"Delete all data" = "Ø§Ø­Ø°Ù ÙØ§ÙØ© Ø§ÙØ¨ÙØ§ÙØ§Øª";
-"Delete this artwork?" = "ÙÙ ØªØ±ÙØ¯ Ø­Ø°Ù ÙØ°Ø§ Ø§ÙØ¹ÙÙ Ø§ÙÙÙÙØ";
-"Done" = "ØªÙ";
-"Duration (adjusts frame count)" = "Ø§ÙÙØ¯Ø© (Ø¶Ø¨Ø· Ø¹Ø¯Ø¯ Ø§ÙØ¥Ø·Ø§Ø±Ø§Øª)";
-"Edges" = "Ø§ÙØ­ÙØ§Ù";
-"Edges mode places ink along outlines instead of matching interior color." = "ÙØ¶Ø¹ ÙØ¶Ø¹ Ø§ÙØ­ÙØ§Ù Ø§ÙØ­Ø¨Ø± Ø¹ÙÙ Ø·ÙÙ Ø§ÙØ®Ø·ÙØ· Ø§ÙØ¹Ø±ÙØ¶Ø© Ø¨Ø¯ÙØ§Ù ÙÙ ÙØ·Ø§Ø¨ÙØ© Ø§ÙÙÙÙ Ø§ÙØ¯Ø§Ø®ÙÙ.";
-"Edit stamps" = "ØªØ­Ø±ÙØ± Ø§ÙØ·ÙØ§Ø¨Ø¹";
-"Emoji" = "Ø§ÙØ±ÙÙØ² Ø§ÙØªØ¹Ø¨ÙØ±ÙØ©";
-"Encoding" = "Ø§ÙØªØ±ÙÙØ²";
-"Encoding comparison" = "ÙÙØ§Ø±ÙØ© Ø§ÙØªØ±ÙÙØ²";
-"ENCODING COMPARISON" = "ÙÙØ§Ø±ÙØ© Ø§ÙØªØ±ÙÙØ²";
-"Error" = "Ø®Ø·Ø£";
-"Estimated size: \\(estFormatted)" = "Ø§ÙØ­Ø¬Ù Ø§ÙÙÙØ¯Ø±: \\(estFormatted)";
-"Evolution \\(g) gen · \\(e) eval" = "Evolution \\(g) gen · \\(e) eval";
-"Evolutionary" = "ØªØ·ÙØ±Ù";
-"Export" = "ØªØµØ¯ÙØ±";
-"Export GIF" = "ØªØµØ¯ÙØ± GIF";
-"Export PNG" = "ØªØµØ¯ÙØ± PNG";
-"Export…" = "Export…";
-"File size cap" = "Ø³ÙÙ Ø­Ø¬Ù Ø§ÙÙÙÙ";
-"Files" = "ÙÙÙØ§Øª";
-"Fitness (higher better) \\(f, format: .number.precision(.fractionLength(4)))" = "Fitness (higher better) \\(f, format: .number.precision(.fractionLength(4)))";
-"Format" = "Ø§ÙØªÙØ³ÙÙ";
-"Frame rate" = "ÙØ¹Ø¯Ù Ø§ÙØ¥Ø·Ø§Ø±";
-"Frames & duration" = "Ø§ÙØ¥Ø·Ø§Ø±Ø§Øª ÙØ§ÙÙØ¯Ø©";
-"GALLERY" = "ÙØ¹Ø±Ø¶";
-"Gallery" = "ÙØ¹Ø±Ø¶";
-"Genetic" = "ÙØ±Ø§Ø«ÙØ©";
-"Glyph \\(min(max(0, viewModel.playbackIndex), cap)) / \\(cap)" = "Glyph \\(min(max(0, viewModel.playbackIndex), cap)) / \\(cap)";
-"Glyphs: \\(viewModel.glyphCount)" = "Ø§ÙØ­Ø±ÙÙ Ø§ÙØ±Ø³ÙÙÙØ©: \\(viewModel.glyphCount)";
-"Greedy" = "Ø§ÙØ¬Ø´Ø¹";
+"" = "";
+"%@ %@" = "%@ %@";
+"%@ (%@)" = "%@ (%@)";
+"%@ / %@" = "⁦%@ / %@⁩";
+"%@ /s" = "%@ /ث";
+"%@ — %lld × %lld px" = "%@ — ⁦%lld × %lld⁩ بكسل";
+"%lld" = "%lld";
+"%lld / %lld" = "⁦%lld / %lld⁩";
+"%lld fps" = "%lld إطار/ث";
+"%lld of %lld" = "%lld من %lld";
+"%lld × %lld px" = "⁦%lld × %lld px⁩";
+"%lld × %lld px · Glyphs: %lld" = "⁦%lld × %lld⁩ بكسل · الرموز: %lld";
+"2K" = "2K";
+"4K" = "4K";
+"About" = "حول التطبيق";
+"Active stamps" = "الأختام النشطة";
+"Add preset" = "إضافة مجموعة جاهزة";
+"Allow speech recognition in Settings to make captions." = "اسمح بالتعرّف على الكلام في الإعدادات لإنشاء التسميات التوضيحية.";
+"Appearance" = "المظهر";
+"Applied" = "تم التطبيق";
+"Apply tuning preset" = "تطبيق الضبط الجاهز";
+"Artwork" = "عمل فني";
+"Aspect / orientation" = "نسبة الأبعاد والاتجاه";
+"Audio crossfade" = "تداخل الصوت";
+"Aurora" = "شفق قطبي";
+"Auto-Archive" = "أرشفة تلقائية";
+"Background clip" = "مقطع الخلفية";
+"Background volume" = "مستوى صوت الخلفية";
+"Blend the original image under the mosaic." = "امزج الصورة الأصلية أسفل الفسيفساء.";
+"Build version" = "إصدار البنية";
+"Building glyphs %lld%%" = "جارٍ رسم الرموز: %lld%%";
+"Cache write failed: %@" = "تعذّر الحفظ في ذاكرة التخزين المؤقت: %@";
+"Camera" = "الكاميرا";
+"Cancel" = "إلغاء";
+"Candidates (greedy)" = "المرشحون (الخوارزمية الجشعة)";
+"Candidates scored: %lld" = "المرشحون الذين قُيّموا: %lld";
+"Canvas" = "اللوحة";
+"Canvas size mismatch for this artwork." = "أبعاد اللوحة لا تطابق هذا العمل الفني.";
+"Cap: %@" = "الحد الأقصى: %@";
+"Caption" = "تسمية توضيحية";
+"Captions" = "التسميات";
+"CARBON" = "كربون";
+"Case filter" = "تصفية حالة الأحرف";
+"Centered in a 9:16 frame" = "في وسط إطار بنسبة ⁦9:16⁩";
+"Change the crop or choose another image." = "غيّر الاقتصاص أو اختر صورة أخرى.";
+"Character set" = "مجموعة الأحرف";
+"Characters" = "أحرف";
+"Characters used when generating the glyph mosaic" = "الأحرف المستخدمة لإنشاء فسيفساء الرموز";
+"Check for updates" = "التحقق من التحديثات";
+"Choose another image and try again." = "اختر صورة أخرى وحاول مجددًا.";
+"Choose from Photos" = "اختيار من الصور";
+"Choose image" = "اختيار صورة";
+"CHROME" = "كروم";
+"Clips" = "المقاطع";
+"Close" = "إغلاق";
+"Close playback" = "إغلاق التشغيل";
+"Collapsed" = "مطوي";
+"Color fidelity" = "دقة الألوان";
+"Colour words from the video" = "تلوين كلمات الفيديو";
+"Comet" = "مذنب";
+"Compare with source" = "مقارنة بالصورة الأصلية";
+"Continue editing" = "متابعة التحرير";
+"Continue from here" = "متابعة من هنا";
+"Copy a URL, then try pasting again." = "انسخ رابطًا، ثم حاول لصقه مجددًا.";
+"Could not adjust image" = "تعذّر ضبط الصورة";
+"Could not delete artwork" = "تعذّر حذف العمل الفني";
+"Could not encode GIF." = "تعذّر ترميز ملف GIF.";
+"Could not encode PNG." = "تعذّر ترميز ملف PNG.";
+"Could not import image" = "تعذّر استيراد الصورة";
+"Could not load" = "تعذّر التحميل";
+"Could not open artwork" = "تعذّر فتح العمل الفني";
+"Could not open artwork: %@" = "تعذّر فتح العمل الفني: %@";
+"Could not read the artwork image." = "تعذّرت قراءة صورة العمل الفني.";
+"Could not rebuild the mosaic." = "تعذّرت إعادة إنشاء الفسيفساء.";
+"Could not reload gallery" = "تعذّرت إعادة تحميل المعرض";
+"Could not save the artwork image." = "تعذّر حفظ صورة العمل الفني.";
+"Could not update favorite" = "تعذّر تحديث المفضلة";
+"Could not update timeline." = "تعذّر تحديث الخط الزمني.";
+"Couldn't read that video's audio." = "تعذّرت قراءة صوت الفيديو.";
+"Couldn’t connect to that server. It may be unreachable or temporarily down." = "تعذّر الاتصال بالخادم. قد يكون غير متاح مؤقتًا.";
+"Couldn’t load an image from this address." = "تعذّر تحميل صورة من هذا العنوان.";
+"Couldn’t reach that server. Check your connection or try opening the URL in Safari." = "تعذّر الوصول إلى الخادم. تحقق من اتصالك أو حاول فتح الرابط في Safari.";
+"Create mosaic" = "إنشاء فسيفساء";
+"Crop bottom left" = "اقتصاص الزاوية السفلية اليسرى";
+"Crop bottom right" = "اقتصاص الزاوية السفلية اليمنى";
+"Crop image" = "اقتصاص الصورة";
+"Crop top left" = "اقتصاص الزاوية العلوية اليسرى";
+"Crop top right" = "اقتصاص الزاوية العلوية اليمنى";
+"Custom" = "مخصص";
+"Data removed" = "حُذفت البيانات";
+"Debug — %@" = "تصحيح الأخطاء — %@";
+"Default style" = "النمط الافتراضي";
+"Delete" = "حذف";
+"Delete All Data" = "حذف جميع البيانات";
+"Delete all data" = "حذف جميع البيانات";
+"Delete all saved artworks and reset GlyphCanvas settings on this device?" = "هل تريد حذف جميع الأعمال الفنية المحفوظة وإعادة ضبط إعدادات GlyphCanvas على هذا الجهاز؟";
+"Delete artwork" = "حذف العمل الفني";
+"Delete failed" = "تعذّر الحذف";
+"Delete this artwork?" = "هل تريد حذف هذا العمل الفني؟";
+"Denser mosaics use more processing power." = "تستهلك الفسيفساء الأكثر كثافة قدرة معالجة أكبر.";
+"Digits" = "أرقام";
+"Discord" = "Discord";
+"Done" = "تم";
+"Drag the white handles to trim. Long-press the incoming clip and drag to move the cut. Pinch the timeline to zoom." = "اسحب المقابض البيضاء لقص المقطع. اضغط مطولًا على المقطع التالي واسحبه لنقل موضع القطع. باعد بين إصبعين أو قرّبهما لتكبير الخط الزمني أو تصغيره.";
+"DRIFT" = "انجراف";
+"Drop & Bounce" = "سقوط وارتداد";
+"Duration" = "المدة";
+"Each unique word becomes a stamp." = "تُستخدم كل كلمة مختلفة كختم.";
+"ECHO" = "صدى";
+"Edges" = "الحواف";
+"Edit stamps" = "تحرير الأختام";
+"Email-safe" = "مناسب للبريد الإلكتروني";
+"Emoji" = "إيموجي";
+"Encoding" = "الترميز";
+"Encoding comparison" = "مقارنة الترميز";
+"Encoding speed" = "سرعة الترميز";
+"Estimated size: %@" = "الحجم التقريبي: %@";
+"Evolution %lld gen · %lld eval" = "التطور: %lld جيل · %lld تقييم";
+"Evolutionary" = "تطوري";
+"Expanded" = "موسّع";
+"Export" = "تصدير";
+"Export failed: %@" = "تعذّر التصدير: %@";
+"Export GIF" = "تصدير GIF";
+"Export isn't available on this device." = "التصدير غير متاح على هذا الجهاز.";
+"Export PNG" = "تصدير PNG";
+"Exporting" = "جارٍ التصدير";
+"Exporting PNG" = "جارٍ تصدير PNG";
+"Exporting…" = "جارٍ التصدير…";
+"Favorite" = "مفضلة";
+"Feedback" = "الاستجابة";
+"Feel taps and selections on supported hardware." = "اشعر بالنقرات والاختيارات على الأجهزة المدعومة.";
+"FIELD" = "مجال";
+"File size cap" = "الحد الأقصى لحجم الملف";
+"Files" = "الملفات";
+"Fit artwork" = "ملاءمة العمل الفني";
+"Fitness (higher better) %@" = "الملاءمة (الأعلى أفضل) %@";
+"Float Up" = "طفو لأعلى";
+"Format" = "التنسيق";
+"FRAME" = "إطار";
+"Frame count" = "عدد الإطارات";
+"Frame rate" = "معدل الإطارات";
+"Frames & duration" = "الإطارات والمدة";
+"Frames: %lld · ~%@ s" = "الإطارات: %lld · نحو %@ ث";
+"Full screen" = "ملء الشاشة";
+"GA generations" = "عدد الأجيال الجينية";
+"GA population" = "حجم المجموعة الجينية";
+"Gallery" = "المعرض";
+"Gallery index reloaded from disk." = "أُعيد تحميل فهرس المعرض من القرص.";
+"Gallery reloaded" = "أُعيد تحميل المعرض";
+"Genetic" = "جيني";
+"GHOST" = "طيف";
+"GIF render failed: %@" = "تعذّر إنشاء GIF: %@";
+"GitHub README" = "GitHub README";
+"Glitch" = "خلل رقمي";
+"Glow" = "توهج";
+"Glyph animation" = "تحريك الرموز";
+"Glyph count" = "عدد الرموز";
+"Glyph coverage" = "تغطية الرموز";
+"Glyph size" = "حجم الرمز";
+"Glyph transition" = "انتقال بالرموز";
+"Glyphs" = "الرموز";
+"Glyphs: %lld" = "الرموز: %lld";
+"GRAPHITE" = "غرافيت";
+"Graphite" = "غرافيت";
+"Greedy" = "جشع";
+"Greedy is faster per step; genetic searches more broadly in each region" = "الخوارزمية الجشعة أسرع في كل خطوة، بينما تبحث الخوارزمية الجينية على نطاق أوسع في كل منطقة.";
+"Haptic feedback" = "استجابة لمسية";
+"High Detail Mode" = "نمط التفاصيل العالية";
+"Home" = "الرئيسية";
 "https://…" = "https://…";
-"Image URL" = "Ø¹ÙÙØ§Ù URL ÙÙØµÙØ±Ø©";
-"Import from URL" = "Ø§Ø³ØªÙØ±Ø§Ø¯ ÙÙ URL";
-"Import from URL…" = "Import from URL…";
-"IRREVERSIBLE" = "ÙØ§ Ø±Ø¬Ø¹Ø© ÙÙÙ";
-"Iterations: \\(viewModel.iterationCount)" = "Ø§ÙØªÙØ±Ø§Ø±Ø§Øª: \\(viewModel.iterationCount)";
-"JULIAN VANCE" = "Ø¬ÙÙÙØ§Ù ÙØ§ÙØ³";
-"Load" = "ØªØ­ÙÙÙ";
-"Load page" = "ØªØ­ÙÙÙ Ø§ÙØµÙØ­Ø©";
-"Loss (lower better) \\(loss, format: .number.precision(.fractionLength(4)))" = "Loss (lower better) \\(loss, format: .number.precision(.fractionLength(4)))";
-"masterpiece?" = "ØªØ­ÙØ©Ø";
-"Match" = "ÙØ¨Ø§Ø±Ø§Ø©";
-"mechanical" = "ÙÙÙØ§ÙÙÙÙØ©";
-"Mechanical Editor" = "ÙØ­Ø±Ø± ÙÙÙØ§ÙÙÙÙ";
-"MECHANICAL EDITOR" = "ÙØ­Ø±Ø± ÙÙÙØ§ÙÙÙÙ";
-"Mechanical Editor Industrial Suite copyright 1994 through 2024" = "Ø­ÙÙÙ Ø§ÙØ·Ø¨Ø¹ ÙØ§ÙÙØ´Ø± ÙÙÙØ­Ø±Ø± Ø§ÙÙÙÙØ§ÙÙÙÙ Industrial Suite ÙÙ Ø¹Ø§Ù 1994 Ø­ØªÙ Ø¹Ø§Ù 2024";
-"MECHANICAL EDITOR INDUSTRIAL SUITE © 1994–2024" = "MECHANICAL EDITOR INDUSTRIAL SUITE © 1994–2024";
-"Menu" = "Ø§ÙÙØ§Ø¦ÙØ©";
-"New archive" = "Ø£Ø±Ø´ÙÙ Ø¬Ø¯ÙØ¯";
-"NEW MOSAIC" = "ÙØ³ÙÙØ³Ø§Ø¡ Ø¬Ø¯ÙØ¯Ø©";
-"Next" = "Ø§ÙØªØ§ÙÙ";
-"No internet connection. Check Wi‑Fi or cellular, then try again." = "No internet connection. Check Wi‑Fi or cellular, then try again.";
-"No stamps from this input; using defaults." = "ÙØ§ ØªÙØ¬Ø¯ Ø·ÙØ§Ø¨Ø¹ ÙÙ ÙØ°Ø§ Ø§ÙØ¥Ø¯Ø®Ø§ÙØ Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§ÙØ§ÙØªØ±Ø§Ø¶ÙØ©.";
-"Nothing to use from this input; falling back to default character set." = "ÙØ§ ÙÙØ¬Ø¯ Ø´ÙØ¡ ÙÙÙÙ Ø§Ø³ØªØ®Ø¯Ø§ÙÙ ÙÙ ÙØ°Ø§ Ø§ÙØ¥Ø¯Ø®Ø§ÙØ Ø§ÙØ¹ÙØ¯Ø© Ø¥ÙÙ ÙØ¬ÙÙØ¹Ø© Ø§ÙØ£Ø­Ø±Ù Ø§ÙØ§ÙØªØ±Ø§Ø¶ÙØ©.";
-"Nothing usable in this input; default character set is used." = "ÙØ§ Ø´ÙØ¡ ÙØ§Ø¨Ù ÙÙØ§Ø³ØªØ®Ø¯Ø§Ù ÙÙ ÙØ°Ø§ Ø§ÙØ¥Ø¯Ø®Ø§ÙØ ÙØªÙ Ø§Ø³ØªØ®Ø¯Ø§Ù ÙØ¬ÙÙØ¹Ø© Ø§ÙØ£Ø­Ø±Ù Ø§ÙØ§ÙØªØ±Ø§Ø¶ÙØ©.";
-"OK" = "Ø­Ø³ÙÙØ§";
-"Open" = "ÙÙØªÙØ­";
-"OPERATOR ID: #8829-MKIV" = "ÙØ¹Ø±Ù Ø§ÙÙØ´ØºÙ: #8829-MKIV";
-"Operator Julian Vance, ID 8829 MK 4" = "Ø§ÙÙØ´ØºÙ Ø¬ÙÙÙØ§Ù ÙØ§ÙØ³Ø Ø±ÙÙ Ø§ÙØªØ¹Ø±ÙÙ 8829 MK 4";
-"OPTIMIZATION MODE" = "ÙØ¶Ø¹ Ø§ÙØªØ­Ø³ÙÙ";
-"Optimization mode" = "ÙØ¶Ø¹ Ø§ÙØªØ­Ø³ÙÙ";
-"PARAMETERS" = "Ø§ÙÙØ¹ÙÙØ§Øª";
-"Paste" = "ÙØµÙ";
-"Paste or type text. Unique words (split on whitespace; punctuation trimmed from edges; contractions keep apostrophes) become stamps." = "Ø§ÙØµÙ Ø§ÙÙØµ Ø£Ù Ø§ÙØªØ¨Ù. ØªØµØ¨Ø­ Ø§ÙÙÙÙØ§Øª Ø§ÙÙØ±ÙØ¯Ø© (Ø§ÙÙÙØ³ÙØ© Ø¹ÙÙ ÙØ³Ø§ÙØ© Ø¨ÙØ¶Ø§Ø¡Ø Ø¹ÙØ§ÙØ§Øª Ø§ÙØªØ±ÙÙÙ ÙÙØ·ÙØ¹Ø© ÙÙ Ø§ÙØ­ÙØ§ÙØ Ø§ÙØ§Ø®ØªØµØ§Ø±Ø§Øª ØªØ­Ø§ÙØ¸ Ø¹ÙÙ Ø§ÙÙÙØ§ØµÙ Ø§ÙØ¹ÙÙØ§) ØªØµØ¨Ø­ Ø·ÙØ§Ø¨Ø¹.";
-"Paste text; unique words become stamps. Whitespace splits tokens; edge punctuation is removed; apostrophes inside words are kept." = "ÙØµÙ Ø§ÙÙØµØ Ø§ÙÙÙÙØ§Øª Ø§ÙÙØ±ÙØ¯Ø© ØªØµØ¨Ø­ Ø·ÙØ§Ø¨Ø¹. Ø§ÙÙØ³Ø§ÙØ© Ø§ÙØ¨ÙØ¶Ø§Ø¡ ØªÙØ³Ù Ø§ÙØ±ÙÙØ² Ø§ÙÙÙÙØ²Ø©Ø ØªØªÙ Ø¥Ø²Ø§ÙØ© Ø¹ÙØ§ÙØ§Øª Ø§ÙØªØ±ÙÙÙ Ø§ÙØ­Ø§ÙØ©Ø ÙØªÙ Ø§ÙØ§Ø­ØªÙØ§Ø¸ Ø¨Ø§ÙÙÙØ§ØµÙ Ø§ÙØ¹ÙÙØ§ Ø¯Ø§Ø®Ù Ø§ÙÙÙÙØ§Øª.";
-"PASTE URL" = "ÙØµÙ Ø¹ÙÙØ§Ù URL";
-"Photos" = "ØµÙØ±";
-"Platform / utility" = "ÙÙØµØ© / ÙØ§Ø¦Ø¯Ø©";
-"Preset" = "ÙØ­Ø¯Ø¯Ø© ÙØ³Ø¨ÙØ§";
-"Profile" = "Ø§ÙÙÙÙ Ø§ÙØ´Ø®ØµÙ";
-"Punct" = "ÙÙØ·Ø©";
-"Ready for your first" = "Ø¬Ø§ÙØ² ÙØ£ÙÙ ÙØ±Ø©";
-"Recent stamp sets" = "ÙØ¬ÙÙØ¹Ø§Øª Ø§ÙØ·ÙØ§Ø¨Ø¹ Ø§ÙØ£Ø®ÙØ±Ø©";
-"RECENT STAMP SETS" = "ÙØ¬ÙÙØ¹Ø§Øª Ø§ÙØ·ÙØ§Ø¨Ø¹ Ø§ÙØ£Ø®ÙØ±Ø©";
-"Region \\(r.x),\\(r.y) · \\(r.width)×\\(r.height) px" = "Region \\(r.x),\\(r.y) · \\(r.width)×\\(r.height) px";
-"Resolution" = "Ø§ÙÙØ±Ø§Ø±";
-"Resolution (long edge)" = "Ø§ÙÙØ±Ø§Ø± (Ø§ÙØ­Ø§ÙØ© Ø§ÙØ·ÙÙÙØ©)";
-"Restart animation" = "Ø¥Ø¹Ø§Ø¯Ø© ØªØ´ØºÙÙ Ø§ÙØ±Ø³ÙÙ Ø§ÙÙØªØ­Ø±ÙØ©";
-"Retry" = "Ø£Ø¹Ø¯ Ø§ÙÙØ­Ø§ÙÙØ©";
-"REVIEW, EXPORT & ADVANCED" = "Ø§ÙÙØ±Ø§Ø¬Ø¹Ø© ÙØ§ÙØªØµØ¯ÙØ± ÙØ§ÙÙØªÙØ¯ÙØ©";
-"Review, export, and advanced" = "Ø§ÙÙØ±Ø§Ø¬Ø¹Ø© ÙØ§ÙØªØµØ¯ÙØ± ÙØ§ÙÙØªÙØ¯ÙØ©";
-"Rotate clockwise" = "ØªØ¯ÙÙØ± ÙÙ Ø§ØªØ¬Ø§Ù Ø¹ÙØ§Ø±Ø¨ Ø§ÙØ³Ø§Ø¹Ø©";
-"Rotate counterclockwise" = "ØªØ¯ÙÙØ± Ø¹ÙØ³ Ø§ØªØ¬Ø§Ù Ø¹ÙØ§Ø±Ø¨ Ø§ÙØ³Ø§Ø¹Ø©";
-"Save to gallery" = "Ø­ÙØ¸ ÙÙ Ø§ÙÙØ¹Ø±Ø¶";
-"Scored \\(n) candidate\\(n == 1 ?" = "Scored \\(n) candidate\\(n == 1 ?";
-"Select from files" = "Ø§Ø®ØªØ± ÙÙ Ø§ÙÙÙÙØ§Øª";
-"Select from Photos" = "Ø§Ø®ØªØ± ÙÙ Ø§ÙØµÙØ±";
-"Select Image" = "Ø­Ø¯Ø¯ Ø§ÙØµÙØ±Ø©";
-"SELECT YOUR SOURCE" = "Ø­Ø¯Ø¯ Ø§ÙÙØµØ¯Ø± Ø§ÙØ®Ø§Øµ Ø¨Ù";
-"Set: \\(characterSetSummaryLine)" = "Ø§ÙÙØ¬ÙÙØ¹Ø©: \\(characterSetSummaryLine)";
-"SETTINGS" = "Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª";
-"Settings" = "Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª";
-"SETUP" = "Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯";
-"Show optimization debug" = "Ø¥Ø¸ÙØ§Ø± ØªØµØ­ÙØ­ Ø§ÙØªØ­Ø³ÙÙ";
-"Show source overlay" = "Ø¥Ø¸ÙØ§Ø± ØªØ±Ø§ÙØ¨ Ø§ÙÙØµØ¯Ø±";
-"SOFTWARE UPDATE" = "ØªØ­Ø¯ÙØ« Ø§ÙØ¨Ø±ÙØ§ÙØ¬";
-"Source: \\(manifest.canvasWidth) × \\(manifest.canvasHeight) px" = "Source: \\(manifest.canvasWidth) × \\(manifest.canvasHeight) px";
-"Source: \\(manifest.canvasWidth) × \\(manifest.canvasHeight) px — \\(manifest.operations.count) glyphs" = "Source: \\(manifest.canvasWidth) × \\(manifest.canvasHeight) px — \\(manifest.operations.count) glyphs";
-"Speed: \\(viewModel.measuredIterationsPerSecond, format: .number.precision(.fractionLength(1))) /s" = "Ø§ÙØ³Ø±Ø¹Ø©: \\(viewModel.measuredIterationsPerSecond, format: .number.precision(.fractionLength(1))) /Ø«";
-"Stamp source" = "ÙØµØ¯Ø± Ø§ÙØ·ÙØ§Ø¨Ø¹";
-"STAMPS" = "Ø§ÙØ·ÙØ§Ø¨Ø¹";
-"Stamps" = "Ø§ÙØ·ÙØ§Ø¨Ø¹";
-"Stop" = "ØªÙÙÙ";
-"Studio" = "Ø§Ø³ØªÙØ¯ÙÙ";
-"STUDIO" = "Ø§Ø³ØªÙØ¯ÙÙ";
-"STUDIO_SESSION" = "STUDIO_SESSION";
-"Sync data" = "ÙØ²Ø§ÙÙØ© Ø§ÙØ¨ÙØ§ÙØ§Øª";
-"SYNC DATA" = "ÙØ²Ø§ÙÙØ© Ø§ÙØ¨ÙØ§ÙØ§Øª";
-"SYSTEM OUTPUT // ARCHIVE" = "Ø¥Ø®Ø±Ø§Ø¬ Ø§ÙÙØ¸Ø§Ù // Ø§ÙØ£Ø±Ø´ÙÙ";
-"SYSTEM READY" = "Ø§ÙÙØ¸Ø§Ù Ø¬Ø§ÙØ²";
-"Take Photo" = "Ø§ÙØªÙØ· ØµÙØ±Ø©";
-"Target: \\(viewModel.iterationsPerSecond, format: .number.precision(.fractionLength(0))) /s" = "Ø§ÙÙØ¯Ù: \\(viewModel.iterationsPerSecond, format: .number.precision(.fractionLength(0))) /s";
-"Timeline" = "Ø§ÙØ¬Ø¯ÙÙ Ø§ÙØ²ÙÙÙ";
-"Timeline range" = "ÙØ·Ø§Ù Ø§ÙØ¬Ø¯ÙÙ Ø§ÙØ²ÙÙÙ";
-"Toggle(\"\"" = "Toggle(\"\"";
-"Transparent background" = "Ø®ÙÙÙØ© Ø´ÙØ§ÙØ©";
-"Turn your photos into mechanical masterpieces. Start by uploading an image to see the typewriter effect in action." = "Ø­ÙÙ ØµÙØ±Ù Ø¥ÙÙ Ø±ÙØ§Ø¦Ø¹ ÙÙÙØ§ÙÙÙÙØ©. Ø§Ø¨Ø¯Ø£ Ø¨ØªØ­ÙÙÙ ØµÙØ±Ø© ÙØªØ±Ù ØªØ£Ø«ÙØ± Ø§ÙØ¢ÙØ© Ø§ÙÙØ§ØªØ¨Ø© Ø£Ø«ÙØ§Ø¡ Ø§ÙØ¹ÙÙ.";
-"Unique stamps: \\(profileActiveStampCount)" = "Ø§ÙØ·ÙØ§Ø¨Ø¹ Ø§ÙÙØ±ÙØ¯Ø©: \\(profileActiveStampCount)";
-"Unique stamps: \\(viewModel.activeStamps.count)" = "Ø§ÙØ·ÙØ§Ø¨Ø¹ Ø§ÙÙØ±ÙØ¯Ø©: \\(viewModel.activeStamps.count)";
-"Upload a photo to see it transformed into a unique typewriter-style mosaic. Every character is a brushstroke of digital ink." = "ÙÙ Ø¨ØªØ­ÙÙÙ ØµÙØ±Ø© ÙØ±Ø¤ÙØªÙØ§ ØªØªØ­ÙÙ Ø¥ÙÙ ÙØ³ÙÙØ³Ø§Ø¡ ÙØ±ÙØ¯Ø© ÙÙ ÙÙØ¹ÙØ§ Ø¹ÙÙ Ø·Ø±Ø§Ø² Ø§ÙØ¢ÙØ© Ø§ÙÙØ§ØªØ¨Ø©. ÙÙ Ø´Ø®ØµÙØ© ÙÙ Ø¨ÙØ«Ø§Ø¨Ø© Ø¶Ø±Ø¨Ø© ÙØ±Ø´Ø§Ø© ÙÙ Ø§ÙØ­Ø¨Ø± Ø§ÙØ±ÙÙÙ.";
-"Use first \\(Int((config.endPercent * 100).rounded()))% of glyph timeline" = "Use first \\(Int((config.endPercent * 100).rounded()))% of glyph timeline";
-"V.\\(GalleryTheme.marketingVersion)" = "V.\\(GalleryTheme.marketingVersion)";
-"V.\\(GalleryTheme.marketingVersion)_IND" = "V.\\(GalleryTheme.marketingVersion)_IND";
-"v\\(GalleryTheme.marketingVersion)-STABLE" = "v\\(GalleryTheme.marketingVersion)-STABLE";
-"Visual computations rendered through mechanical character matrices. Stored in high-fidelity charcoal substrate." = "Ø§ÙØ­Ø³Ø§Ø¨Ø§Øª Ø§ÙÙØ±Ø¦ÙØ© Ø§ÙÙÙØ¯ÙØ© ÙÙ Ø®ÙØ§Ù ÙØµÙÙÙØ§Øª Ø§ÙØ·Ø§Ø¨Ø¹ Ø§ÙÙÙÙØ§ÙÙÙÙØ©. ÙØ®Ø²ÙØ© ÙÙ Ø±ÙÙØ²Ø© Ø§ÙÙØ­Ù Ø¹Ø§ÙÙØ© Ø§ÙØ¯ÙØ©.";
-"We load the address directly first. If it’s a webpage, you can choose an image from the page." = "We load the address directly first. If it’s a webpage, you can choose an image from the page.";
-"Word source text" = "ÙØµ ÙØµØ¯Ø± Ø§ÙÙÙÙØ©";
-"Words" = "ÙÙÙØ§Øª";
-"Your Canvas is Empty" = "ÙÙØ§Ø´Ù ÙØ§Ø±Øº";
+"Image or webpage" = "صورة أو صفحة ويب";
+"Image URL" = "رابط الصورة";
+"iMessage" = "iMessage";
+"Import from URL" = "استيراد من رابط";
+"Incoming clip" = "المقطع التالي";
+"Incoming volume" = "مستوى صوت المقطع التالي";
+"INDEX" = "فهرس";
+"INDUSTRIAL" = "صناعة";
+"Invalid sidecar JSON." = "ملف JSON المرافق غير صالح.";
+"iOS sticker" = "ملصق iOS";
+"Iterations: %lld" = "التكرارات: %lld";
+"Jelly" = "هلام";
+"Jump to this line" = "الانتقال إلى هذا السطر";
+"Legal" = "معلومات قانونية";
+"Length: %@ s" = "المدة: %@ ث";
+"Letters and characters" = "أحرف ورموز";
+"Listening %lld%%" = "جارٍ الاستماع: %lld%%";
+"Load" = "تحميل";
+"Loading image" = "جارٍ تحميل الصورة";
+"Loading image…" = "جارٍ تحميل الصورة…";
+"Loading mosaic…" = "جارٍ تحميل الفسيفساء…";
+"Local data" = "البيانات المحلية";
+"Local gallery and GlyphCanvas settings were cleared." = "مُسح المعرض المحلي وأُعيد ضبط إعدادات GlyphCanvas.";
+"Loss (lower better) %@" = "الخسارة (الأقل أفضل) %@";
+"Lowercase letters" = "أحرف صغيرة";
+"Lowercase Only" = "أحرف صغيرة فقط";
+"Match" = "مطابقة اللون";
+"Match artwork" = "مطابقة أبعاد العمل الفني";
+"Match by" = "طريقة المطابقة";
+"Match follows color like the source; Edges prefers stamp ink along strong edges" = "تتبع مطابقة اللون ألوان الصورة الأصلية، بينما يركّز نمط الحواف الأختام على الحدود الواضحة.";
+"MATRIX" = "مصفوفة";
+"Max evals / region" = "أقصى عدد تقييمات لكل منطقة";
+"Meadow" = "مرج";
+"Measured encoding speed" = "سرعة الترميز المقاسة";
+"METROPOLITAN" = "حاضرة";
+"Mosaic canvas" = "لوحة الفسيفساء";
+"Mosaic preview" = "معاينة الفسيفساء";
+"Mosaics" = "الفسيفساء";
+"Mute" = "كتم الصوت";
+"NEON" = "نيون";
+"New mosaic" = "فسيفساء جديدة";
+"No captions yet." = "لا توجد تسميات توضيحية بعد.";
+"No internet connection. Check Wi‑Fi or cellular, then try again." = "لا يوجد اتصال بالإنترنت. تحقّق من Wi‑Fi أو بيانات الهاتف وحاول مجددًا.";
+"No source image to save." = "لا توجد صورة أصلية لحفظها.";
+"No speech found in that video." = "لم يُعثر على كلام في هذا الفيديو.";
+"Nothing to save." = "لا شيء لحفظه.";
+"Nothing usable in this input; default character set is used." = "لا يحتوي الإدخال على أحرف صالحة. تُستخدم مجموعة الأحرف الافتراضية.";
+"OBSIDIAN" = "سبج";
+"Ocean" = "محيط";
+"Off" = "إيقاف";
+"OK" = "موافق";
+"On this device" = "على هذا الجهاز";
+"Only http and https URLs are supported." = "التطبيق يدعم روابط HTTP وHTTPS فقط.";
+"Opening mosaic…" = "جارٍ فتح الفسيفساء…";
+"Opens in Safari" = "يفتح في Safari";
+"Opens the App Store" = "يفتح App Store";
+"Optimization" = "التحسين";
+"Optimization debug" = "تشخيص التحسين";
+"Optimization mode" = "نمط التحسين";
+"Orientation" = "الاتجاه";
+"Original" = "الأصلي";
+"Paste" = "لصق";
+"Pause" = "إيقاف مؤقت";
+"Pause encoding" = "إيقاف الترميز مؤقتًا";
+"Pause playback" = "إيقاف التشغيل مؤقتًا";
+"Paused" = "متوقف مؤقتًا";
+"Permanently removes saved artworks and resets app settings on this device. This cannot be undone." = "يحذف الأعمال الفنية المحفوظة نهائيًا ويعيد ضبط إعدادات التطبيق على هذا الجهاز. لا يمكن التراجع عن ذلك.";
+"Permanently removes saved artworks and resets app settings. Cannot be undone." = "يحذف الأعمال الفنية المحفوظة نهائيًا ويعيد ضبط إعدادات التطبيق. لا يمكن التراجع عن ذلك.";
+"Photos" = "الصور";
+"Photos access denied." = "لم يُسمح بالوصول إلى الصور.";
+"Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "اختر مقطعًا للخلفية ومقطعًا تاليًا. يتكوّن الإطار الأول من المقطع التالي من الرموز فوق الخلفية، ثم يبدأ تشغيله.";
+"Pick a photo" = "اختر صورة";
+"Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "اختر فيديو يتحدث فيه أحد. يظهر كلامه على شكل كلمات أسفل الإطار، وتتغير سطرًا بعد سطر لتصبح التسميات جزءًا من الفيديو.";
+"Pictures into glyphs" = "حوّل الصور إلى رموز";
+"PIXEL" = "بكسل";
+"Platform / utility" = "المنصة والاستخدام";
+"Play" = "تشغيل";
+"Play mosaic" = "تشغيل الفسيفساء";
+"Play timeline" = "تشغيل الخط الزمني";
+"Playback glyphs/s" = "رموز التشغيل/ث";
+"Playing" = "جارٍ التشغيل";
+"PNG export is unavailable on this device." = "تصدير PNG غير متاح على هذا الجهاز.";
+"Pop" = "انبثاق";
+"Portrait 9:16" = "عمودي ⁦9:16⁩";
+"Preferences" = "التفضيلات";
+"Preparing canvas" = "جارٍ إعداد اللوحة";
+"Preparing canvas…" = "جارٍ إعداد اللوحة…";
+"Preset" = "إعداد مسبق";
+"Print Studio" = "استوديو الطباعة";
+"PRISM" = "موشور";
+"Privacy" = "الخصوصية";
+"Privacy & data" = "الخصوصية والبيانات";
+"Privacy Policy" = "سياسة الخصوصية";
+"PULSE" = "نبض";
+"Punctuation" = "علامات الترقيم";
+"Rain" = "مطر";
+"RASTER" = "شبكة";
+"Ready, tap to replace" = "جاهز، اضغط للاستبدال";
+"RECENT STAMP SETS" = "مجموعات الأختام الأخيرة";
+"Recent stamp sets" = "مجموعات الأختام الأخيرة";
+"Reddit" = "Reddit";
+"Region %lld,%lld · %lld×%lld px" = "المنطقة ⁦%lld,%lld · %lld×%lld⁩ بكسل";
+"Region size" = "حجم المنطقة";
+"Reload failed" = "تعذّرت إعادة التحميل";
+"Reload gallery" = "إعادة تحميل المعرض";
+"Reloads the gallery list from files saved on this device" = "يُعيد تحميل قائمة المعرض من الملفات المحفوظة على هذا الجهاز";
+"Remove favorite" = "إزالة من المفضلة";
+"Replace background clip" = "استبدال مقطع الخلفية";
+"Replace image" = "استبدال الصورة";
+"Replace incoming clip" = "استبدال المقطع التالي";
+"Replace video" = "استبدال الفيديو";
+"Reset crop" = "إعادة ضبط الاقتصاص";
+"Reset mosaic" = "إعادة ضبط الفسيفساء";
+"Resolution" = "الدقة";
+"Resolution (long edge)" = "الدقة (الضلع الأطول)";
+"Restart animation" = "إعادة تشغيل الحركة";
+"Resume playback" = "استئناف التشغيل";
+"Ripple" = "تموّج";
+"Rotate clockwise" = "تدوير مع عقارب الساعة";
+"Rotate counterclockwise" = "تدوير عكس عقارب الساعة";
+"Save exported PNGs to your gallery too." = "احفظ ملفات PNG المصدّرة في معرضك أيضًا.";
+"Save failed: %@" = "تعذّر الحفظ: %@";
+"Save or share" = "احفظ أو شارك";
+"Save to gallery" = "حفظ في المعرض";
+"Saved and archived to gallery." = "حُفظ العمل وأُرشف في المعرض.";
+"Saved GIF to Photos." = "حُفظ ملف GIF في الصور.";
+"Saved to gallery." = "حُفظ في المعرض.";
+"Saved to Photos and archived to gallery." = "حُفظ في الصور وأُرشف في المعرض.";
+"Saved to Photos." = "حُفظ في الصور.";
+"Saved." = "تم الحفظ.";
+"Saving artwork" = "جارٍ حفظ العمل الفني";
+"Scrub timeline" = "التنقّل على الخط الزمني";
+"Settings" = "الإعدادات";
+"Shape it live" = "شكّلها مباشرة";
+"Share video" = "مشاركة الفيديو";
+"SHIFT" = "انزياح";
+"Show glyph sample" = "عرض عيّنة من الرموز";
+"Show loss and region details while encoding." = "عرض الخسارة وتفاصيل المنطقة أثناء الترميز.";
+"SILICON" = "سيليكون";
+"Slack" = "Slack";
+"Slam" = "ارتطام";
+"Something went wrong" = "حدث خطأ";
+"SOUL" = "روح";
+"Source overlay" = "طبقة الصورة الأصلية";
+"Sparkle" = "بريق";
+"Speech recognition isn't available for your language right now." = "التعرّف على الكلام غير متاح للغتك حاليًا.";
+"Spin In" = "ظهور مع دوران";
+"Stamp preview" = "معاينة الأختام";
+"Stamp source" = "مصدر الأختام";
+"Stamps" = "الأختام";
+"Stamps & encoding" = "الأختام والترميز";
+"Start a mosaic" = "ابدأ فسيفساء";
+"Start encoding" = "بدء الترميز";
+"Starts %.1f seconds into the clip" = "يبدأ بعد %.1f ثانية من بداية المقطع";
+"Starts at %.1f seconds" = "يبدأ عند %.1f ثانية";
+"STATIC" = "تشويش";
+"Stop" = "إيقاف";
+"Stop playback" = "إيقاف التشغيل";
+"Stopped" = "متوقف";
+"STRATA" = "طبقات";
+"Studio" = "الاستوديو";
+"Sunset" = "غروب";
+"Surprise Me" = "فاجئني";
+"Swirl" = "دوّامة";
+"System info" = "معلومات النظام";
+"Tenor / GIPHY" = "Tenor / GIPHY";
+"Terms of Service" = "شروط الخدمة";
+"That doesn’t look like a valid URL." = "يبدو أن الرابط غير صالح.";
+"That file has no video track." = "لا يحتوي الملف على مسار فيديو.";
+"That video has no audio to caption." = "لا يحتوي الفيديو على صوت يمكن تحويله إلى تسميات.";
+"The artwork file is incomplete or damaged." = "ملف العمل الفني ناقص أو تالف.";
+"The artwork’s canvas dimensions do not match." = "أبعاد لوحة العمل الفني غير متطابقة.";
+"The background clip ends %.1fs after the cut, so its audio fades out early. Trim it to start earlier, or move the cut back, for a longer crossfade." = "ينتهي مقطع الخلفية بعد %.1f ثانية من موضع القطع، لذا يتلاشى صوته مبكرًا. اجعل المقطع يبدأ قبل ذلك أو قدّم موضع القطع لإطالة تداخل الصوت.";
+"The current mosaic couldn’t be saved. It’s still open in Studio." = "تعذّر حفظ الفسيفساء الحالية. لا تزال مفتوحة في الاستوديو.";
+"The download is too large." = "حجم التنزيل أكبر من الحد المسموح.";
+"The network connection was lost. Try again." = "انقطع اتصال الشبكة. حاول مجددًا.";
+"The request timed out. Check your connection and try again." = "انتهت مهلة الطلب. تحقق من اتصالك وحاول مجددًا.";
+"The server returned an error (HTTP %lld)." = "أعاد الخادم خطأً (HTTP %lld).";
+"This artwork was saved in an unsupported format version." = "حُفظ هذا العمل الفني بإصدار تنسيق غير مدعوم.";
+"TikTok / Reels (9:16)" = "TikTok / Reels (9:16)";
+"Timeline" = "الخط الزمني";
+"Timeline & export" = "الخط الزمني والتصدير";
+"Timeline position" = "الموضع على الخط الزمني";
+"Timeline range" = "نطاق الخط الزمني";
+"Transitions" = "الانتقالات";
+"Transparent background" = "خلفية شفافة";
+"Tune the mosaic" = "ضبط الفسيفساء";
+"Turn an image into a mosaic of characters." = "حوّل صورة إلى فسيفساء من الأحرف.";
+"Typewriter" = "آلة كاتبة";
+"Unique stamps: %lld" = "الأختام المختلفة: %lld";
+"Unmute" = "إلغاء كتم الصوت";
+"Unsupported platform." = "هذه المنصة غير مدعومة.";
+"Uppercase and Lowercase" = "أحرف كبيرة وصغيرة";
+"Uppercase letters" = "أحرف كبيرة";
+"Uppercase Only" = "أحرف كبيرة فقط";
+"Use first %lld%% of glyph timeline" = "استخدام أول %lld%% من الخط الزمني للرموز";
+"Using default stamps" = "الأختام الافتراضية قيد الاستخدام";
+"Video" = "فيديو";
+"VOID" = "فراغ";
+"Web embed" = "تضمين في صفحة ويب";
+"Word source" = "مصدر الكلمات";
+"Word source text" = "النص المصدر للكلمات";
+"Words" = "كلمات";
+"X (Twitter)" = "X (Twitter)";
+"Your captioned video" = "فيديوك مع التسميات التوضيحية";
+"Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "تبقى صورك وأعمالك الفنية على هذا الجهاز. لا يستخدم GlyphCanvas حسابات أو إعلانات أو أدوات تحليل.";
+"Your transition" = "انتقالك";
+"Zoom in" = "تكبير";

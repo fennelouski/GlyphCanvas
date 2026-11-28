@@ -58,7 +58,7 @@ final class CaptionVideoSession {
                 guard let self, !Task.isCancelled else { return }
                 self.transcribeProgress = nil
                 self.lines = lines
-                if lines.isEmpty { self.errorMessage = "No speech found in that video." }
+                if lines.isEmpty { self.errorMessage = String(localized: "No speech found in that video.") }
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.transcribeProgress = nil

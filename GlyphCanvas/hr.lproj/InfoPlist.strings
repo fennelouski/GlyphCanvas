@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas koristi kameru kada odaberete da snimite novu sliku kao izvornu sliku.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas može sačuvati izvođene slike u knjižnicu fotografija kada odaberete Izvoz.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas treba pristup svojoj knjižnici fotografija tako da možete odabrati izvornu sliku.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas se nalazi na videu koju odaberete kako biste pretvorili ono što je rečeno u glif captions.";

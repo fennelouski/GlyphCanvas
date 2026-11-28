@@ -23,12 +23,12 @@ extension UUID {
 }
 
 enum GalleryArchiveNaming {
-    private static let left = [
+    private static let left: [LocalizedStringResource] = [
         "METROPOLITAN", "INDUSTRIAL", "NEON", "OBSIDIAN", "CHROME", "VOID",
         "PIXEL", "RASTER", "GRAPHITE", "CARBON", "SILICON", "PRISM"
     ]
 
-    private static let right = [
+    private static let right: [LocalizedStringResource] = [
         "SOUL", "PULSE", "MATRIX", "STRATA", "STATIC", "FRAME", "GHOST",
         "SHIFT", "DRIFT", "FIELD", "INDEX", "ECHO"
     ]
@@ -37,7 +37,9 @@ enum GalleryArchiveNaming {
         let m = id.galleryStableMix
         let li = Int(m % UInt64(left.count))
         let ri = Int((m / UInt64(left.count)) % UInt64(right.count))
-        return "\(left[li]) \(right[ri])"
+        let theme = String(localized: left[li])
+        let subject = String(localized: right[ri])
+        return String(localized: "\(theme) \(subject)", comment: "Two short words that form a generated artwork title.")
     }
 
     /// Gallery-facing title: optional import-derived prefix plus the unique generated pair.

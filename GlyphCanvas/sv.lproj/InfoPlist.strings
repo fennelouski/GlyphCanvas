@@ -1,4 +1,6 @@
-/* Localized privacy usage descriptions */
+/* GlyphCanvas permission prompts. */
+
 "NSCameraUsageDescription" = "GlyphCanvas använder kameran när du väljer att ta ett nytt foto som källbild.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas kan spara exporterade bilder till din fotobibliotek när du väljer Exportera.";
 "NSPhotoLibraryUsageDescription" = "GlyphCanvas behöver tillgång till ditt fotobibliotek så att du kan välja en källbild.";
-"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas can save exported images to your photo library when you choose Export.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas listar till en video du väljer för att omvandla vad som sägs till glyph-fakturer.";

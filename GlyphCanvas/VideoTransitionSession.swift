@@ -31,7 +31,7 @@ struct ExportedVideo: Identifiable {
     /// Writes `asset` with its video composition to a tmp .mp4.
     static func export(_ asset: AVAsset, videoComposition: AVVideoComposition, audioMix: AVAudioMix? = nil, name: String, progress: @escaping (Double) -> Void) async throws -> URL {
         guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
-            throw NSError(domain: "GlyphTransition", code: 4, userInfo: [NSLocalizedDescriptionKey: "Export isn't available on this device."])
+            throw NSError(domain: "GlyphTransition", code: 4, userInfo: [NSLocalizedDescriptionKey: String(localized: "Export isn't available on this device.")])
         }
         session.videoComposition = videoComposition
         session.audioMix = audioMix

@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas משתמש במצלמה כשתבחרו לצלם תמונת מקור חדשה.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas יכול לשמור תמונות שיוצאו בספריית התמונות כשתבחרו לייצא.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas זקוק לגישה לספריית התמונות כדי שתוכלו לבחור תמונת מקור.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas מזהה דיבור בווידאו שתבחרו כדי להפוך אותו לכתוביות מגליפים.";

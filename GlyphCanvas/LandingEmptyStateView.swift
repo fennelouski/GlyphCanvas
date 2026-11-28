@@ -138,7 +138,7 @@ private struct GlyphPrintPreview: View {
                         .mask(alignment: .leading) {
                             HStack(spacing: 0) {
                                 Rectangle().frame(width: seam - feather)
-                                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                                GlyphDirectionalGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
                                     .frame(width: feather)
                             }
                         }

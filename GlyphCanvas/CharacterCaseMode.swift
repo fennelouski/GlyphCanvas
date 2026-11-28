@@ -60,8 +60,12 @@ enum StampSourceMode: String, CaseIterable, Sendable, Codable {
 
 /// Default pool used for new installs, empty-input fallback, and `activeStamps` recovery.
 enum GlyphCanvasCharacterSetDefaults {
-    static let baseString =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?@#&()"
+    static let baseString = baseString(for: StampAlphabet.current, locale: StampAlphabet.currentLocale)
+
+    static func baseString(for alphabet: StampAlphabet, locale: Locale) -> String {
+        let letters = alphabet.letterPresets(locale: locale)
+        return letters.uppercase + letters.lowercase + letters.uncased + alphabet.digits + alphabet.punctuation
+    }
 }
 
 enum CharacterCaseMode: String, CaseIterable, Sendable {
@@ -70,7 +74,7 @@ enum CharacterCaseMode: String, CaseIterable, Sendable {
     case lowercase
 
     /// Segmented control: icon only; accessibility strings describe behavior.
-    var accessibilityLabel: String {
+    var accessibilityLabel: LocalizedStringResource {
         switch self {
         case .uppercase: "Uppercase Only"
         case .both: "Uppercase and Lowercase"
@@ -100,7 +104,7 @@ enum StampSetPipeline {
         out.reserveCapacity(trimmed.count)
         for ch in trimmed {
             let keep: Bool
-            if ch.isLetter {
+            if ch.isLetter && ch.isCased {
                 switch mode {
                 case .uppercase: keep = ch.isUppercase
                 case .lowercase: keep = ch.isLowercase

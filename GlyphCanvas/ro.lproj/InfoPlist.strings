@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas utilizează camera atunci când alegeți să luați o nouă fotografie ca imagine de sursă.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas poate salva imagini exportate în biblioteca dvs. de fotografii atunci când alegeți Export.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas are nevoie de acces la biblioteca ta de fotografii, astfel încât să puteți alege o imagine de sursă.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas se referă la un videoclip pe care îl alegeți pentru a transforma ceea ce este spus în capții de glyph.";

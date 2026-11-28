@@ -47,16 +47,16 @@ nonisolated enum CaptionTranscriber {
 
     static func transcribe(_ source: TransitionSource, progress: @escaping @Sendable (Double) -> Void) async throws -> [CaptionLine] {
         guard let audio = source.audio else {
-            throw error("That video has no audio to caption.")
+            throw error(String(localized: "That video has no audio to caption."))
         }
         let status = await withCheckedContinuation { cont in
             SFSpeechRecognizer.requestAuthorization { cont.resume(returning: $0) }
         }
         guard status == .authorized else {
-            throw error("Allow speech recognition in Settings to make captions.")
+            throw error(String(localized: "Allow speech recognition in Settings to make captions."))
         }
         guard let recognizer = SFSpeechRecognizer(), recognizer.isAvailable else {
-            throw error("Speech recognition isn't available for your language right now.")
+            throw error(String(localized: "Speech recognition isn't available for your language right now."))
         }
 
         let request = SFSpeechAudioBufferRecognitionRequest()
@@ -76,7 +76,7 @@ nonisolated enum CaptionTranscriber {
             AVSampleRateKey: 16_000,
             AVNumberOfChannelsKey: 1
         ])
-        guard reader.canAdd(output) else { throw error("Couldn't read that video's audio.") }
+        guard reader.canAdd(output) else { throw error(String(localized: "Couldn't read that video's audio.")) }
         reader.add(output)
 
         let state = TranscriptState()

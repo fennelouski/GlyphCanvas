@@ -1,0 +1,6 @@
+/* GlyphCanvas permission prompts. */
+
+"NSCameraUsageDescription" = "GlyphCanvas uses the camera when you choose to take a new photo as the source image.";
+"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas can save exported images to your photo library when you choose Export.";
+"NSPhotoLibraryUsageDescription" = "GlyphCanvas needs access to your photo library so you can pick a source image.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas listens to a video you pick to turn what's said into glyph captions.";
