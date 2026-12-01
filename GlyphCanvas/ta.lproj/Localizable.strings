@@ -109,6 +109,7 @@
 "Duration" = "நீண்டகாலம்";
 "Each unique word becomes a stamp." = "ஒவ்வொரு வார்த்தை ஒரு அடையாளம் மாறிவிடும்.";
 "ECHO" = "ECHO";
+"Ease in and out" = "மெதுவான தொடக்கமும் முடிவும்";
 "Edges" = "Edges க்கு";
 "Edit stamps" = "முத்திரைகளைத் திருத்து";
 "Email-safe" = "பாதுகாப்பான Email";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "மெட்ரோபோன்";
 "Mosaic canvas" = "மாசியன் canvas";
 "Mosaic preview" = "மொசைக்கின் முன்னோட்டம்";
-"Mosaics" = "மோசடி";
+"Mosaics" = "மொசைக்குகள்";
 "Mute" = "மாதிரியாக";
 "NEON" = "நைன";
 "New mosaic" = "புதிய மொசைக்";
@@ -241,9 +242,9 @@
 "Photos" = "படங்கள்";
 "Photos access denied." = "Photos access நிராகரிக்கப்பட்டது.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "ஒரு பின்னணி கிளப் மற்றும் ஒரு வரும்போது கிளப் தேர்வு.The incoming clip's first frame builds itself out of glyphs on top of the background, then begins playing.";
-"Pick a photo" = "ஒரு ஓவியம்";
+"Pick a photo" = "படத்தைத் தேர்வுசெய்யுங்கள்";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "அவர்கள் சொல்கிறது கீழே கீழே ஒரு வார்த்தைகள் ஒரு துண்டு மாறும், வரிக்கு வரி மாற்றம், எனவே புகைப்படங்கள் வீடியோ ஒரு பகுதியாக உள்ளன.";
-"Pictures into glyphs" = "ஓவியங்கள் in glyphs";
+"Pictures into glyphs" = "படத்திலிருந்து எழுத்துக்கலை";
 "PIXEL" = "PIXEL க்கு";
 "Platform / utility" = "இணையதளம் / utility";
 "Play" = "விளையாட்டு";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "மாதிரியாக counterclockwise";
 "Save exported PNGs to your gallery too." = "உங்கள் கேலரிக்கு வெளியேற்றப்பட்ட PNG சேமிக்கவும்.";
 "Save failed: %@" = "காப்பாற்றப்பட்டது: %@";
-"Save or share" = "சேமிக்க அல்லது பகிர்ந்து";
+"Save or share" = "சேமியுங்கள் அல்லது பகிருங்கள்";
 "Save to gallery" = "படத்தொகுப்பில் சேமி";
 "Saved and archived to gallery." = "சேமிக்கப்பட்டது மற்றும் கோல்டையில் ஆவணப்படுத்தப்பட்டது.";
 "Saved GIF to Photos." = "GIF க்கு பதிவிறக்கம் செய்க";
@@ -303,7 +304,7 @@
 "Saving artwork" = "காப்பீடு artwork";
 "Scrub timeline" = "Scrub நேரடி";
 "Settings" = "அமைப்புகள்";
-"Shape it live" = "வாழ்வதை உருவாக்கு";
+"Shape it live" = "உருவாக்கும்போதே மாற்றுங்கள்";
 "Share video" = "Video பகிர்வு";
 "SHIFT" = "மாற்றம்";
 "Show glyph sample" = "Glyph மாதிரி";
@@ -317,6 +318,7 @@
 "Sparkle" = "மினுமினுப்பு";
 "Speech recognition isn't available for your language right now." = "பேச்சு அறிவு இப்போது உங்கள் மொழியில் கிடைக்கவில்லை.";
 "Spin In" = "சுழன்று வருதல்";
+"Speed" = "வேகம்";
 "Stamp preview" = "முகப்பு Preview";
 "Stamp source" = "ஸ்பெஷல் source";
 "Stamps" = "முத்திரைகள்";
@@ -357,7 +359,7 @@
 "Transitions" = "மாற்றங்கள்";
 "Transparent background" = "Transparent background தெளிவான பின்னணி";
 "Tune the mosaic" = "மொசைக்கைச் சரிசெய்";
-"Turn an image into a mosaic of characters." = "ஒரு படத்தை ஒரு அடையாளங்கள் ஒரு மோசடி மாற்றவும்.";
+"Turn an image into a mosaic of characters." = "ஒரு படத்தை எழுத்துகளும் குறியீடுகளும் கொண்ட மொசைக்காக மாற்றுங்கள்.";
 "Typewriter" = "தட்டச்சுப்பொறி";
 "Unique stamps: %lld" = "தனித்துவமான முத்திரைகள்: %lld";
 "Unmute" = "அநியாயம்";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "உங்கள் புகைப்படங்கள் மற்றும் கலைகள் இந்த சாதனத்தில் இருக்கின்றன.GlyphCanvas எந்த கணக்குகளையும், விளம்பரங்களையும் அல்லது ஆய்வுகளையும் இல்லை.";
 "Your transition" = "உன் transition";
 "Zoom in" = "Zoom இல்";
+
+"All Artwork" = "அனைத்துப் படைப்புகள்";
+"Artwork name" = "படைப்பின் பெயர்";
+"Could not save changes" = "மாற்றங்களைச் சேமிக்க முடியவில்லை";
+"Folder name" = "கோப்புறையின் பெயர்";
+"Folders" = "கோப்புறைகள்";
+"Move to Folder" = "கோப்புறைக்கு நகர்த்து";
+"New Folder" = "புதிய கோப்புறை";
+"No artwork" = "படைப்புகள் இல்லை";
+"No Folder" = "கோப்புறை இல்லை";
+"Rename" = "பெயரை மாற்று";
+"Share" = "பகிர்";

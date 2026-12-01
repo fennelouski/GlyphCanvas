@@ -109,6 +109,7 @@
 "Duration" = "長期";
 "Each unique word becomes a stamp." = "単語はそれぞれ印となっています。";
 "ECHO" = "エコ";
+"Ease in and out" = "開始と終了をゆるやかに";
 "Edges" = "エッジ";
 "Edit stamps" = "スタンプを編集";
 "Email-safe" = "メールセキュリティ";
@@ -241,9 +242,9 @@
 "Photos" = "写真";
 "Photos access denied." = "写真のアクセスは拒否。";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "背景クリップと入力クリップを選択します 入力クリップの最初のフレームは背景の上のグリフから構築され、その後プレイを開始します。";
-"Pick a photo" = "写真を撮る";
+"Pick a photo" = "写真を選ぶ";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "彼らが言うことはフレームの底に沿って単語の塊になり、ラインによってラインを変更するので、キャプションはビデオの一部です。";
-"Pictures into glyphs" = "グリフに描かれた写真";
+"Pictures into glyphs" = "写真を文字のアートに";
 "PIXEL" = "ピクセル";
 "Platform / utility" = "プラットフォーム / ユーティリティ";
 "Play" = "遊び";
@@ -303,7 +304,7 @@
 "Saving artwork" = "芸術節約";
 "Scrub timeline" = "スクリプトタイムライン";
 "Settings" = "設定";
-"Shape it live" = "生きる形";
+"Shape it live" = "変化を見ながら調整";
 "Share video" = "ビデオ共有";
 "SHIFT" = "転送";
 "Show glyph sample" = "グリフサンプルを表示";
@@ -317,6 +318,7 @@
 "Sparkle" = "きらめき";
 "Speech recognition isn't available for your language right now." = "言語認識は、現在、あなたの言語には利用できません。";
 "Spin In" = "回転して登場";
+"Speed" = "速度";
 "Stamp preview" = "プレビュー プレビュー";
 "Stamp source" = "スタンプのソース";
 "Stamps" = "スタンプ";
@@ -357,7 +359,7 @@
 "Transitions" = "トランジション";
 "Transparent background" = "透明な背景";
 "Tune the mosaic" = "モザイクを調整";
-"Turn an image into a mosaic of characters." = "画像をキャラクターのモザイクに変える。";
+"Turn an image into a mosaic of characters." = "写真を文字や記号で描くモザイクに変えよう。";
 "Typewriter" = "タイプライター";
 "Unique stamps: %lld" = "スタンプの種類: %lld";
 "Unmute" = "無量";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "あなたの写真や作品はこのデバイスに残ります. GlyphCanvas にはアカウント、広告、分析はありません。";
 "Your transition" = "あなたの移行";
 "Zoom in" = "ゾーム in";
+
+"All Artwork" = "すべての作品";
+"Artwork name" = "作品名";
+"Could not save changes" = "変更を保存できませんでした";
+"Folder name" = "フォルダ名";
+"Folders" = "フォルダ";
+"Move to Folder" = "フォルダに移動";
+"New Folder" = "新規フォルダ";
+"No artwork" = "作品がありません";
+"No Folder" = "フォルダなし";
+"Rename" = "名前を変更";
+"Share" = "共有";

@@ -109,6 +109,7 @@
 "Duration" = "Duration";
 "Each unique word becomes a stamp." = "Each unique word becomes a stamp.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Ease in and out";
 "Edges" = "Edges";
 "Edit stamps" = "Edit stamps";
 "Email-safe" = "Email-safe";
@@ -317,6 +318,7 @@
 "Sparkle" = "Sparkle";
 "Speech recognition isn't available for your language right now." = "Speech recognition isn't available for your language right now.";
 "Spin In" = "Spin In";
+"Speed" = "Speed";
 "Stamp preview" = "Stamp preview";
 "Stamp source" = "Stamp source";
 "Stamps" = "Stamps";
@@ -357,7 +359,7 @@
 "Transitions" = "Transitions";
 "Transparent background" = "Transparent background";
 "Tune the mosaic" = "Tune the mosaic";
-"Turn an image into a mosaic of characters." = "Turn an image into a mosaic of characters.";
+"Turn an image into a mosaic of characters." = "Turn a photo into a mosaic of letters and symbols.";
 "Typewriter" = "Typewriter";
 "Unique stamps: %lld" = "Unique stamps: %lld";
 "Unmute" = "Unmute";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics.";
 "Your transition" = "Your transition";
 "Zoom in" = "Zoom in";
+
+"All Artwork" = "All Artwork";
+"Artwork name" = "Artwork name";
+"Could not save changes" = "Could not save changes";
+"Folder name" = "Folder name";
+"Folders" = "Folders";
+"Move to Folder" = "Move to Folder";
+"New Folder" = "New Folder";
+"No artwork" = "No artwork";
+"No Folder" = "No Folder";
+"Rename" = "Rename";
+"Share" = "Share";

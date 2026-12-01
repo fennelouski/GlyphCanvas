@@ -18,6 +18,7 @@ struct EditorView: View {
     #endif
 
     let resumeArtworkID: UUID?
+    var resumeGlyphScale: Double = 1
     var autoPresentImagePicker: Binding<Bool>? = nil
     /// When set (e.g. Studio tab), toolbar matches phone mock: grid → Gallery, sliders → controls.
     var mainTab: Binding<MainTab>? = nil
@@ -27,6 +28,7 @@ struct EditorView: View {
     @State private var didRestore = false
     @EnvironmentObject private var library: ArtworkLibrary
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     #if os(iOS)
     @State private var encodingBackgroundTaskState = EncodingBackgroundTaskState()
@@ -78,8 +80,10 @@ struct EditorView: View {
             }
             .background(theme.screenBackground)
             .task(id: resumeArtworkID) {
-                guard let id = resumeArtworkID else { return }
-                await viewModel.restoreArtwork(id: id, library: library)
+                guard let id = resumeArtworkID, !didRestore else { return }
+                await viewModel.restoreArtwork(id: id, library: library, glyphScale: resumeGlyphScale)
+                guard !Task.isCancelled else { return }
+                if !reduceMotion { viewModel.startArtworkPlayback() }
                 didRestore = true
             }
             .onAppear {

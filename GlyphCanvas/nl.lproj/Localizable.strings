@@ -109,6 +109,7 @@
 "Duration" = "duur";
 "Each unique word becomes a stamp." = "Elk woord wordt een teken.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Geleidelijk starten en stoppen";
 "Edges" = "Randen";
 "Edit stamps" = "Bewerk stempels";
 "Email-safe" = "E-mail veilig";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITAN";
 "Mosaic canvas" = "Mosaïek kanvas";
 "Mosaic preview" = "Mozaïekvoorbeeld";
-"Mosaics" = "Mosaïek";
+"Mosaics" = "Mozaïeken";
 "Mute" = "Mute";
 "NEON" = "NEON";
 "New mosaic" = "Nieuw mozaïek";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Kies een achtergrondclip en een komende clip. Het eerste frame van de komende clip bouwt zich uit glyphs boven de achtergrond, dan begint het spelen.";
 "Pick a photo" = "Kies een foto";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Wat ze zeggen wordt een stuk woorden langs de onderkant van het kader, veranderen lijn per lijn, dus de capties zijn onderdeel van de video.";
-"Pictures into glyphs" = "Foto's in glyphs";
+"Pictures into glyphs" = "Foto’s worden tekenkunst";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platform/hulpprogramma";
 "Play" = "Spelen";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Draai tegen de klok in";
 "Save exported PNGs to your gallery too." = "Ook opslaan de uitgevoerde PNG's naar uw galerij.";
 "Save failed: %@" = "Save failliet: %@";
-"Save or share" = "Save of Share";
+"Save or share" = "Bewaar of deel";
 "Save to gallery" = "Bewaar in galerie";
 "Saved and archived to gallery." = "Geheugen en archief in de galerie.";
 "Saved GIF to Photos." = "GIF op de foto's.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Sparen kunstwerk";
 "Scrub timeline" = "Scrub Tijdlijn";
 "Settings" = "Instellingen";
-"Shape it live" = "Schep het leven";
+"Shape it live" = "Bewerk het in realtime";
 "Share video" = "Deel video";
 "SHIFT" = "SCHIFT";
 "Show glyph sample" = "Geef Glyph voorbeeld";
@@ -317,6 +318,7 @@
 "Sparkle" = "Schittering";
 "Speech recognition isn't available for your language right now." = "Speelrecognition is op dit moment niet beschikbaar voor uw taal.";
 "Spin In" = "Indraaien";
+"Speed" = "Snelheid";
 "Stamp preview" = "Stamp voorbeeld";
 "Stamp source" = "Stempel bron";
 "Stamps" = "Stempels";
@@ -357,7 +359,7 @@
 "Transitions" = "Overgangen";
 "Transparent background" = "Transparante achtergrond";
 "Tune the mosaic" = "Stel het mozaïek af";
-"Turn an image into a mosaic of characters." = "Maak een beeld van een mozaïek van karakters.";
+"Turn an image into a mosaic of characters." = "Verander een foto in een mozaïek van letters en symbolen.";
 "Typewriter" = "Typemachine";
 "Unique stamps: %lld" = "Unieke stempels: %lld";
 "Unmute" = "Onvermogen";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Uw foto's en kunstwerken blijven op dit apparaat.GlyphCanvas heeft geen accounts, advertenties of analyses.";
 "Your transition" = "Uw overgang";
 "Zoom in" = "Zoom in";
+
+"All Artwork" = "Alle werken";
+"Artwork name" = "Naam van het werk";
+"Could not save changes" = "Wijzigingen konden niet worden bewaard";
+"Folder name" = "Mapnaam";
+"Folders" = "Mappen";
+"Move to Folder" = "Verplaats naar map";
+"New Folder" = "Nieuwe map";
+"No artwork" = "Geen werken";
+"No Folder" = "Zonder map";
+"Rename" = "Wijzig naam";
+"Share" = "Deel";

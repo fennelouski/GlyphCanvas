@@ -109,6 +109,7 @@
 "Duration" = "સમયગાળો";
 "Each unique word becomes a stamp." = "દરેક અનોખો શબ્દ એક સ્ટેમ્પ બની જાય છે.";
 "ECHO" = "ઇકો";
+"Ease in and out" = "ધીમી શરૂઆત અને અંત";
 "Edges" = "બાજુઓ";
 "Edit stamps" = "સ્ટૅમ્પ સંપાદિત કરો";
 "Email-safe" = "ઈમેલ-સલામત";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "મેટ્રોપોલિટન";
 "Mosaic canvas" = "મોઝેઇક કેનવાસ";
 "Mosaic preview" = "મોઝેકનું પૂર્વાવલોકન";
-"Mosaics" = "મોઝિક્સ";
+"Mosaics" = "મોઝેક";
 "Mute" = "મૌન";
 "NEON" = "નિયોન";
 "New mosaic" = "નવું મોઝેક";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "પાશ્વભાગ ક્લિપ અને આવતા ક્લિપને પસંદ કરો. આવતા ક્લિપનું પ્રથમ ચોકઠું પાશ્વભાગની ઉપરના ગ્લીફ્સમાંથી પોતાને બનાવે છે, પછી વગાડવાનું શરૂ કરે છે.";
 "Pick a photo" = "ફોટો પસંદ કરો";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "કોઈકની વાતચીત સાથેનો વિડીયો પસંદ કરો. તેઓ જે કહે છે તે ચોકઠાના તળિયે શબ્દોની થપ્પી બની જાય છે, લીટી દ્વારા લીટી બદલાતી જાય છે, એટલે કે ઉપશીર્ષકો વિડીયોનો ભાગ છે.";
-"Pictures into glyphs" = "ચિત્રોને ગ્લીફ્સમાં";
+"Pictures into glyphs" = "ફોટામાંથી અક્ષરકળા";
 "PIXEL" = "પિક્સેલ";
 "Platform / utility" = "પ્લેટફોર્મ / ઉપયોગિતા";
 "Play" = "વગાડો";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "ઘડિયાળની દિશા વિરુદ્ધ ફેરવો";
 "Save exported PNGs to your gallery too." = "નિકાસ થયેલ PNGs ને તમારી ગેલેરીમાં પણ સંગ્રહો.";
 "Save failed: %@" = "સંગ્રહ નિષ્ફળ: %@";
-"Save or share" = "સંગ્રહો અથવા વહેંચો";
+"Save or share" = "સાચવો અથવા શેર કરો";
 "Save to gallery" = "ગૅલેરીમાં સાચવો";
 "Saved and archived to gallery." = "સંગ્રહાયેલ અને ગેલરીમાં પેટી થયેલ છે.";
 "Saved GIF to Photos." = "ફોટામાં સંગ્રહાયેલ GIF.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "કલા સંગ્રહી રહ્યા છીએ";
 "Scrub timeline" = "સમયરેખાને ધોવો";
 "Settings" = "સેટિંગ્સ";
-"Shape it live" = "તેને જીવંત બનાવો";
+"Shape it live" = "બનાવતાં બનાવતાં ફેરફાર કરો";
 "Share video" = "વિડીયો વહેંચો";
 "SHIFT" = "શીફ્ટ";
 "Show glyph sample" = "ગ્લિફ નમૂનો બતાવો";
@@ -317,6 +318,7 @@
 "Sparkle" = "ઝગમગાટ";
 "Speech recognition isn't available for your language right now." = "તમારી ભાષા માટે દ્રશ્ય ઓળખી કાઢવાનું હજુ ઉપલબ્ધ નથી.";
 "Spin In" = "ફરતાં આવવું";
+"Speed" = "ગતિ";
 "Stamp preview" = "સ્ટેમ્પ પૂર્વદર્શન";
 "Stamp source" = "સ્ટેમ્પ સ્ત્રોત";
 "Stamps" = "સ્ટૅમ્પ";
@@ -357,7 +359,7 @@
 "Transitions" = "ટ્રાન્ઝિશન";
 "Transparent background" = "પારદર્શક પાશ્વભાગ";
 "Tune the mosaic" = "મોઝેક સમાયોજિત કરો";
-"Turn an image into a mosaic of characters." = "ચિત્રને અક્ષરોની મોઝેઇકમાં ફેરવો.";
+"Turn an image into a mosaic of characters." = "ફોટાને અક્ષરો અને ચિહ્નોના મોઝેકમાં ફેરવો.";
 "Typewriter" = "ટાઇપરાઇટર";
 "Unique stamps: %lld" = "અનન્ય સ્ટૅમ્પ: %lld";
 "Unmute" = "મૌન દૂર કરો";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "તમારા ફોટા અને કલાકારો આ ઉપકરણ પર રહે છે. GlyphCanvas પાસે ખાતાઓ, જાહેરાતો અથવા વિશ્લેષણ નથી.";
 "Your transition" = "તમારું પરિવર્તન";
 "Zoom in" = "નાનામોટાપણાનું પ્રમાણ";
+
+"All Artwork" = "બધી કલાકૃતિઓ";
+"Artwork name" = "કલાકૃતિનું નામ";
+"Could not save changes" = "ફેરફારો સાચવી શકાયા નથી";
+"Folder name" = "ફોલ્ડરનું નામ";
+"Folders" = "ફોલ્ડર્સ";
+"Move to Folder" = "ફોલ્ડરમાં ખસેડો";
+"New Folder" = "નવું ફોલ્ડર";
+"No artwork" = "કોઈ કલાકૃતિ નથી";
+"No Folder" = "ફોલ્ડર વિના";
+"Rename" = "નામ બદલો";
+"Share" = "શેર કરો";

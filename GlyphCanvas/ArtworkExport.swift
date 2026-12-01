@@ -59,10 +59,45 @@ enum ArtworkExportResolution: String, CaseIterable, Sendable {
 }
 
 enum ArtworkExporter {
+    enum ShareError: LocalizedError {
+        case pngEncoding
+        case gifEncoding
+
+        nonisolated var errorDescription: String? {
+            switch self {
+            case .pngEncoding: String(localized: "Could not encode PNG.")
+            case .gifEncoding: String(localized: "Could not encode GIF.")
+            }
+        }
+    }
+
+    nonisolated static func prepareShareFile(_ data: Data, artworkID: UUID, extension suffix: String) throws -> URL {
+        let fileManager = FileManager.default
+        let root = fileManager.temporaryDirectory.appendingPathComponent("GlyphCanvas-Exports", isDirectory: true)
+        try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
+
+        // A share extension can read the file after the export sheet has closed.
+        let cutoff = Date.now.addingTimeInterval(-86_400)
+        let previousExports = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey])
+        for directory in previousExports ?? [] {
+            if let createdAt = try? directory.resourceValues(forKeys: [.creationDateKey]).creationDate,
+               createdAt < cutoff {
+                try? fileManager.removeItem(at: directory)
+            }
+        }
+
+        let directory = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: false)
+        let file = directory.appendingPathComponent("GlyphCanvas-\(artworkID.uuidString.prefix(8)).\(suffix)")
+        try data.write(to: file, options: .atomic)
+        return file
+    }
+
     /// Re-renders all operations at the requested resolution (vector text, scaled layout).
     nonisolated static func renderImage(
         manifest: ArtworkManifest,
-        resolution: ArtworkExportResolution
+        resolution: ArtworkExportResolution,
+        background: RGBAColor? = nil
     ) throws -> CGImage {
         let (tw, th) = resolution.targetSize(for: manifest)
         let s = resolution.scaleFactor(for: manifest)
@@ -76,7 +111,8 @@ enum ArtworkExporter {
             operations: ops,
             upTo: ops.count,
             width: tw,
-            height: th
+            height: th,
+            canvasBackground: background ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
         )
     }
 

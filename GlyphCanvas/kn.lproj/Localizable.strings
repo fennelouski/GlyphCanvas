@@ -109,6 +109,7 @@
 "Duration" = "ಅವಧಿ";
 "Each unique word becomes a stamp." = "ಪ್ರತಿಯೊಂದು ವಿಶಿಷ್ಟ ಪದವೂ ಒಂದು ಮುದ್ರಣ stamp ಆಗುತ್ತದೆ.";
 "ECHO" = "ಎಕೋ";
+"Ease in and out" = "ನಿಧಾನ ಆರಂಭ ಮತ್ತು ಅಂತ್ಯ";
 "Edges" = "ಅಂಚುಗಳು";
 "Edit stamps" = "ಸ್ಟ್ಯಾಂಪ್‌ಗಳನ್ನು ಸಂಪಾದಿಸಿ";
 "Email-safe" = "ಇಮೇಲ್ ಸುರಕ್ಷಿತ";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "ಮೆಟ್ರೋಪಾಲಿಟನ್";
 "Mosaic canvas" = "ಮೊಸೈಕ್ ಕ್ಯಾನ್ವಾಸ್";
 "Mosaic preview" = "ಮೊಸಾಯಿಕ್ ಪೂರ್ವವೀಕ್ಷಣೆ";
-"Mosaics" = "ಅಡ್ಡಸಾಲುಗಳು";
+"Mosaics" = "ಮೊಸಾಯಿಕ್‌ಗಳು";
 "Mute" = "ನಿಶ್ಶಬ್ದಗೊಳಿಸು";
 "NEON" = "ನ್ಯಾನೋಮೀಟರ್Name";
 "New mosaic" = "ಹೊಸ ಮೊಸಾಯಿಕ್";
@@ -241,9 +242,9 @@
 "Photos" = "ಫೋಟೋಗಳು";
 "Photos access denied." = "ಚಿತ್ರಗಳ ನಿಲುಕಣೆ ನಿರಾಕರಿಸಲಾಗಿದೆ.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "ಒಂದು ಹಿನ್ನೆಲೆ ಕ್ಲಿಕ್ಕನ್ನು ಹಾಗು ಒಂದು ಪ್ರವೇಶಿಸುವ ಕ್ಲಿಕ್ಕನ್ನು ಆರಿಸು. ಪ್ರವೇಶಿಸುವ ಕ್ಲಿಕ್ಕಿನ ಮೊದಲ ಚೌಕಟ್ಟು ತನ್ನನ್ನು ತಾನೇ ಹಿನ್ನೆಲೆಯ ಮೇಲಿನ ಗ್ರಿಫ್‌ಗಳಿಂದ ನಿರ್ಮಿಸುತ್ತದೆ, ನಂತರ ಅದು ಚಲಾಯಿಸಲು ಪ್ರಾರಂಭಿಸುತ್ತದೆ.";
-"Pick a photo" = "ಒಂದು ಚಿತ್ರವನ್ನು ಆರಿಸು";
+"Pick a photo" = "ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "ಯಾರೋ ಮಾತನಾಡುತ್ತಿರುವ ವೀಡಿಯೊವನ್ನು ಆರಿಸಿ. ಅವರು ಹೇಳುವದು ಚೌಕಟ್ಟಿನ ಕೆಳಭಾಗದಲ್ಲಿ ಪದಗಳ ಗುಂಪಾಗಿ ಬದಲಾಗುತ್ತದೆ, ಸಾಲಿನಿಂದ ಸಾಲಿಗೆ ಬದಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಶೀರ್ಷಿಕೆಗಳು ವೀಡಿಯೊದ ಭಾಗವಾಗಿವೆ.";
-"Pictures into glyphs" = "ಚಿತ್ರಗಳನ್ನು ಗ್ರೀಫ್‌ಗಳಿಗೆ";
+"Pictures into glyphs" = "ಚಿತ್ರದಿಂದ ಅಕ್ಷರಕಲೆ";
 "PIXEL" = "ಪಿಕ್ಸೆಲ್‌ಗಳು";
 "Platform / utility" = "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ / ಉಪಕರಣ";
 "Play" = "ಚಲಾಯಿಸು";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "ಗಡಿಯಾರ ದಿಕ್ಕಿಗೆ ವಿರೋಧವಾಗಿ ಭ್ರಮಿಸು";
 "Save exported PNGs to your gallery too." = "ರಫ್ತು ಮಾಡಿದ PNGಗಳನ್ನು ನಿಮ್ಮ ವಸ್ತುಸಂಗ್ರಹಾಲಯಕ್ಕೆ ಉಳಿಸು.";
 "Save failed: %@" = "ಉಳಿಸಲಾಗುತ್ತಿಲ್ಲ: %@";
-"Save or share" = "ಉಳಿಸು ಅಥವ ಹಂಚು";
+"Save or share" = "ಉಳಿಸಿ ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಿ";
 "Save to gallery" = "ಗ್ಯಾಲರಿಗೆ ಉಳಿಸಿ";
 "Saved and archived to gallery." = "ಸಂಗ್ರಹಾಲಯಕ್ಕೆ ಉಳಿಸಿ ಮತ್ತು ಕಾಪಿ ಮಾಡಲಾಗಿದೆ.";
 "Saved GIF to Photos." = "GIF ಅನ್ನು ಚಿತ್ರಗಳಿಗೆ ಉಳಿಸಲಾಯಿತು.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "ಕಲಾಕೃತಿಯನ್ನು ಉಳಿಸಲಾಗುತ್ತಿದೆ";
 "Scrub timeline" = "ಕಾಲರೇಖೆಯನ್ನು ತೊಳೆಯಿರಿ";
 "Settings" = "ಸೆಟ್ಟಿಂಗ್‌ಗಳು";
-"Shape it live" = "ಅದನ್ನು ಸಜೀವವಾಗಿ ರೂಪಿಸಿ";
+"Shape it live" = "ರಚಿಸುತ್ತಲೇ ಬದಲಾಯಿಸಿ";
 "Share video" = "ವೀಡಿಯೊವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ";
 "SHIFT" = "ಷಿಫ್ಟ್";
 "Show glyph sample" = "ಗ್ರೀಫ್ ನೋಟವನ್ನು ತೋರಿಸು";
@@ -317,6 +318,7 @@
 "Sparkle" = "ಮಿನುಗು";
 "Speech recognition isn't available for your language right now." = "ನಿಮ್ಮ ಭಾಷೆಗೆ ಈಗಾಗಲೇ ಧ್ವನಿವರ್ಧಕ ಲಭ್ಯವಿಲ್ಲ.";
 "Spin In" = "ಸುತ್ತುತ್ತಾ ಪ್ರವೇಶ";
+"Speed" = "ವೇಗ";
 "Stamp preview" = "ಮುದ್ರಣ ಮುನ್ನೋಟ";
 "Stamp source" = "ಮುದ್ರಕದ ಮೂಲ";
 "Stamps" = "ಸ್ಟ್ಯಾಂಪ್‌ಗಳು";
@@ -357,7 +359,7 @@
 "Transitions" = "ಪರಿವರ್ತನೆಗಳು";
 "Transparent background" = "ಪಾರದರ್ಶಕ ಹಿನ್ನೆಲೆ";
 "Tune the mosaic" = "ಮೊಸಾಯಿಕ್ ಹೊಂದಿಸಿ";
-"Turn an image into a mosaic of characters." = "ಒಂದು ಚಿತ್ರವನ್ನು ಅಕ್ಷರಗಳ ಒಂದು ಮೌಸ್‍ಕೇಕ್‍ಗೆ ಪರಿವರ್ತಿಸು. Name";
+"Turn an image into a mosaic of characters." = "ಫೋಟೋವನ್ನು ಅಕ್ಷರಗಳು ಮತ್ತು ಚಿಹ್ನೆಗಳ ಮೊಸಾಯಿಕ್ ಆಗಿ ಪರಿವರ್ತಿಸಿ.";
 "Typewriter" = "ಟೈಪ್‌ರೈಟರ್";
 "Unique stamps: %lld" = "ವಿಶಿಷ್ಟ ಸ್ಟ್ಯಾಂಪ್‌ಗಳು: %lld";
 "Unmute" = "ನಿಶ್ಶಬ್ದಗೊಳಿಸು";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "ನಿಮ್ಮ ಚಿತ್ರಗಳು ಹಾಗು ಕಲಾಕೃತಿಗಳು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. GlyphCanvas ಗೆ ಖಾತೆಗಳು, ಜಾಹೀರಾತುಗಳು ಅಥವ ವಿಶ್ಲೇಷಣೆಗಳಿಲ್ಲ.";
 "Your transition" = "ನಿಮ್ಮ ಬದಲಾವಣೆ";
 "Zoom in" = "ಹಿಗ್ಗಿಸಿ";
+
+"All Artwork" = "ಎಲ್ಲ ಕಲಾಕೃತಿಗಳು";
+"Artwork name" = "ಕಲಾಕೃತಿಯ ಹೆಸರು";
+"Could not save changes" = "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ";
+"Folder name" = "ಫೋಲ್ಡರ್ ಹೆಸರು";
+"Folders" = "ಫೋಲ್ಡರ್‌ಗಳು";
+"Move to Folder" = "ಫೋಲ್ಡರ್‌ಗೆ ಸರಿಸಿ";
+"New Folder" = "ಹೊಸ ಫೋಲ್ಡರ್";
+"No artwork" = "ಯಾವುದೇ ಕಲಾಕೃತಿಗಳಿಲ್ಲ";
+"No Folder" = "ಫೋಲ್ಡರ್ ಇಲ್ಲ";
+"Rename" = "ಹೆಸರು ಬದಲಿಸಿ";
+"Share" = "ಹಂಚಿಕೊಳ್ಳಿ";

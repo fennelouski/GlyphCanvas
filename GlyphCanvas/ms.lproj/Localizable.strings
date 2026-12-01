@@ -109,6 +109,7 @@
 "Duration" = "Tempoh";
 "Each unique word becomes a stamp." = "Setiap perkataan unik menjadi tanda.";
 "ECHO" = "EKO";
+"Ease in and out" = "Mula dan tamat secara beransur-ansur";
 "Edges" = "Edge yang";
 "Edit stamps" = "Edit cap";
 "Email-safe" = "E-mel yang selamat";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "PERBANDARAN METROPOLITAN";
 "Mosaic canvas" = "Mosaik Canvas";
 "Mosaic preview" = "Pratonton mozek";
-"Mosaics" = "Mosaik";
+"Mosaics" = "Mozek";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Mozek baharu";
@@ -241,9 +242,9 @@
 "Photos" = "Foto";
 "Photos access denied." = "Akses gambar ditolak.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Pilih klip latar belakang dan klip yang masuk. bingkai pertama klip yang masuk membina diri daripada glyphs di atas latar belakang, kemudian mula bermain.";
-"Pick a photo" = "Pilih gambar";
+"Pick a photo" = "Pilih foto";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Apa yang mereka katakan menjadi sekumpulan perkataan di sepanjang bahagian bawah bingkai, mengubah garis demi garis, jadi capsi adalah sebahagian daripada video.";
-"Pictures into glyphs" = "Gambar dalam Glyphs";
+"Pictures into glyphs" = "Foto menjadi seni aksara";
 "PIXEL" = "PIKSEL";
 "Platform / utility" = "Platform / utiliti";
 "Play" = "Bermain";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Perbezaan kontrat jam";
 "Save exported PNGs to your gallery too." = "Simpan PNG yang dieksport ke galeri anda juga.";
 "Save failed: %@" = "Penyimpanan gagal: %@";
-"Save or share" = "Simpan atau berkongsi";
+"Save or share" = "Simpan atau kongsi";
 "Save to gallery" = "Simpan ke galeri";
 "Saved and archived to gallery." = "disimpan dan disimpan dalam galeri.";
 "Saved GIF to Photos." = "Menyimpan GIF untuk gambar.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Menjimatkan kerja seni";
 "Scrub timeline" = "Tarikh Scrub";
 "Settings" = "Tetapan";
-"Shape it live" = "Bentuknya hidup";
+"Shape it live" = "Ubah suai dalam masa nyata";
 "Share video" = "berkongsi video";
 "SHIFT" = "PERUBAHAN";
 "Show glyph sample" = "Menunjukkan sampel Glyph";
@@ -317,6 +318,7 @@
 "Sparkle" = "Kilauan";
 "Speech recognition isn't available for your language right now." = "Pengenalan bahasa tidak tersedia untuk bahasa anda pada masa ini.";
 "Spin In" = "Masuk berpusing";
+"Speed" = "Kelajuan";
 "Stamp preview" = "Pengenalan Preview";
 "Stamp source" = "Sumber cetak";
 "Stamps" = "Cap";
@@ -357,7 +359,7 @@
 "Transitions" = "Peralihan";
 "Transparent background" = "Latar belakang yang telus";
 "Tune the mosaic" = "Laraskan mozek";
-"Turn an image into a mosaic of characters." = "Tukar imej ke dalam mosaik watak.";
+"Turn an image into a mosaic of characters." = "Tukar foto menjadi mozek daripada huruf dan simbol.";
 "Typewriter" = "Mesin taip";
 "Unique stamps: %lld" = "Cap unik: %lld";
 "Unmute" = "Tidak banyak";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Gambar dan karya seni anda kekal pada peranti ini.GlyphCanvas tidak mempunyai akaun, iklan atau analisis.";
 "Your transition" = "Peralihan anda";
 "Zoom in" = "Zoom dalam";
+
+"All Artwork" = "Semua Karya";
+"Artwork name" = "Nama karya";
+"Could not save changes" = "Perubahan tidak dapat disimpan";
+"Folder name" = "Nama folder";
+"Folders" = "Folder";
+"Move to Folder" = "Alih ke Folder";
+"New Folder" = "Folder Baharu";
+"No artwork" = "Tiada karya";
+"No Folder" = "Tanpa Folder";
+"Rename" = "Namakan Semula";
+"Share" = "Kongsi";

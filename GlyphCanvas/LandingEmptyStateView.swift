@@ -1,30 +1,20 @@
 import SwiftUI
 
 struct LandingEmptyStateView: View {
-    @Environment(\.appTheme) private var theme
     @Binding var mainTab: MainTab
     @Binding var studioAutoPresentImagePicker: Bool
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
-                GlyphWelcome(title: "Pictures into glyphs", subtitle: "Turn an image into a mosaic of characters.") {
-                    Button {
-                        studioAutoPresentImagePicker = true
-                        mainTab = .studio
-                    } label: {
-                        Label("New mosaic", systemImage: "photo.badge.plus")
-                    }
-                    .buttonStyle(GlyphButtonStyle(surface: .filled))
-                    .accessibilityIdentifier("gallery.newMosaic")
+            GlyphWelcome(title: "Pictures into glyphs", subtitle: "Turn an image into a mosaic of characters.") {
+                Button {
+                    studioAutoPresentImagePicker = true
+                    mainTab = .studio
+                } label: {
+                    Label("New mosaic", systemImage: "photo.badge.plus")
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 24) { steps }
-                    VStack(alignment: .leading, spacing: 12) { steps }
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16))
+                .buttonStyle(GlyphButtonStyle(surface: .filled))
+                .accessibilityIdentifier("gallery.newMosaic")
             }
             .padding(.horizontal, 22)
             .padding(.vertical, 24)
@@ -32,21 +22,6 @@ struct LandingEmptyStateView: View {
             .frame(maxWidth: .infinity)
         }
         .glyphScrollEdges()
-    }
-
-    @ViewBuilder
-    private var steps: some View {
-        step("Pick a photo", symbol: "photo")
-        step("Shape it live", symbol: "slider.horizontal.3")
-        step("Save or share", symbol: "square.and.arrow.up")
-    }
-
-    private func step(_ title: LocalizedStringKey, symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(GalleryTheme.headline)
-            .labelStyle(.titleAndIcon)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

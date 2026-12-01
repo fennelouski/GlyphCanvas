@@ -12,11 +12,19 @@ actor GlyphHistoryStore {
 
     private(set) var operations: [GlyphOperation] = []
     private var checkpoints: [Int: CGImage] = [:]
+    private var checkpointStride = GlyphHistoryStore.checkpointInterval
+    private var lastFrame: (index: Int, image: CGImage)?
     private var width: Int = 0
     private var height: Int = 0
     private var canvasBackground: RGBAColor = RGBAColor(r: 255, g: 255, b: 255, a: 255)
 
     var operationCount: Int { operations.count }
+    var cachedCheckpointCount: Int { checkpoints.count }
+
+    private var checkpointLimit: Int {
+        // Larger canvases keep fewer full-resolution frames.
+        min(24, max(2, 24 * 1024 * 1024 / max(1, width * height * 4)))
+    }
 
     func copyOperations() -> [GlyphOperation] { operations }
 
@@ -36,6 +44,8 @@ actor GlyphHistoryStore {
         self.canvasBackground = canvasBackground
         operations.removeAll(keepingCapacity: false)
         checkpoints = [0: blank]
+        checkpointStride = Self.checkpointInterval
+        lastFrame = nil
     }
 
     /// Replaces history in one step (e.g. restoring a saved document). Rebuilds sparse checkpoints at `checkpointInterval`.
@@ -49,6 +59,9 @@ actor GlyphHistoryStore {
         self.height = height
         self.canvasBackground = canvasBackground
         operations = ops
+        lastFrame = nil
+        checkpointStride = Self.checkpointInterval
+        while ops.count / checkpointStride >= checkpointLimit { checkpointStride *= 2 }
         checkpoints.removeAll(keepingCapacity: false)
         checkpoints[0] = try GlyphRenderer.renderFull(
             operations: [],
@@ -58,10 +71,11 @@ actor GlyphHistoryStore {
             canvasBackground: canvasBackground
         )
         let n = ops.count
-        var k = Self.checkpointInterval
+        var k = checkpointStride
         while k <= n {
+            try Task.checkCancellation()
             checkpoints[k] = try renderPrefix(k)
-            k += Self.checkpointInterval
+            k += checkpointStride
         }
     }
 
@@ -69,7 +83,11 @@ actor GlyphHistoryStore {
         guard width > 0, height > 0 else { return }
         operations.append(op)
         let c = operations.count
-        if c % Self.checkpointInterval == 0 {
+        if c % checkpointStride == 0, checkpoints.count >= checkpointLimit {
+            checkpointStride *= 2
+            checkpoints = checkpoints.filter { $0.key % checkpointStride == 0 }
+        }
+        if c % checkpointStride == 0 {
             checkpoints[c] = try renderPrefix(c)
         }
     }
@@ -81,7 +99,8 @@ actor GlyphHistoryStore {
         for key in checkpoints.keys where key > kk {
             checkpoints.removeValue(forKey: key)
         }
-        if kk > 0, kk % Self.checkpointInterval == 0, checkpoints[kk] == nil {
+        if let lastFrame, lastFrame.index > kk { self.lastFrame = nil }
+        if kk > 0, kk % checkpointStride == 0, checkpoints[kk] == nil, checkpoints.count < checkpointLimit {
             checkpoints[kk] = try renderPrefix(kk)
         }
     }
@@ -91,17 +110,22 @@ actor GlyphHistoryStore {
             throw ImageProcessingError.contextFailure
         }
         let idx = max(0, min(index, operations.count))
-        let start = largestCheckpointKey(atMost: idx)
-        let cp = checkpoints[start]
-        return try GlyphRenderer.render(
+        let saved = largestCheckpointKey(atMost: idx)
+        let recent = lastFrame.flatMap { $0.index >= saved && $0.index <= idx ? $0 : nil }
+        let start = recent?.index ?? saved
+        let checkpoint = recent?.image ?? checkpoints[saved]
+        if start == idx, let checkpoint { return checkpoint }
+        let image = try GlyphRenderer.render(
             operations: operations,
             upTo: idx,
             width: width,
             height: height,
             startingCheckpointPrefixLength: start,
-            checkpointImage: start == 0 ? nil : cp,
+            checkpointImage: start == 0 ? nil : checkpoint,
             canvasBackground: canvasBackground
         )
+        lastFrame = (idx, image)
+        return image
     }
 
     /// Full replay from scratch (tests / verification).

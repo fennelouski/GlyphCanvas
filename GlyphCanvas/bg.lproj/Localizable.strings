@@ -109,6 +109,7 @@
 "Duration" = "продължителност";
 "Each unique word becomes a stamp." = "Всяка дума се превръща в знак.";
 "ECHO" = "ЕХО";
+"Ease in and out" = "Плавно ускоряване и забавяне";
 "Edges" = "Едгес";
 "Edit stamps" = "Редактирай печатите";
 "Email-safe" = "Електронна поща безопасна";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "МЕТРОПОЛИТЕН";
 "Mosaic canvas" = "Мозаични канели";
 "Mosaic preview" = "Преглед на мозайката";
-"Mosaics" = "Мозаици";
+"Mosaics" = "Мозайки";
 "Mute" = "Мъте";
 "NEON" = "НЕЙНО";
 "New mosaic" = "Нова мозайка";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Изберете клип на фона и входящ клип. Първата рамка на входящия клип се изгражда от глифи на върха на фона, след което започва да играе.";
 "Pick a photo" = "Изберете снимка";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Това, което казват, става кутия от думи по долната част на рамката, променяйки линия по линия, така че снимките са част от видеото.";
-"Pictures into glyphs" = "Снимки в глифи";
+"Pictures into glyphs" = "Снимки от знаци";
 "PIXEL" = "ПИКСЕЛ";
 "Platform / utility" = "Платформа / Услуги";
 "Play" = "Играйте";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Свързване на контрачасовете";
 "Save exported PNGs to your gallery too." = "Съхранявайте изнесените PNG в галерията си също.";
 "Save failed: %@" = "Спасете неуспешен: %@";
-"Save or share" = "Съхранявайте или споделяйте";
+"Save or share" = "Запазете или споделете";
 "Save to gallery" = "Запази в галерията";
 "Saved and archived to gallery." = "Съхранява се и архивира в галерията.";
 "Saved GIF to Photos." = "Съхранява гиф за снимки.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Спестяване на изкуството";
 "Scrub timeline" = "Скриптът на времето";
 "Settings" = "Настройки";
-"Shape it live" = "Формирай го жив";
+"Shape it live" = "Редактирайте на живо";
 "Share video" = "Споделяне на видео";
 "SHIFT" = "СМЯНА";
 "Show glyph sample" = "Изберете глиф проби";
@@ -317,6 +318,7 @@
 "Sparkle" = "Искри";
 "Speech recognition isn't available for your language right now." = "Разпознаването на езика не е достъпно за вашия език в момента.";
 "Spin In" = "Поява със завъртане";
+"Speed" = "Скорост";
 "Stamp preview" = "Преглед на Stamp";
 "Stamp source" = "Източник на печата";
 "Stamps" = "Печати";
@@ -357,7 +359,7 @@
 "Transitions" = "Преходи";
 "Transparent background" = "Прозрачен фон";
 "Tune the mosaic" = "Настрой мозайката";
-"Turn an image into a mosaic of characters." = "Свържете изображението си в мозаика на героите.";
+"Turn an image into a mosaic of characters." = "Превърнете снимка в мозайка от букви и символи.";
 "Typewriter" = "Пишеща машина";
 "Unique stamps: %lld" = "Уникални печати: %lld";
 "Unmute" = "безброй";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Вашите снимки и произведения на изкуството остават на това устройство. GlyphCanvas няма акаунти, реклами или анализи.";
 "Your transition" = "Вашият преход";
 "Zoom in" = "Зоо в";
+
+"All Artwork" = "Всички творби";
+"Artwork name" = "Име на творбата";
+"Could not save changes" = "Промените не можаха да се запазят";
+"Folder name" = "Име на папката";
+"Folders" = "Папки";
+"Move to Folder" = "Преместване в папка";
+"New Folder" = "Нова папка";
+"No artwork" = "Няма творби";
+"No Folder" = "Без папка";
+"Rename" = "Преименуване";
+"Share" = "Споделяне";

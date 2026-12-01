@@ -109,6 +109,7 @@
 "Duration" = "المدة";
 "Each unique word becomes a stamp." = "تُستخدم كل كلمة مختلفة كختم.";
 "ECHO" = "صدى";
+"Ease in and out" = "تسارع وتباطؤ تدريجيان";
 "Edges" = "الحواف";
 "Edit stamps" = "تحرير الأختام";
 "Email-safe" = "مناسب للبريد الإلكتروني";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "حاضرة";
 "Mosaic canvas" = "لوحة الفسيفساء";
 "Mosaic preview" = "معاينة الفسيفساء";
-"Mosaics" = "الفسيفساء";
+"Mosaics" = "فسيفساء";
 "Mute" = "كتم الصوت";
 "NEON" = "نيون";
 "New mosaic" = "فسيفساء جديدة";
@@ -303,7 +304,7 @@
 "Saving artwork" = "جارٍ حفظ العمل الفني";
 "Scrub timeline" = "التنقّل على الخط الزمني";
 "Settings" = "الإعدادات";
-"Shape it live" = "شكّلها مباشرة";
+"Shape it live" = "عدّلها مباشرةً";
 "Share video" = "مشاركة الفيديو";
 "SHIFT" = "انزياح";
 "Show glyph sample" = "عرض عيّنة من الرموز";
@@ -317,6 +318,7 @@
 "Sparkle" = "بريق";
 "Speech recognition isn't available for your language right now." = "التعرّف على الكلام غير متاح للغتك حاليًا.";
 "Spin In" = "ظهور مع دوران";
+"Speed" = "السرعة";
 "Stamp preview" = "معاينة الأختام";
 "Stamp source" = "مصدر الأختام";
 "Stamps" = "الأختام";
@@ -357,7 +359,7 @@
 "Transitions" = "الانتقالات";
 "Transparent background" = "خلفية شفافة";
 "Tune the mosaic" = "ضبط الفسيفساء";
-"Turn an image into a mosaic of characters." = "حوّل صورة إلى فسيفساء من الأحرف.";
+"Turn an image into a mosaic of characters." = "حوّل صورة إلى فسيفساء من الحروف والرموز.";
 "Typewriter" = "آلة كاتبة";
 "Unique stamps: %lld" = "الأختام المختلفة: %lld";
 "Unmute" = "إلغاء كتم الصوت";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "تبقى صورك وأعمالك الفنية على هذا الجهاز. لا يستخدم GlyphCanvas حسابات أو إعلانات أو أدوات تحليل.";
 "Your transition" = "انتقالك";
 "Zoom in" = "تكبير";
+
+"All Artwork" = "كل الأعمال الفنية";
+"Artwork name" = "اسم العمل الفني";
+"Could not save changes" = "تعذّر حفظ التغييرات";
+"Folder name" = "اسم المجلد";
+"Folders" = "المجلدات";
+"Move to Folder" = "نقل إلى مجلد";
+"New Folder" = "مجلد جديد";
+"No artwork" = "لا توجد أعمال فنية";
+"No Folder" = "بدون مجلد";
+"Rename" = "إعادة تسمية";
+"Share" = "مشاركة";

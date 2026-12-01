@@ -109,6 +109,7 @@
 "Duration" = "ਟਾਈਮ";
 "Each unique word becomes a stamp." = "ਹਰ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਪਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ ਬਿੱਛੇ";
 "ECHO" = "ECHO";
+"Ease in and out" = "ਹੌਲੀ ਸ਼ੁਰੂਆਤ ਅਤੇ ਅੰਤ";
 "Edges" = "Eggs";
 "Edit stamps" = "ਸਟੈਂਪ ਸੋਧੋ";
 "Email-safe" = "ਈਮੇਲ-ਸਾਇਰ";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "ਮੱਛੀ";
 "Mosaic canvas" = "Mosaic ਕੰਬਾਈ";
 "Mosaic preview" = "ਮੋਜ਼ੇਕ ਦੀ ਝਲਕ";
-"Mosaics" = "ਮਜ਼ੇਨ";
+"Mosaics" = "ਮੋਜ਼ੇਕ";
 "Mute" = "ਮੱਛੀ";
 "NEON" = "ਨਾਈਨ";
 "New mosaic" = "ਨਵਾਂ ਮੋਜ਼ੇਕ";
@@ -241,9 +242,9 @@
 "Photos" = "ਫ਼ੋਟੋਆਂ";
 "Photos access denied." = "ਫੋਟੋ ਐਕਸਪ੍ਰੈਸ ਨੂੰ ਜਵਾਬ ਕੀਤਾ ਗਿਆ ਹੈ.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "ਫੀਚਰ ਕਲਾਸ ਅਤੇ ਇੱਕ ਆਵਾਜਾਈ ਕਲਾਸ ਨੂੰ ਚੁਣੋ. ਆਵਾਜਾਈ ਕਲਾਸ ਦੇ ਪਹਿਲੀ ਫਰੇਮ ਗਲਿਫਸ ਦੇ ਉੱਚੇ ਤੇ ਬਚਾਉਣ, ਫਿਰ ਖੇਡਣ ਸ਼ੁਰੂ ਕਰਨ ਲਈ.";
-"Pick a photo" = "ਫੋਟੋ ਦਾ ਚਿੱਤਰ";
+"Pick a photo" = "ਫ਼ੋਟੋ ਚੁਣੋ";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "ਇੱਕ ਵੀਡੀਓ ਨੂੰ ਇੱਕ ਕਿਸਮ ਦੇ ਨਾਲ ਇੱਕ ਕਲਾ ਹੈ. ਉਹ ਉਹ ਕਲਾ ਹੈ, ਇੱਕ ਫਾਰਮ ਦੇ ਬਾਹਰੀ ਲਾਈਨ ਦੇ ਨਾਲ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ ਦੇ ਇੱਕ ਕਲਾ";
-"Pictures into glyphs" = "ਫੋਟੋ Glyphs";
+"Pictures into glyphs" = "ਫ਼ੋਟੋ ਤੋਂ ਅੱਖਰ ਕਲਾ";
 "PIXEL" = "ਪਾਈਜ਼";
 "Platform / utility" = "ਪਲਾਸਟਿਕ / utility";
 "Play" = "ਸਲਾਹ";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "ਕੰਟਰੋਲ ਟਾਈਮ";
 "Save exported PNGs to your gallery too." = "ਆਪਣੇ ਗਲਾਸ ਵਿੱਚ ਵੀ exported PNGs ਨੂੰ ਸਬੂਤ.";
 "Save failed: %@" = "ਸਬੂਤ ਹੱਲ: %@";
-"Save or share" = "ਸਬੂਤ ਜ ਹਿੱਸਾ";
+"Save or share" = "ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ";
 "Save to gallery" = "ਗੈਲਰੀ ਵਿੱਚ ਸੇਵ ਕਰੋ";
 "Saved and archived to gallery." = "ਗਲਤੀ ਵਿੱਚ ਰਸਾਇਣ ਅਤੇ archived.";
 "Saved GIF to Photos." = "ਫੋਟੋ ਲਈ GIF ਨੂੰ ਸਬੂਤ.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "ਮਾਲਕ ਦੀ ਵਿਕਰੀ";
 "Scrub timeline" = "ਟਾਈਮ ਲਾਈਨ";
 "Settings" = "ਸੈਟਿੰਗਾਂ";
-"Shape it live" = "ਆਕਾਰ ਨੂੰ ਲਾਈਵ";
+"Shape it live" = "ਬਣਾਉਂਦੇ ਹੋਏ ਬਦਲੋ";
 "Share video" = "ਵੀਡੀਓ";
 "SHIFT" = "ਆਵਾਜਾਈ";
 "Show glyph sample" = "Glyph ਨਮੂਨਾ";
@@ -317,6 +318,7 @@
 "Sparkle" = "ਝਿਲਮਿਲ";
 "Speech recognition isn't available for your language right now." = "ਕਲਾ ਦੇ ਪ੍ਰਸਿੱਧ ਨੂੰ ਤੁਹਾਡੇ भाषा ਲਈ ਹੁਣ उपलब्ध ਨਹੀਂ ਹੈ.";
 "Spin In" = "ਘੁੰਮ ਕੇ ਆਉਣਾ";
+"Speed" = "ਗਤੀ";
 "Stamp preview" = "ਪ੍ਰਾਈਵੇਟ ਪ੍ਰਾਈਵੇਟ";
 "Stamp source" = "Stamp ਫਾਇਲ";
 "Stamps" = "ਸਟੈਂਪ";
@@ -357,7 +359,7 @@
 "Transitions" = "ਟਰਾਂਜ਼ਿਸ਼ਨ";
 "Transparent background" = "ਪ੍ਰਸ਼ਾਸਨ ਫੇਸਬੁੱਕ";
 "Tune the mosaic" = "ਮੋਜ਼ੇਕ ਠੀਕ ਕਰੋ";
-"Turn an image into a mosaic of characters." = "ਇੱਕ ਫਾਇਲ ਨੂੰ ਇੱਕ ਮੋਸਾਈਕਲ ਨੂੰ ਇੱਕ ਫਾਇਲ ਨੂੰ ਬਣਾਉਣ ਲਈ.";
+"Turn an image into a mosaic of characters." = "ਫ਼ੋਟੋ ਨੂੰ ਅੱਖਰਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਦੇ ਮੋਜ਼ੇਕ ਵਿੱਚ ਬਦਲੋ।";
 "Typewriter" = "ਟਾਈਪਰਾਈਟਰ";
 "Unique stamps: %lld" = "ਵੱਖਰੇ ਸਟੈਂਪ: %lld";
 "Unmute" = "ਨਮੂਨਾ";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "ਆਪਣੇ ਫੋਟੋ ਅਤੇ ਫਾਰਮਕਸ਼ਨ ਨੂੰ ਇਸ ਡਿਜ਼ਾਈਨ 'ਤੇ ਸਥਿਤ ਹੈ. GlyphCanvas ਕੋਈ ਕੰਬਾਈ, ਪ੍ਰਸਿੱਧ ਜ ਅਲੈਨੀਕਲ ਹੈ.";
 "Your transition" = "ਆਪਣੇ ਵਿਕਰੀ";
 "Zoom in" = "ZOOM ਵਿੱਚ";
+
+"All Artwork" = "ਸਾਰੀਆਂ ਕਲਾਕ੍ਰਿਤੀਆਂ";
+"Artwork name" = "ਕਲਾਕ੍ਰਿਤੀ ਦਾ ਨਾਮ";
+"Could not save changes" = "ਤਬਦੀਲੀਆਂ ਸੰਭਾਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ";
+"Folder name" = "ਫੋਲਡਰ ਦਾ ਨਾਮ";
+"Folders" = "ਫੋਲਡਰ";
+"Move to Folder" = "ਫੋਲਡਰ ਵਿੱਚ ਭੇਜੋ";
+"New Folder" = "ਨਵਾਂ ਫੋਲਡਰ";
+"No artwork" = "ਕੋਈ ਕਲਾਕ੍ਰਿਤੀ ਨਹੀਂ";
+"No Folder" = "ਬਿਨਾਂ ਫੋਲਡਰ";
+"Rename" = "ਨਾਮ ਬਦਲੋ";
+"Share" = "ਸਾਂਝਾ ਕਰੋ";

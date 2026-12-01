@@ -109,6 +109,7 @@
 "Duration" = "Kesto";
 "Each unique word becomes a stamp." = "Jokainen sana muuttuu merkiksi.";
 "ECHO" = "EKO";
+"Ease in and out" = "Pehmeä alku ja loppu";
 "Edges" = "Edgeä";
 "Edit stamps" = "Muokkaa leimasimia";
 "Email-safe" = "Sähköposti turvallinen";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLIA";
 "Mosaic canvas" = "Mosaikkikannat";
 "Mosaic preview" = "Mosaiikin esikatselu";
-"Mosaics" = "Mooseksen";
+"Mosaics" = "Mosaiikit";
 "Mute" = "Muuto";
 "NEON" = "NEON";
 "New mosaic" = "Uusi mosaiikki";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Valitse tausta klippi ja tulokas klippi. tulokas klipin ensimmäinen kerma rakentaa itsensä glyfiä taustan yläpuolella, sitten alkaa pelata.";
 "Pick a photo" = "Valitse kuva";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Se, mitä he sanovat, muuttuu sanojen pyyhkeeksi kehyksen pohjan, muuttamalla riviä riviin, joten kappaleet ovat osa videota.";
-"Pictures into glyphs" = "Kuvia glyfistä";
+"Pictures into glyphs" = "Kuvia kirjaimista";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platform / Käyttöjärjestelmä";
 "Play" = "Pelaa";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Kääntä vastaaikaa";
 "Save exported PNGs to your gallery too." = "Tallenna myös vientiä PNG: t galleriasi.";
 "Save failed: %@" = "Tallenna epäonnistunut: %@";
-"Save or share" = "Tallenna tai jakaa";
+"Save or share" = "Tallenna tai jaa";
 "Save to gallery" = "Tallenna galleriaan";
 "Saved and archived to gallery." = "Tallennettu ja arkistoitu galleriassa.";
 "Saved GIF to Photos." = "Tallenna GIF kuvia.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "säästää taideteoksia";
 "Scrub timeline" = "Scrub aikajärjestelmä";
 "Settings" = "Asetukset";
-"Shape it live" = "Muodosta se elämään";
+"Shape it live" = "Muokkaa reaaliajassa";
 "Share video" = "Videoja jaetaan";
 "SHIFT" = "VAIHDA";
 "Show glyph sample" = "Näytä Glyph -näytteet";
@@ -317,6 +318,7 @@
 "Sparkle" = "Kipinöinti";
 "Speech recognition isn't available for your language right now." = "Kielen tunnistaminen ei ole tällä hetkellä käytettävissä kielenne osalta.";
 "Spin In" = "Sisään pyörähtäen";
+"Speed" = "Nopeus";
 "Stamp preview" = "Etusivu Stamp";
 "Stamp source" = "Stampin lähde";
 "Stamps" = "Leimasimet";
@@ -357,7 +359,7 @@
 "Transitions" = "Siirtymät";
 "Transparent background" = "Läpinäkyvä tausta";
 "Tune the mosaic" = "Säädä mosaiikkia";
-"Turn an image into a mosaic of characters." = "Muunna kuva hahmojen mosaikaksi.";
+"Turn an image into a mosaic of characters." = "Muunna valokuva kirjaimista ja merkeistä koostuvaksi mosaiikiksi.";
 "Typewriter" = "Kirjoituskone";
 "Unique stamps: %lld" = "Eri leimasimia: %lld";
 "Unmute" = "Muuttumattomuus";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Kuvat ja taideteokset pysyvät tällä laitteella.GlyphCanvas ei ole tiliä, mainoksia tai analyysejä.";
 "Your transition" = "Sinun siirtymänne";
 "Zoom in" = "Zoomissa";
+
+"All Artwork" = "Kaikki teokset";
+"Artwork name" = "Teoksen nimi";
+"Could not save changes" = "Muutoksia ei voitu tallentaa";
+"Folder name" = "Kansion nimi";
+"Folders" = "Kansiot";
+"Move to Folder" = "Siirrä kansioon";
+"New Folder" = "Uusi kansio";
+"No artwork" = "Ei teoksia";
+"No Folder" = "Ei kansiota";
+"Rename" = "Nimeä uudelleen";
+"Share" = "Jaa";

@@ -109,6 +109,7 @@
 "Duration" = "Dugacija";
 "Each unique word becomes a stamp." = "Svaka riječ postaje znak.";
 "ECHO" = "EKO";
+"Ease in and out" = "Postupan početak i završetak";
 "Edges" = "Edge";
 "Edit stamps" = "Uredi pečate";
 "Email-safe" = "e-mail sigurnost";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITANSKI";
 "Mosaic canvas" = "Mosaikski kanvas";
 "Mosaic preview" = "Pretpregled mozaika";
-"Mosaics" = "Mozaik";
+"Mosaics" = "Mozaici";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Novi mozaik";
@@ -241,9 +242,9 @@
 "Photos" = "Fotografije";
 "Photos access denied." = "Fotografija je odbijena.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Izaberite pozadinu i ulazni klip.Prvi okvir ulaznog klipa gradi se iz glifova na vrhu pozadine, a zatim počinje igrati.";
-"Pick a photo" = "Izaberite fotografiju";
+"Pick a photo" = "Odaberite fotografiju";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Ono što kažu postaje komad riječi duž dna okvira, mijenjajući liniju po liniji, tako da su snimke dio videa.";
-"Pictures into glyphs" = "Fotografije u Glifima";
+"Pictures into glyphs" = "Fotografije od znakova";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platforma / utiliteta";
 "Play" = "Igrajte";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rotacija kontrastnog sata";
 "Save exported PNGs to your gallery too." = "Također, sačuvajte izvođene PNG-ove u galeriju.";
 "Save failed: %@" = "Sljedeći članakSavjetovanje neuspješno: %@";
-"Save or share" = "Shrani ili podijeli";
+"Save or share" = "Spremite ili podijelite";
 "Save to gallery" = "Spremi u galeriju";
 "Saved and archived to gallery." = "Sačuvano i arhivirano u galeriji.";
 "Saved GIF to Photos." = "Shrani GIF za fotografije.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Ušteda umjetničkog rada";
 "Scrub timeline" = "Vrijeme za skrapanje";
 "Settings" = "Postavke";
-"Shape it live" = "Oblikujte ga živim";
+"Shape it live" = "Oblikujte u stvarnom vremenu";
 "Share video" = "Podijelite video";
 "SHIFT" = "PROMJENA";
 "Show glyph sample" = "Prikaz Glyph uzoraka";
@@ -317,6 +318,7 @@
 "Sparkle" = "Iskrenje";
 "Speech recognition isn't available for your language right now." = "Priznavanje govora trenutno nije dostupno za vaš jezik.";
 "Spin In" = "Ulaz s okretom";
+"Speed" = "Brzina";
 "Stamp preview" = "Pregled Stamp";
 "Stamp source" = "izvorni štamp";
 "Stamps" = "Pečati";
@@ -357,7 +359,7 @@
 "Transitions" = "Prijelazi";
 "Transparent background" = "Transparentna pozadina";
 "Tune the mosaic" = "Podesi mozaik";
-"Turn an image into a mosaic of characters." = "Pretvorite sliku u mosaik likova.";
+"Turn an image into a mosaic of characters." = "Pretvorite fotografiju u mozaik od slova i simbola.";
 "Typewriter" = "Pisaći stroj";
 "Unique stamps: %lld" = "Jedinstveni pečati: %lld";
 "Unmute" = "Neumoljivo";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Vaša fotografija i umjetnička djela ostaju na ovom uređaju.GlyphCanvas nema račune, oglase ili analize.";
 "Your transition" = "Vaš prijelaz";
 "Zoom in" = "Zoom u";
+
+"All Artwork" = "Svi radovi";
+"Artwork name" = "Naziv rada";
+"Could not save changes" = "Promjene nije moguće spremiti";
+"Folder name" = "Naziv mape";
+"Folders" = "Mape";
+"Move to Folder" = "Premjesti u mapu";
+"New Folder" = "Nova mapa";
+"No artwork" = "Nema radova";
+"No Folder" = "Bez mape";
+"Rename" = "Preimenuj";
+"Share" = "Podijeli";

@@ -109,6 +109,7 @@
 "Duration" = "길이";
 "Each unique word becomes a stamp." = "각 단어는 단어가 되는 단어입니다.";
 "ECHO" = "에코";
+"Ease in and out" = "부드러운 시작과 끝";
 "Edges" = "가장자리";
 "Edit stamps" = "스탬프 편집";
 "Email-safe" = "안전한 이메일";
@@ -241,9 +242,9 @@
 "Photos" = "사진";
 "Photos access denied." = "사진 접근 거부";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "배경 클립과 입력 클립을 선택합니다. 입력 클립의 첫 번째 프레임은 배경 위의 글리프에서 스스로를 구축하고, 그 다음에 재생을 시작합니다.";
-"Pick a photo" = "사진을 선택하세요";
+"Pick a photo" = "사진 선택하기";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "그들이 말하는 것은 프레임의 바닥을 따라 단어의 덩어리가되고, 라인에 따라 라인을 변경하여 캡션이 비디오의 일부가됩니다.";
-"Pictures into glyphs" = "글리프에 사진을 찍어";
+"Pictures into glyphs" = "사진을 문자 예술로";
 "PIXEL" = "픽셀";
 "Platform / utility" = "플랫폼/유틸리티";
 "Play" = "게임을";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "시계 반대 방향으로 회전";
 "Save exported PNGs to your gallery too." = "또한 가게에 수출된 PNG를 저장합니다.";
 "Save failed: %@" = "실패한 저장: %@";
-"Save or share" = "저장 또는 공유";
+"Save or share" = "저장하거나 공유하기";
 "Save to gallery" = "갤러리에 저장";
 "Saved and archived to gallery." = "저장 및 갤러리에 아카이브.";
 "Saved GIF to Photos." = "사진에 GIF를 저장합니다.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "예술 작품을 절약";
 "Scrub timeline" = "스크립트 타임 라인";
 "Settings" = "설정";
-"Shape it live" = "생생하게 만들어 주세요";
+"Shape it live" = "실시간으로 다듬기";
 "Share video" = "비디오 공유";
 "SHIFT" = "옮기기";
 "Show glyph sample" = "샘플 릴리프";
@@ -317,6 +318,7 @@
 "Sparkle" = "반짝임";
 "Speech recognition isn't available for your language right now." = "언어 인식은 현재 언어에 사용할 수 없습니다.";
 "Spin In" = "회전하며 등장";
+"Speed" = "속도";
 "Stamp preview" = "스탬프 프리뷰";
 "Stamp source" = "스탬프 소스";
 "Stamps" = "스탬프";
@@ -357,7 +359,7 @@
 "Transitions" = "전환";
 "Transparent background" = "투명한 배경";
 "Tune the mosaic" = "모자이크 조정";
-"Turn an image into a mosaic of characters." = "그림을 캐릭터의 모자이크로 변환합니다.";
+"Turn an image into a mosaic of characters." = "사진을 글자와 기호로 이루어진 모자이크로 바꿔 보세요.";
 "Typewriter" = "타자기";
 "Unique stamps: %lld" = "고유 스탬프 수: %lld";
 "Unmute" = "무한한";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "사진 및 예술 작품이 이 장치에 남아 있습니다.GlyphCanvas에는 계정, 광고 또는 분석이 없습니다.";
 "Your transition" = "당신의 전환";
 "Zoom in" = "Zoom에 대한";
+
+"All Artwork" = "모든 작품";
+"Artwork name" = "작품 이름";
+"Could not save changes" = "변경 사항을 저장할 수 없습니다";
+"Folder name" = "폴더 이름";
+"Folders" = "폴더";
+"Move to Folder" = "폴더로 이동";
+"New Folder" = "새 폴더";
+"No artwork" = "작품 없음";
+"No Folder" = "폴더 없음";
+"Rename" = "이름 변경";
+"Share" = "공유";

@@ -109,6 +109,7 @@
 "Duration" = "కాలము";
 "Each unique word becomes a stamp." = "ప్రతి ఒక్క విశిష్టమైన పదం ఒక స్టంప్ గా మారుతుంది.";
 "ECHO" = "ఎకో";
+"Ease in and out" = "నెమ్మదిగా ప్రారంభం, ముగింపు";
 "Edges" = "అంచు";
 "Edit stamps" = "స్టాంపులను సవరించండి";
 "Email-safe" = "ఈమెయిల్- సురక్షిత";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "మెట్రోపొలిటన్";
 "Mosaic canvas" = "మోజైక్ కెన్వాస్";
 "Mosaic preview" = "మొజాయిక్ ప్రివ్యూ";
-"Mosaics" = "మొసైక్స్Name";
+"Mosaics" = "మొజాయిక్‌లు";
 "Mute" = "మూసివేయి";
 "NEON" = "నియోన్";
 "New mosaic" = "కొత్త మొజాయిక్";
@@ -241,9 +242,9 @@
 "Photos" = "ఫోటోలు";
 "Photos access denied." = "ఫొటోల అనుమతి నిరాకరించబడింది.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "బ్యాక్‌గ్రౌండ్ క్లిప్ మరియు ఒక ఇన్కమింగ్ క్లిప్ ను ఎంచుకొనుము. ఇన్కమింగ్ క్లిప్ యొక్క మొదటి చట్రం బ్యాక్‌గ్రౌండ్ పై గిల్ఫ్స్ నుండి దానిని తాను నిర్మిస్తుంది, తరువాత ప్లే చేయుట మొదలుపెడుతుంది.";
-"Pick a photo" = "ఒక ఫొటోను ఎంచుకొనుము";
+"Pick a photo" = "ఫోటోను ఎంచుకోండి";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "ఎవరో మాట్లాడుతున్న వీడియోను ఎంచుకోండి. వారు చెప్పేది చట్రం యొక్క క్రింది భాగంలో పదాల గుంపులా మారుతుంది, వరుసల వారీగా మారుతుంది, కాబట్టి శీర్షికలు వీడియోలో భాగంగా ఉంటాయి.";
-"Pictures into glyphs" = "చిత్రాలను గ్లిప్స్ గా మార్చుము";
+"Pictures into glyphs" = "ఫోటో నుంచి అక్షరకళ";
 "PIXEL" = "పిక్సెల్స్";
 "Platform / utility" = "ప్లాట్‌ఫాం / ఉపయోగము";
 "Play" = "ఆడు";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "కుడివైపుకు కదుపుము";
 "Save exported PNGs to your gallery too." = "ఎగుమతిచేసిన PNGలను మీ గాలరీనకు కూడా దాచుము.";
 "Save failed: %@" = "దాచడం విఫలమైంది: %@";
-"Save or share" = "దాచు లేదా పంచుకొనుము";
+"Save or share" = "దాచండి లేదా పంచుకోండి";
 "Save to gallery" = "గ్యాలరీలో సేవ్ చేయండి";
 "Saved and archived to gallery." = "సేకరించబడింది మరియు గాలిలీకుకు సేకరించబడింది.";
 "Saved GIF to Photos." = "GIFను ఫొటోలకు దాచబడింది.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "కళాకృతిని దాచుచున్నది";
 "Scrub timeline" = "సమయ పట్టికను శుభ్రంచేయి";
 "Settings" = "సెట్టింగ్‌లు";
-"Shape it live" = "లైవ్ రూపొందించండి";
+"Shape it live" = "రూపొందిస్తూనే మార్చండి";
 "Share video" = "వీడియోను పంచుకోండి";
 "SHIFT" = "షిఫ్ట్";
 "Show glyph sample" = "గ్లఫ్ నమూనాను చూపుము";
@@ -317,6 +318,7 @@
 "Sparkle" = "మెరుపు";
 "Speech recognition isn't available for your language right now." = "మీ భాష కొరకు ప్రస్తుతం వాచకం గుర్తింపు అందుబాటులో లేదు.";
 "Spin In" = "తిరుగుతూ రావడం";
+"Speed" = "వేగం";
 "Stamp preview" = "ముద్ర ముందస్తు వీక్షణం";
 "Stamp source" = "స్టంప్స్ మూలం";
 "Stamps" = "స్టాంపులు";
@@ -357,7 +359,7 @@
 "Transitions" = "మార్పులు";
 "Transparent background" = "పారదర్శక బ్యాక్‌గ్రౌండ్";
 "Tune the mosaic" = "మొజాయిక్‌ను సర్దుబాటు చేయండి";
-"Turn an image into a mosaic of characters." = "ఒక చిత్రాన్ని అక్షరాల మొజాయ్‌కి మార్చుము. Name";
+"Turn an image into a mosaic of characters." = "ఫోటోను అక్షరాలు, చిహ్నాలతో కూడిన మొజాయిక్‌గా మార్చండి.";
 "Typewriter" = "టైప్‌రైటర్";
 "Unique stamps: %lld" = "ప్రత్యేక స్టాంపులు: %lld";
 "Unmute" = "మూసివేయుము";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "మీ ఫొటోలు మరియు కళాఖండాలు ఈ పరికరమునందు ఉండుము. GlyphCanvas కు ఖాతాలు, ప్రకటనలు లేదా విశ్లేషణలు లేవు.";
 "Your transition" = "మీ మార్పు";
 "Zoom in" = "పెద్దదిచేయి";
+
+"All Artwork" = "అన్ని కళాకృతులు";
+"Artwork name" = "కళాకృతి పేరు";
+"Could not save changes" = "మార్పులను సేవ్ చేయలేకపోయాం";
+"Folder name" = "ఫోల్డర్ పేరు";
+"Folders" = "ఫోల్డర్‌లు";
+"Move to Folder" = "ఫోల్డర్‌కు తరలించు";
+"New Folder" = "కొత్త ఫోల్డర్";
+"No artwork" = "కళాకృతులు లేవు";
+"No Folder" = "ఫోల్డర్ లేదు";
+"Rename" = "పేరు మార్చు";
+"Share" = "షేర్ చేయి";

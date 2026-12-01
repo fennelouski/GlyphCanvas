@@ -109,6 +109,7 @@
 "Duration" = "Długość";
 "Each unique word becomes a stamp." = "Każde słowo staje się znakem.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Łagodny początek i koniec";
 "Edges" = "Krawędzie";
 "Edit stamps" = "Edytuj stemple";
 "Email-safe" = "e-mail bezpieczny";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITAN";
 "Mosaic canvas" = "Mosaiczna kanwica";
 "Mosaic preview" = "Podgląd mozaiki";
-"Mosaics" = "Mosaiki";
+"Mosaics" = "Mozaiki";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Nowa mozaika";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Wybierz klip tła i klip przychodzący. Pierwsza rama przychodzącej klipu buduje się z glifów na górze tła, a następnie zaczyna grać.";
 "Pick a photo" = "Wybierz zdjęcie";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "To, co mówią, staje się grom słów wzdłuż dolnej części ramy, zmieniając linię po linii, więc wykresy są częścią wideo.";
-"Pictures into glyphs" = "Zdjęcia w Glify";
+"Pictures into glyphs" = "Zdjęcia ze znaków";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platforma / narzędzie";
 "Play" = "Graj";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Oszczędzanie sztuki";
 "Scrub timeline" = "Czas trwania Scrub";
 "Settings" = "Ustawienia";
-"Shape it live" = "Zrób to żyć";
+"Shape it live" = "Edytuj na żywo";
 "Share video" = "Podziel się wideo";
 "SHIFT" = "PRZENIESIENIE";
 "Show glyph sample" = "Wyświetl próbkę Glyph";
@@ -317,6 +318,7 @@
 "Sparkle" = "Iskrzenie";
 "Speech recognition isn't available for your language right now." = "Rozpoznawanie mowy nie jest dostępne dla twojego języka w tej chwili.";
 "Spin In" = "Wejście z obrotem";
+"Speed" = "Szybkość";
 "Stamp preview" = "Stamp Preview";
 "Stamp source" = "Źródło znaczka";
 "Stamps" = "Stemple";
@@ -357,7 +359,7 @@
 "Transitions" = "Przejścia";
 "Transparent background" = "Przezroczyste tło";
 "Tune the mosaic" = "Dostosuj mozaikę";
-"Turn an image into a mosaic of characters." = "Zmień obraz w mosaik postaci.";
+"Turn an image into a mosaic of characters." = "Zamień zdjęcie w mozaikę z liter i symboli.";
 "Typewriter" = "Maszyna do pisania";
 "Unique stamps: %lld" = "Unikalne stemple: %lld";
 "Unmute" = "Niewiele";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Twoje zdjęcia i dzieła artystyczne pozostają na tym urządzeniu. GlyphCanvas nie ma kont, reklam ani analiz.";
 "Your transition" = "Twoja przejście";
 "Zoom in" = "Zoom w";
+
+"All Artwork" = "Wszystkie prace";
+"Artwork name" = "Nazwa pracy";
+"Could not save changes" = "Nie udało się zapisać zmian";
+"Folder name" = "Nazwa folderu";
+"Folders" = "Foldery";
+"Move to Folder" = "Przenieś do folderu";
+"New Folder" = "Nowy folder";
+"No artwork" = "Brak prac";
+"No Folder" = "Bez folderu";
+"Rename" = "Zmień nazwę";
+"Share" = "Udostępnij";

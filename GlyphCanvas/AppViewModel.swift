@@ -25,16 +25,19 @@ final class AppViewModel: ObservableObject {
     @Published var glyphCount = 0
 
     /// Operation-based timeline (mirrors `GlyphHistoryStore`; append-only during generation at live edge).
-    @Published var glyphHistory: [GlyphOperation] = []
+    var glyphHistory: [GlyphOperation] = []
     /// How many glyphs are visible: `0...glyphHistory.count` (live edge when equal to count).
-    @Published var playbackIndex: Int = 0
+    var playbackIndex: Int = 0
     @Published var isPlayingBack = false
     @Published var isStopped = false
-    /// Glyphs advanced per second during timeline playback.
-    @Published var playbackGlyphsPerSecond: Double = 24
+    var playbackTiming = MosaicPlaybackTiming()
+    var isConfiguringPlayback = false
 
     /// End of committed history (same as `glyphHistory.count` when in sync).
     var liveGenerationIndex: Int { glyphHistory.count }
+    var isReviewingTimeline: Bool {
+        isPlayingBack || playbackIndex < glyphHistory.count || (recordedPlaybackPhase ?? 1) < 1
+    }
 
     /// Target rate from the slider (upper bound for scheduling).
     @Published var iterationsPerSecond: Double = 120
@@ -65,7 +68,8 @@ final class AppViewModel: ObservableObject {
 
     /// 0…1 rough progress from rolling perceptual score vs initial reference.
     @Published var progressEstimate: Double = 0
-    @Published var showSourceOverlay = false
+    @Published var showSourceOverlay = true
+    @Published private(set) var sourceBlendOpacity = 0.0
     /// When true, the optimization loop skips live canvas snapshots (e.g. scene backgrounded).
     @Published var suppressLiveDisplayUpdates = false
 
@@ -118,6 +122,8 @@ final class AppViewModel: ObservableObject {
     fileprivate var playbackTask: Task<Void, Never>?
     /// When true, timeline playback wraps from the end back to the start (gallery fullscreen).
     fileprivate var playbackLoops = false
+    private var recordedPlaybackPhase: Double?
+    private var sourceBlendStarted = ContinuousClock.now
 
     fileprivate var scoreEMA: Double?
     fileprivate var referenceError: Double?
@@ -190,7 +196,6 @@ extension AppViewModel {
         iterationsPerSecond = 120
         averageFontSize = 10
         candidateCount = 6
-        playbackGlyphsPerSecond = 24
         geneticPopulation = 16
         geneticGenerations = 8
         geneticMaxEvaluations = 128
@@ -232,7 +237,7 @@ extension AppViewModel {
             let snapshot = try newEngine.snapshot()
 
             await pauseAndAwaitTask()
-            if hasLoadedImage, let library,
+            if hasLoadedImage, let library, !activeArtworkWasDeleted(from: library),
                !performPersistArtworkToLibrary(library: library, userInitiated: true, bumpCreatedAt: true) {
                 imageImportError = String(localized: "The current mosaic couldn’t be saved. It’s still open in Studio.")
                 return
@@ -241,6 +246,7 @@ extension AppViewModel {
             endTimelinePlayback()
             try await historyStore.reset(width: downscaled.width, height: downscaled.height, canvasBackground: background)
             sourceImageForOverlay = downscaled
+            resetSourceBlend()
             engine = newEngine
             displayImage = snapshot
             iterationCount = 0
@@ -286,6 +292,7 @@ extension AppViewModel {
 
     func start() {
         guard optimizationTask == nil, engine != nil, playbackIndex == glyphHistory.count else { return }
+        recordedPlaybackPhase = nil
         encodingAutostartSuppressed = false
         isStopped = false
         captureEncodingSessionSnapshot()
@@ -369,6 +376,8 @@ extension AppViewModel {
         userInitiated: Bool,
         bumpCreatedAt: Bool = false
     ) -> Bool {
+        let wasDeleted = activeArtworkWasDeleted(from: library)
+        if wasDeleted && !userInitiated { return false }
         guard let source = sourceImageForOverlay else {
             if userInitiated { setExportMessage(String(localized: "No source image to save."), isError: true) }
             return false
@@ -383,7 +392,7 @@ extension AppViewModel {
                 source: source,
                 preview: preview,
                 operations: glyphHistory,
-                existingArtworkID: activeArtworkID,
+                existingArtworkID: wasDeleted ? nil : activeArtworkID,
                 bumpCreatedAt: bumpCreatedAt,
                 titlePrefix: pendingImportTitlePrefix
             )
@@ -395,6 +404,11 @@ extension AppViewModel {
         }
     }
 
+    private func activeArtworkWasDeleted(from library: ArtworkLibrary) -> Bool {
+        guard let activeArtworkID else { return false }
+        return !library.entries.contains { $0.id == activeArtworkID }
+    }
+
     /// Updates the gallery with drawing progress without displaying a save notice.
     fileprivate func autosave() {
         guard let library = galleryLibrary, !glyphHistory.isEmpty else { return }
@@ -402,7 +416,7 @@ extension AppViewModel {
     }
 
     /// Rebuilds engine and history from a saved gallery document.
-    func restoreArtwork(id: UUID, library: ArtworkLibrary) async {
+    func restoreArtwork(id: UUID, library: ArtworkLibrary, glyphScale: Double = 1) async {
         guard !isPreparingCanvas else { return }
         isPreparingCanvas = true
         defer { isPreparingCanvas = false }
@@ -417,8 +431,11 @@ extension AppViewModel {
             let canvasBG =
                 (try? ImageProcessing.darkestAmongTopFiveCommonColors(from: source))
                 ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
+            let operations = glyphScale == 1 ? manifest.operations : manifest.operations.map { operation in
+                GlyphOperation(from: operation.makeCandidate(glyphScale: glyphScale), sequenceIndex: operation.sequenceIndex)
+            }
             try await historyStore.importOperations(
-                manifest.operations,
+                operations,
                 width: manifest.canvasWidth,
                 height: manifest.canvasHeight,
                 canvasBackground: canvasBG
@@ -428,13 +445,15 @@ extension AppViewModel {
                 canvasBackground: canvasBG,
                 initialEncodingComparisonMode: encodingComparisonMode
             )
-            engine.rebuildCanvas(from: manifest.operations, encodingComparisonMode: encodingComparisonMode)
+            engine.rebuildCanvas(from: operations, encodingComparisonMode: encodingComparisonMode)
             let snapshot = try engine.snapshot()
             sourceImageForOverlay = source
+            recordedPlaybackPhase = nil
+            sourceBlendOpacity = MosaicPhotoBlend.strength
             self.engine = engine
-            glyphHistory = manifest.operations
-            glyphCount = manifest.operations.count
-            playbackIndex = manifest.operations.count
+            glyphHistory = operations
+            glyphCount = operations.count
+            playbackIndex = operations.count
             displayImage = snapshot
             iterationCount = 0
             isRunning = false
@@ -448,7 +467,8 @@ extension AppViewModel {
             measuredIterationsPerSecond = 0
             clearOptimizationDebug()
             exportMessage = nil
-            activeArtworkID = manifest.id
+            // A resized preview opens as a separate edit so the saved artwork stays intact.
+            activeArtworkID = glyphScale == 1 ? manifest.id : nil
             sessionIsRestoredArtwork = true
             pendingImportTitlePrefix = manifest.titlePrefix
             applyStudioPresetFromSettings()
@@ -511,6 +531,8 @@ extension AppViewModel {
     func setTimelinePlaybackIndex(_ index: Int) {
         let capped = max(0, min(index, glyphHistory.count))
         playbackIndex = capped
+        recordedPlaybackPhase = capped == glyphHistory.count ? nil : playbackTiming.phase(at: Double(capped) / Double(max(1, glyphHistory.count)))
+        updateReplayBlend(phase: recordedPlaybackPhase ?? 1)
         isPlayingBack = false
         playbackLoops = false
         playbackTask?.cancel()
@@ -528,10 +550,7 @@ extension AppViewModel {
 
     /// Stops gallery fullscreen loop playback without toggling encoding `isStopped` (standalone playback VM).
     func endGalleryLoopPlaybackSession() {
-        isPlayingBack = false
-        playbackLoops = false
-        playbackTask?.cancel()
-        playbackTask = nil
+        endTimelinePlayback()
     }
 
     func togglePlayback(library: ArtworkLibrary) {
@@ -545,56 +564,93 @@ extension AppViewModel {
         guard !glyphHistory.isEmpty else { return }
         Task {
             await persistArtworkToLibrary(library: library, userInitiated: false)
-            await MainActor.run {
-                self.playbackLoops = false
-                if self.playbackIndex >= self.glyphHistory.count {
-                    self.playbackIndex = 0
-                }
-                self.isPlayingBack = true
-                self.playbackTask = Task { await self.runPlaybackLoop() }
-            }
+            self.startArtworkPlayback(restart: false)
         }
     }
 
+    /// Replays a restored or paused mosaic without writing a new gallery revision.
+    func startArtworkPlayback(restart: Bool = true) {
+        guard !glyphHistory.isEmpty, !isPlayingBack else { return }
+        playbackLoops = false
+        if restart || ((recordedPlaybackPhase ?? 1) >= 1 && playbackIndex >= glyphHistory.count) {
+            playbackIndex = 0
+            recordedPlaybackPhase = 0
+        }
+        isPlayingBack = true
+        isStopped = false
+        playbackTask = Task { await runPlaybackLoop() }
+    }
+
+    func previewArtworkPlayback() async {
+        await pauseAndAwaitTask()
+        endTimelinePlayback()
+        startArtworkPlayback()
+    }
+
     /// Starts looping a loaded gallery document. Viewing an artwork does not write to its archive.
-    func startLoopingPlayback() {
+    func startLoopingPlayback(restart: Bool = false) {
+        if restart, !isPlayingBack {
+            playbackIndex = 0
+            recordedPlaybackPhase = 0
+        }
         playbackLoops = true
         resumeGalleryLoopPlayback()
     }
 
     private func runPlaybackLoop() async {
-        while !Task.isCancelled {
-            let stepNanos = await MainActor.run {
-                UInt64((1_000_000_000.0 / max(1.0, self.playbackGlyphsPerSecond)).rounded())
-            }
+        let clock = ContinuousClock()
+        var lastFrame = clock.now
+        var phase = recordedPlaybackPhase ?? playbackTiming.phase(at: Double(playbackIndex) / Double(max(1, glyphHistory.count)))
+        updateReplayBlend(phase: phase)
+        await refreshTimelineDisplay()
+        while !Task.isCancelled, isPlayingBack {
             do {
-                try await Task.sleep(nanoseconds: max(1, stepNanos))
+                try await Task.sleep(for: .milliseconds(33))
             } catch {
                 return
             }
-            guard !Task.isCancelled else { return }
-            let done = await MainActor.run { () -> Bool in
-                guard self.isPlayingBack else { return true }
-                if self.playbackIndex >= self.glyphHistory.count {
-                    self.isPlayingBack = false
-                    return true
-                }
-                self.playbackIndex += 1
-                if self.playbackIndex >= self.glyphHistory.count {
-                    if self.playbackLoops {
-                        self.playbackIndex = 0
-                    } else {
-                        self.isPlayingBack = false
-                    }
-                }
-                return false
+            guard !Task.isCancelled, isPlayingBack else { return }
+            let now = clock.now
+            let count = glyphHistory.count
+            let timing = playbackTiming
+            if phase >= 1, playbackLoops {
+                phase = 0
+            } else {
+                phase = min(1, phase + timing.phaseAdvance(elapsed: lastFrame.duration(to: now)))
             }
-            await refreshTimelineDisplay()
-            if done { break }
+            lastFrame = now
+            recordedPlaybackPhase = phase
+            updateReplayBlend(phase: phase)
+            let index = phase >= 1 ? count : Int(timing.progress(at: phase) * Double(count))
+            if phase >= 1, !playbackLoops { isPlayingBack = false }
+            if index != playbackIndex {
+                playbackIndex = index
+                await refreshTimelineDisplay()
+            }
         }
         guard !Task.isCancelled else { return }
         playbackTask = nil
-        await refreshTimelineDisplay()
+    }
+
+    private func updateReplayBlend(phase: Double) {
+        let duration = playbackTiming.duration
+        setSourceBlend(MosaicPhotoBlend.opacity(elapsed: phase * duration, duration: duration))
+    }
+
+    fileprivate func updateLiveBlend(now: ContinuousClock.Instant) {
+        let opacity = MosaicPhotoBlend.opacity(elapsed: MosaicPlaybackTiming.seconds(sourceBlendStarted.duration(to: now)))
+        if opacity > sourceBlendOpacity { setSourceBlend(opacity) }
+    }
+
+    private func resetSourceBlend() {
+        sourceBlendStarted = .now
+        sourceBlendOpacity = 0
+    }
+
+    private func setSourceBlend(_ opacity: Double) {
+        if abs(sourceBlendOpacity - opacity) >= 0.001 || (opacity == 0 && sourceBlendOpacity != 0) {
+            sourceBlendOpacity = opacity
+        }
     }
 
     /// Pauses looping gallery playback without clearing the loop intent (used by gallery fullscreen).
@@ -607,7 +663,10 @@ extension AppViewModel {
     /// Resumes gallery looping playback after `pauseGalleryLoopPlayback`.
     func resumeGalleryLoopPlayback() {
         guard playbackLoops, !isPlayingBack, !glyphHistory.isEmpty else { return }
-        if playbackIndex >= glyphHistory.count { playbackIndex = 0 }
+        if (recordedPlaybackPhase ?? 1) >= 1, playbackIndex >= glyphHistory.count {
+            playbackIndex = 0
+            recordedPlaybackPhase = 0
+        }
         isPlayingBack = true
         playbackTask = Task { await runPlaybackLoop() }
     }
@@ -654,6 +713,7 @@ extension AppViewModel {
 
     @MainActor
     fileprivate func finishOptimizationLoop() {
+        glyphCount = glyphHistory.count
         isRunning = false
         optimizationTask = nil
     }
@@ -740,6 +800,7 @@ private extension AppViewModel {
     func endTimelinePlayback() {
         isPlayingBack = false
         playbackLoops = false
+        recordedPlaybackPhase = nil
         playbackTask?.cancel()
         playbackTask = nil
     }
@@ -772,6 +833,7 @@ private extension AppViewModel {
             }
             self.engine = engine
             displayImage = snap
+            resetSourceBlend()
             iterationCount = 0
             glyphCount = 0
             glyphHistory = []
@@ -795,12 +857,7 @@ private extension AppViewModel {
     func restartTimelinePlayback(library: ArtworkLibrary) async {
         guard !glyphHistory.isEmpty else { return }
         await persistArtworkToLibrary(library: library, userInitiated: false)
-        playbackLoops = false
-        playbackIndex = 0
-        isPlayingBack = true
-        isStopped = false
-        playbackTask = Task { await runPlaybackLoop() }
-        await refreshTimelineDisplay()
+        startArtworkPlayback()
     }
 }
 
@@ -870,6 +927,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
     let clock = ContinuousClock()
     var lastTick = clock.now
     var lastUIRefresh = clock.now
+    var lastAutosave = clock.now
 
     while !Task.isCancelled {
         guard let activeEngine = await MainActor.run(body: { weakViewModel?.engine }) else {
@@ -881,7 +939,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
 
         let timelineSuspended = await MainActor.run {
             guard let vm = weakViewModel else { return true }
-            return vm.playbackIndex != vm.glyphHistory.count || vm.isPlayingBack
+            return vm.playbackIndex != vm.glyphHistory.count || vm.isPlayingBack || vm.isConfiguringPlayback
         }
         if timelineSuspended {
             try? await Task.sleep(nanoseconds: 25_000_000)
@@ -923,7 +981,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
                 greedyCandidateCount: max(1, Int(vm.candidateCount.rounded())),
                 geneticConfig: gc,
                 averageFontSize: CGFloat(vm.averageFontSize),
-                iterationsPerSecond: max(1.0, vm.iterationsPerSecond),
+                iterationsPerSecond: max(1.0, vm.iterationsPerSecond * vm.playbackTiming.speed),
                 stampPool: vm.activeStamps
             )
         }
@@ -961,65 +1019,68 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
         if let op = metrics.committedOperation, let vm = weakViewModel {
             do {
                 try await vm.appendToHistoryStore(op)
-                await MainActor.run {
+                let autosaveDue = lastAutosave.duration(to: now) >= .seconds(6)
+                let saved = await MainActor.run {
                     vm.glyphHistory.append(op)
-                    vm.glyphCount = vm.glyphHistory.count
+                    let count = vm.glyphHistory.count
                     if prevPlayback == prevCount {
                         vm.playbackIndex = vm.glyphHistory.count
                     }
-                    if vm.glyphCount % 300 == 0 {
+                    if count == 300 || (count % 300 == 0 && autosaveDue) {
                         vm.autosave()
+                        return true
                     }
+                    return false
                 }
+                if saved { lastAutosave = now }
             } catch {
                 // Store append failed; skip mirroring to avoid divergence.
             }
         }
 
-        await MainActor.run {
-            guard let vm = weakViewModel else { return }
-            if vm.referenceError == nil {
-                vm.referenceError = max(metrics.bestScore, 1e-6)
-            }
-            let alpha = 0.08
-            if let e = vm.scoreEMA {
-                vm.scoreEMA = e * (1 - alpha) + metrics.bestScore * alpha
-            } else {
-                vm.scoreEMA = metrics.bestScore
-            }
-            let ref = vm.referenceError ?? 1
-            let ema = vm.scoreEMA ?? metrics.bestScore
-            let raw = 1.0 - min(1.0, ema / ref)
-            vm.progressEstimate = max(0, min(1, raw))
-
-            vm.measuredIterationsPerSecond = measuredIPS
-
-            let loss = metrics.bestScore
-            vm.debugLastStepLoss = loss.isFinite ? loss : nil
-            vm.debugLastFitness = metrics.bestFitness.flatMap { $0.isFinite ? $0 : nil }
-            vm.debugLastGeneration = metrics.generationsRun
-            vm.debugLastEvaluations = metrics.evaluationsUsed
-            vm.debugLastRegion = metrics.lastRegion
-        }
-
         localIterationCounter += 1
 
-        let minFrame: Duration = .milliseconds(50)
+        let minFrame: Duration = .milliseconds(33)
         let nowRefresh = clock.now
-        let shouldRefresh = localIterationCounter >= 10 || (nowRefresh - lastUIRefresh) >= minFrame
+        if nowRefresh - lastUIRefresh >= minFrame {
+            await MainActor.run {
+                guard let vm = weakViewModel else { return }
+                vm.glyphCount = vm.glyphHistory.count
+                if vm.referenceError == nil {
+                    vm.referenceError = max(metrics.bestScore, 1e-6)
+                }
+                let alpha = 0.08
+                if let e = vm.scoreEMA {
+                    vm.scoreEMA = e * (1 - alpha) + metrics.bestScore * alpha
+                } else {
+                    vm.scoreEMA = metrics.bestScore
+                }
+                let ref = vm.referenceError ?? 1
+                let ema = vm.scoreEMA ?? metrics.bestScore
+                let raw = 1.0 - min(1.0, ema / ref)
+                vm.progressEstimate = max(0, min(1, raw))
 
-        let useLiveSnapshot = await MainActor.run {
-            guard let vm = weakViewModel else { return false }
-            return vm.playbackIndex == vm.glyphHistory.count && !vm.isPlayingBack && !vm.suppressLiveDisplayUpdates
-        }
+                vm.measuredIterationsPerSecond = measuredIPS
 
-        if shouldRefresh {
+                let loss = metrics.bestScore
+                vm.debugLastStepLoss = loss.isFinite ? loss : nil
+                vm.debugLastFitness = metrics.bestFitness.flatMap { $0.isFinite ? $0 : nil }
+                vm.debugLastGeneration = metrics.generationsRun
+                vm.debugLastEvaluations = metrics.evaluationsUsed
+                vm.debugLastRegion = metrics.lastRegion
+            }
+
+            let useLiveSnapshot = await MainActor.run {
+                guard let vm = weakViewModel else { return false }
+                return vm.playbackIndex == vm.glyphHistory.count && !vm.isPlayingBack && !vm.suppressLiveDisplayUpdates
+            }
             if useLiveSnapshot {
                 if let image = try? activeEngine.snapshot() {
                     lastUIRefresh = nowRefresh
                     await MainActor.run {
                         guard let vm = weakViewModel else { return }
                         vm.displayImage = image
+                        vm.updateLiveBlend(now: nowRefresh)
                         vm.iterationCount += localIterationCounter
                     }
                     localIterationCounter = 0
@@ -1086,9 +1147,7 @@ internal enum GlyphEarlyCoveragePhase {
     static let maxDivisions = 20
 
     /// Sum of `n²` for `n` in `minDivisions...maxDivisions` (2869).
-    static var coveragePhaseEndExclusive: Int {
-        (minDivisions...maxDivisions).reduce(0) { $0 + $1 * $1 }
-    }
+    static let coveragePhaseEndExclusive = (minDivisions...maxDivisions).reduce(0) { $0 + $1 * $1 }
 
     /// Committed indices in `0..<stampBoldCoinFlipEndExclusive` get an independent 50/50 bold vs regular weight.
     static let stampBoldCoinFlipEndExclusive = 2800
@@ -1132,15 +1191,20 @@ internal enum GlyphEarlyCoveragePhase {
     /// Largest scale vs project average at the 2×2 coverage grid; ramps linearly in `n` to 1.0 at 20×20.
     static let maxCoverageFontMultiplier: CGFloat = 2.75
 
-    /// During coverage, reference font scales from `projectAverage * maxCoverageFontMultiplier` at n = 2 down to `projectAverage` at n = 20; afterward returns `projectAverage`.
+    /// Large stamps establish coverage first, then smaller ones fill in progressively finer detail.
     static func referenceFontSize(projectAverage: CGFloat, sequenceIndex: Int) -> CGFloat {
         guard let (n, _) = coverageDivisionAndSlot(sequenceIndex: sequenceIndex) else {
-            return projectAverage
+            return max(4, projectAverage * refinementScale(sequenceIndex: sequenceIndex))
         }
         let span = CGFloat(maxDivisions - minDivisions)
         let t = span > 0 ? CGFloat(n - minDivisions) / span : 0
         let multiplier = maxCoverageFontMultiplier * (1 - t) + 1.0 * t
         return projectAverage * multiplier
+    }
+
+    static func refinementScale(sequenceIndex: Int) -> CGFloat {
+        let refinement = max(0, sequenceIndex - coveragePhaseEndExclusive)
+        return 1 - 0.50 * min(1, CGFloat(refinement) / 12_000)
     }
 }
 
@@ -1275,7 +1339,7 @@ final class GlyphRenderEngine: @unchecked Sendable {
         if Double.random(in: 0..<1) < explorationUniformRate {
             return (Int.random(in: 0..<width), Int.random(in: 0..<height))
         }
-        let eps: Float = 0.02
+        let eps: Float = nextSequenceIndex >= GlyphEarlyCoveragePhase.coveragePhaseEndExclusive ? 0.004 : 0.02
         var total: Float = 0
         for i in 0..<cellError.count {
             total += GlyphRegionPickWeighting.effectiveWeight(
@@ -1411,10 +1475,12 @@ final class GlyphRenderEngine: @unchecked Sendable {
             nextSequenceIndex < GlyphEarlyCoveragePhase.stampBoldCoinFlipEndExclusive && Bool.random()
 
         let (centerX, centerY) = pickRegionCenter()
+        let detailScale = GlyphEarlyCoveragePhase.refinementScale(sequenceIndex: nextSequenceIndex)
+        let detailRegionSize = max(min(4, regionSize), Int((CGFloat(regionSize) * detailScale).rounded()))
         let region = ImageProcessing.clampedRegion(
             centerX: centerX,
             centerY: centerY,
-            regionSize: min(regionSize, min(width, height)),
+            regionSize: min(detailRegionSize, min(width, height)),
             width: width,
             height: height
         )

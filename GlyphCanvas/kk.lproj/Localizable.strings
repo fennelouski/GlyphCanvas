@@ -109,6 +109,7 @@
 "Duration" = "Өткен";
 "Each unique word becomes a stamp." = "Оның бір-бірімен бір-бірімен бір-бірімен бір-бірімен бір-бірімен бір-бірімен бір-бірімен бір";
 "ECHO" = "ЕКЗО";
+"Ease in and out" = "Біртіндеп бастау және аяқтау";
 "Edges" = "Едге";
 "Edit stamps" = "Мөртаңбаларды өңдеу";
 "Email-safe" = "Електрондық пошта";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "МЕТРОПОЛИТЕН";
 "Mosaic canvas" = "Мозаикалық канон";
 "Mosaic preview" = "Мозаиканы алдын ала қарау";
-"Mosaics" = "Мозаик";
+"Mosaics" = "Мозаикалар";
 "Mute" = "Жүзілік";
 "NEON" = "НЕЙОН";
 "New mosaic" = "Жаңа мозаика";
@@ -241,9 +242,9 @@
 "Photos" = "Фотолар";
 "Photos access denied." = "Фотографиялық қабығысы бар.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Бұл үшін, бұл жерде де ұзақ уақытқа дейін, бұл жерде де ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ уақытқа дейін, бұл жерде ұзақ";
-"Pick a photo" = "Серіктің фото";
+"Pick a photo" = "Фотосурет таңдаңыз";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Бұл жануарлардың қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағидалар мен қағида";
-"Pictures into glyphs" = "Глифтер мен Глифтер мен Глифтер";
+"Pictures into glyphs" = "Фотодан таңба өнеріне";
 "PIXEL" = "ПІКСЕЛЬ";
 "Platform / utility" = "Платформа / қызметтер";
 "Play" = "Жүктесі";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Қайталықлық контрчасы";
 "Save exported PNGs to your gallery too." = "Өзі сүйікті жарықтардан баспалықты баспалықты баспалықты баспалықты.";
 "Save failed: %@" = "Қазіргі таңда қазір: %@";
-"Save or share" = "Қайталы және қанағат";
+"Save or share" = "Сақтаңыз немесе бөлісіңіз";
 "Save to gallery" = "Галереяға сақтау";
 "Saved and archived to gallery." = "Алдыңғы ескерту және артықшылықтар.";
 "Saved GIF to Photos." = "Бұл жануарлардың GIF-дер қараңыз.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Артыкулдан тұрады";
 "Scrub timeline" = "Сұраққалық";
 "Settings" = "Баптаулар";
-"Shape it live" = "Жүктеуiңiңiңiңiңiңi";
+"Shape it live" = "Жасау кезінде өңдеңіз";
 "Share video" = "Видеодан тұрады";
 "SHIFT" = "ӨТКЕН";
 "Show glyph sample" = "Глифiкiкiкiкiкiкiкiкiкiкi";
@@ -317,6 +318,7 @@
 "Sparkle" = "Жарқыл";
 "Speech recognition isn't available for your language right now." = "Бұл үшін, бұл күнге дейін сіздің языкоу үшін қазірге қолдан тұрады.";
 "Spin In" = "Айналып шығу";
+"Speed" = "Жылдамдық";
 "Stamp preview" = "Сүтті Превизион";
 "Stamp source" = "Серіктің";
 "Stamps" = "Мөртаңбалар";
@@ -357,7 +359,7 @@
 "Transitions" = "Өтпелер";
 "Transparent background" = "Transparent Базық";
 "Tune the mosaic" = "Мозаиканы баптау";
-"Turn an image into a mosaic of characters." = "Бұл жануарлары мен жануарлары мен жануарлары бар.";
+"Turn an image into a mosaic of characters." = "Фотоны әріптер мен таңбалардан құралған мозаикаға айналдырыңыз.";
 "Typewriter" = "Жазу мәшіңкесі";
 "Unique stamps: %lld" = "Бірегей мөртаңбалар: %lld";
 "Unmute" = "Ақыт";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Бұл үшін сіздің фотографиясы және артықшылықтары бар. GlyphCanvas-ның бір-бірімен, бір-бірімен және басқа да аналитикалық қамтамасыз етуге болады.";
 "Your transition" = "Тұрықтық";
 "Zoom in" = "Жүзіліктің";
+
+"All Artwork" = "Барлық туындылар";
+"Artwork name" = "Туынды атауы";
+"Could not save changes" = "Өзгерістерді сақтау мүмкін болмады";
+"Folder name" = "Қалта атауы";
+"Folders" = "Қалталар";
+"Move to Folder" = "Қалтаға жылжыту";
+"New Folder" = "Жаңа қалта";
+"No artwork" = "Туындылар жоқ";
+"No Folder" = "Қалтасыз";
+"Rename" = "Атауын өзгерту";
+"Share" = "Бөлісу";

@@ -5,6 +5,9 @@ struct GalleryPlaybackFullscreenView: View {
     @Binding var isPresented: Bool
 
     @EnvironmentObject private var library: ArtworkLibrary
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var playbackPreferences = MosaicPlaybackPreferences()
+    @AppStorage(GlyphCanvasStorageKey.showSourceOverlay) private var showSourceOverlay = true
     @StateObject private var viewModel = AppViewModel()
     @State private var finishedLoading = false
     @State private var isZoomed = false
@@ -18,11 +21,12 @@ struct GalleryPlaybackFullscreenView: View {
                     StudioMosaicInteractiveCanvas(
                         displayImage: image,
                         sourceOverlay: viewModel.sourceImageForOverlay,
-                        showSourceOverlay: viewModel.showSourceOverlay,
-                        imagePadding: 10,
+                        showSourceOverlay: showSourceOverlay,
+                        imagePadding: 0,
                         recentGlyphs: viewModel.recentVisibleGlyphs,
                         onCanvasTap: togglePlayback,
-                        isZoomed: $isZoomed
+                        isZoomed: $isZoomed,
+                        sourceOpacity: viewModel.sourceBlendOpacity
                     )
                 } else if finishedLoading {
                     ContentUnavailableView("Could not open artwork", systemImage: "photo.badge.exclamationmark")
@@ -35,6 +39,9 @@ struct GalleryPlaybackFullscreenView: View {
         .background(GalleryTheme.plate.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .preferredColorScheme(.dark)
+        .onChange(of: playbackTiming, initial: true) { _, timing in
+            viewModel.playbackTiming = timing
+        }
         .simultaneousGesture(
             DragGesture(minimumDistance: 24)
                 .onEnded { value in
@@ -46,8 +53,7 @@ struct GalleryPlaybackFullscreenView: View {
         )
         .task(id: artworkID) {
             await viewModel.restoreArtwork(id: artworkID, library: library)
-            if viewModel.displayImage != nil, !viewModel.glyphHistory.isEmpty {
-                viewModel.playbackGlyphsPerSecond = Double(viewModel.glyphHistory.count) / 6
+            if !reduceMotion, !Task.isCancelled, viewModel.displayImage != nil, !viewModel.glyphHistory.isEmpty {
                 viewModel.startLoopingPlayback()
             }
             finishedLoading = true
@@ -81,6 +87,12 @@ struct GalleryPlaybackFullscreenView: View {
                             symbol: playing ? "pause.fill" : "play.fill", surface: .filled,
                             action: togglePlayback)
             .disabled(viewModel.glyphHistory.isEmpty)
+            MosaicSpeedMenu(glyphCount: viewModel.glyphCount, onPresentation: { if $0 { viewModel.pauseGalleryLoopPlayback() } }) {
+                viewModel.playbackTiming = playbackTiming
+                viewModel.endGalleryLoopPlaybackSession()
+                viewModel.startLoopingPlayback(restart: true)
+            }
+            .disabled(viewModel.glyphHistory.isEmpty)
             Spacer()
             GlyphIconAction(title: favorited ? "Remove favorite" : "Favorite",
                             symbol: favorited ? "heart.fill" : "heart") {
@@ -96,12 +108,16 @@ struct GalleryPlaybackFullscreenView: View {
         .padding(12)
     }
 
+    private var playbackTiming: MosaicPlaybackTiming {
+        playbackPreferences.timing
+    }
+
     private func togglePlayback() {
         guard !viewModel.glyphHistory.isEmpty else { return }
         if viewModel.isPlayingBack {
             viewModel.pauseGalleryLoopPlayback()
         } else {
-            viewModel.resumeGalleryLoopPlayback()
+            viewModel.startLoopingPlayback()
         }
     }
 

@@ -109,6 +109,7 @@
 "Duration" = "Длительность";
 "Each unique word becomes a stamp." = "Каждый уникальный слово становится штампом.";
 "ECHO" = "ЭКО";
+"Ease in and out" = "Плавное начало и завершение";
 "Edges" = "Края";
 "Edit stamps" = "Изменить штампы";
 "Email-safe" = "Электронная почта безопасна";
@@ -241,9 +242,9 @@
 "Photos" = "Фото";
 "Photos access denied." = "Фотографии отказ в доступ.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Выбирайте фоновый клип и входящий клип. Первая рамка входящего клипа строится из глифов на верхней части фонового поля, а затем начинает играть.";
-"Pick a photo" = "Выбираем фото";
+"Pick a photo" = "Выберите фото";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "То, что они говорят, становится куполом слов вдоль дна рамки, меняя линию по линии, поэтому взыскания являются частью видео.";
-"Pictures into glyphs" = "Фотографии в глиф";
+"Pictures into glyphs" = "Снимки из символов";
 "PIXEL" = "ПИКСЕЛЬ";
 "Platform / utility" = "Платформа/утилита";
 "Play" = "Играть";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Сбережение искусства";
 "Scrub timeline" = "Скриншоты Timeline";
 "Settings" = "Настройки";
-"Shape it live" = "Формируйте его живым";
+"Shape it live" = "Меняйте на ходу";
 "Share video" = "Поделиться видео";
 "SHIFT" = "ПЕРЕМЕЩЕНИЕ";
 "Show glyph sample" = "Показать глиф";
@@ -317,6 +318,7 @@
 "Sparkle" = "Искры";
 "Speech recognition isn't available for your language right now." = "Признание речи на вашем языке в настоящее время не доступно.";
 "Spin In" = "Появление с вращением";
+"Speed" = "Скорость";
 "Stamp preview" = "Предыдущая статьяStamp Preview";
 "Stamp source" = "Источник штампа";
 "Stamps" = "Штампы";
@@ -357,7 +359,7 @@
 "Transitions" = "Переходы";
 "Transparent background" = "Прозрачный фон";
 "Tune the mosaic" = "Настроить мозаику";
-"Turn an image into a mosaic of characters." = "Сделайте изображение в мозаику персонажей.";
+"Turn an image into a mosaic of characters." = "Превратите фотографию в мозаику из букв и символов.";
 "Typewriter" = "Пишущая машинка";
 "Unique stamps: %lld" = "Уникальные штампы: %lld";
 "Unmute" = "Необычно";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Ваши фотографии и произведения искусства остаются на этом устройстве. GlyphCanvas не имеет аккаунтов, объявлений или аналитиков.";
 "Your transition" = "Ваша переходная";
 "Zoom in" = "Зоо в";
+
+"All Artwork" = "Все работы";
+"Artwork name" = "Название работы";
+"Could not save changes" = "Не удалось сохранить изменения";
+"Folder name" = "Название папки";
+"Folders" = "Папки";
+"Move to Folder" = "Переместить в папку";
+"New Folder" = "Новая папка";
+"No artwork" = "Нет работ";
+"No Folder" = "Без папки";
+"Rename" = "Переименовать";
+"Share" = "Поделиться";

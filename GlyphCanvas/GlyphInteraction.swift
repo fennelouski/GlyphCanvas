@@ -17,7 +17,7 @@ enum GlyphMotion {
 
 struct GlyphButtonStyle: ButtonStyle {
     enum Surface {
-        case bare, filled, tinted
+        case bare, filled, tinted, artwork
     }
 
     var surface: Surface = .bare
@@ -50,9 +50,9 @@ struct GlyphButtonStyle: ButtonStyle {
                 )
                 .animation(GlyphMotion.fade, value: isHovering)
                 .overlay {
-                    if surface != .bare, !configuration.isPressed && isEnabled {
+                    if (surface == .tinted || surface == .artwork), !configuration.isPressed && isEnabled {
                         RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(GalleryTheme.studioStroke.opacity(0.4), lineWidth: surface == .tinted ? 1 : 0)
+                            .strokeBorder(surface == .artwork ? .white.opacity(0.35) : GalleryTheme.studioStroke.opacity(0.4))
                             .allowsHitTesting(false)
                     }
                 }
@@ -65,6 +65,7 @@ struct GlyphButtonStyle: ButtonStyle {
             case .bare: configuration.role == .destructive ? GalleryTheme.settingsDanger : GalleryTheme.headline
             case .filled: theme.onAccent
             case .tinted: theme.accent
+            case .artwork: .white
             }
         }
 
@@ -73,6 +74,7 @@ struct GlyphButtonStyle: ButtonStyle {
             case .bare: isHovering && isEnabled ? theme.secondaryButtonFill.opacity(0.55) : .clear
             case .filled: theme.accent.opacity(isHovering ? 0.87 : 1)
             case .tinted: theme.secondaryButtonFill.opacity(isHovering ? 0.72 : 1)
+            case .artwork: isHovering ? Color(white: 0.21) : GalleryTheme.plate
             }
         }
     }
@@ -139,6 +141,7 @@ struct GlyphIconAction: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
                 .frame(minWidth: 20)
                 .accessibilityHidden(true)

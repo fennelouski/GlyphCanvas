@@ -27,7 +27,6 @@ struct StudioParameterSlider: View {
                 Text(title)
             }
             .labelsHidden()
-            .accessibilityLabel(Text(title))
         }
     }
 }
@@ -91,7 +90,7 @@ struct StudioTransportLayout: Layout {
         let width = proposal.width ?? idealWidth
         let height = idealWidth <= width
             ? max(controls.height, status.height)
-            : controls.height + spacing + status.height
+            : controls.height + spacing + subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
         return CGSize(width: width, height: height)
     }
 
@@ -104,7 +103,7 @@ struct StudioTransportLayout: Layout {
         } else {
             subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: .unspecified)
             subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + controls.height + spacing),
-                              anchor: .topLeading, proposal: .unspecified)
+                              anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
         }
     }
 }

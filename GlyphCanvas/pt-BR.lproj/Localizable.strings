@@ -109,6 +109,7 @@
 "Duration" = "Duração";
 "Each unique word becomes a stamp." = "Cada palavra única se torna um símbolo.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Início e fim suaves";
 "Edges" = "Bordas";
 "Edit stamps" = "Editar carimbos";
 "Email-safe" = "Email Seguro";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Escolha um clipe de fundo e um clipe de entrada. o primeiro quadro do clipe de entrada se constrói de glifos na parte superior do fundo, e então começa a jogar.";
 "Pick a photo" = "Escolha uma foto";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "O que eles dizem se torna uma pedaço de palavras ao longo do fundo do quadro, mudando linha por linha, então as capções são parte do vídeo.";
-"Pictures into glyphs" = "Imagens em Glifos";
+"Pictures into glyphs" = "Fotos feitas de caracteres";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Plataforma/utilitário";
 "Play" = "Jogo";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Girar no sentido anti-horário";
 "Save exported PNGs to your gallery too." = "Salve PNGs exportados para a sua galeria também.";
 "Save failed: %@" = "Salva falhado: %@";
-"Save or share" = "Save ou compartilhar";
+"Save or share" = "Salve ou compartilhe";
 "Save to gallery" = "Salvar na galeria";
 "Saved and archived to gallery." = "Salvo e arquivado para galeria.";
 "Saved GIF to Photos." = "GIF para fotos.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Economizar arte";
 "Scrub timeline" = "TIME DE CRUB";
 "Settings" = "Ajustes";
-"Shape it live" = "Formar a vida";
+"Shape it live" = "Edite em tempo real";
 "Share video" = "Compartilhe o vídeo";
 "SHIFT" = "MUDANÇA";
 "Show glyph sample" = "Mostrar amostra de glif";
@@ -317,6 +318,7 @@
 "Sparkle" = "Cintilação";
 "Speech recognition isn't available for your language right now." = "O reconhecimento de fala não está disponível para a sua língua no momento.";
 "Spin In" = "Entrada giratória";
+"Speed" = "Velocidade";
 "Stamp preview" = "Previsão de Stamp";
 "Stamp source" = "Fonte do carimbo";
 "Stamps" = "Carimbos";
@@ -357,7 +359,7 @@
 "Transitions" = "Transições";
 "Transparent background" = "Fundo transparente";
 "Tune the mosaic" = "Ajustar o mosaico";
-"Turn an image into a mosaic of characters." = "Converse uma imagem em uma mosaica de personagens.";
+"Turn an image into a mosaic of characters." = "Transforme uma foto em um mosaico de letras e símbolos.";
 "Typewriter" = "Máquina de escrever";
 "Unique stamps: %lld" = "Carimbos únicos: %lld";
 "Unmute" = "Inúmeros";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "As suas fotos e obras ficam neste dispositivo. o GlyphCanvas não tem contas, anúncios ou análises.";
 "Your transition" = "Sua transição";
 "Zoom in" = "Zoom em";
+
+"All Artwork" = "Todas as obras";
+"Artwork name" = "Nome da obra";
+"Could not save changes" = "Não foi possível salvar as alterações";
+"Folder name" = "Nome da pasta";
+"Folders" = "Pastas";
+"Move to Folder" = "Mover para pasta";
+"New Folder" = "Nova pasta";
+"No artwork" = "Nenhuma obra";
+"No Folder" = "Sem pasta";
+"Rename" = "Renomear";
+"Share" = "Compartilhar";

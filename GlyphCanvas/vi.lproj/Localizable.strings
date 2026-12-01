@@ -109,6 +109,7 @@
 "Duration" = "Thời gian";
 "Each unique word becomes a stamp." = "Mỗi từ độc đáo trở thành một dấu hiệu.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Bắt đầu và kết thúc chậm dần";
 "Edges" = "Edges Đánh giá";
 "Edit stamps" = "Sửa dấu";
 "Email-safe" = "Email an toàn";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITAN ĐÀI LOAN";
 "Mosaic canvas" = "Mosaic canvas";
 "Mosaic preview" = "Xem trước tranh ghép";
-"Mosaics" = "Mosaic";
+"Mosaics" = "Tranh ghép";
 "Mute" = "Mút";
 "NEON" = "NEON";
 "New mosaic" = "Tranh ghép mới";
@@ -241,9 +242,9 @@
 "Photos" = "Ảnh";
 "Photos access denied." = "Ảnh truy cập bị từ chối";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Chọn một clip nền và một clip nhập. khung đầu tiên của clip nhập xây dựng bản thân từ glyphs trên nền, sau đó bắt đầu chơi.";
-"Pick a photo" = "chọn một ảnh";
+"Pick a photo" = "Chọn ảnh";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Những gì họ nói trở thành một mảnh từ dọc theo đáy khung, thay đổi dòng theo dòng, vì vậy các đoạn ghi lại là một phần của video.";
-"Pictures into glyphs" = "Hình ảnh trong glyphs";
+"Pictures into glyphs" = "Ảnh ghép từ ký tự";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platform / tiện ích";
 "Play" = "chơi";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Đánh giá counterwatchwise";
 "Save exported PNGs to your gallery too." = "Lưu PNG xuất khẩu đến galeri của bạn cũng.";
 "Save failed: %@" = "Lưu thất bại: %@";
-"Save or share" = "Save or share hoặc chia sẻ";
+"Save or share" = "Lưu hoặc chia sẻ";
 "Save to gallery" = "Lưu vào thư viện";
 "Saved and archived to gallery." = "Lưu và lưu trữ trong gallery.";
 "Saved GIF to Photos." = "Giữ GIF cho ảnh";
@@ -303,7 +304,7 @@
 "Saving artwork" = "tiết kiệm nghệ thuật";
 "Scrub timeline" = "Tính năng Scrub";
 "Settings" = "Cài đặt";
-"Shape it live" = "Hình thành nó sống";
+"Shape it live" = "Chỉnh sửa ngay khi tạo";
 "Share video" = "chia sẻ video";
 "SHIFT" = "CHUYỂN ĐỔI";
 "Show glyph sample" = "Hiển thị Glyph";
@@ -317,6 +318,7 @@
 "Sparkle" = "Lấp lánh";
 "Speech recognition isn't available for your language right now." = "Nhận thức ngôn ngữ không sẵn dùng cho ngôn ngữ của bạn ngay bây giờ.";
 "Spin In" = "Xoay vào";
+"Speed" = "Tốc độ";
 "Stamp preview" = "Đánh giá Preview";
 "Stamp source" = "Nguồn Stamp";
 "Stamps" = "Dấu";
@@ -357,7 +359,7 @@
 "Transitions" = "Chuyển cảnh";
 "Transparent background" = "nền minh bạch";
 "Tune the mosaic" = "Tinh chỉnh tranh ghép";
-"Turn an image into a mosaic of characters." = "Chuyển đổi một hình ảnh thành một mosaic của nhân vật.";
+"Turn an image into a mosaic of characters." = "Biến ảnh thành tranh ghép bằng chữ cái và ký hiệu.";
 "Typewriter" = "Máy đánh chữ";
 "Unique stamps: %lld" = "Dấu khác nhau: %lld";
 "Unmute" = "không nhiều";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Các bức ảnh và tác phẩm nghệ thuật của bạn vẫn còn trên thiết bị này.GlyphCanvas không có tài khoản, quảng cáo hoặc phân tích.";
 "Your transition" = "Chuyển đổi của bạn";
 "Zoom in" = "Zoom trong";
+
+"All Artwork" = "Tất cả tác phẩm";
+"Artwork name" = "Tên tác phẩm";
+"Could not save changes" = "Không thể lưu thay đổi";
+"Folder name" = "Tên thư mục";
+"Folders" = "Thư mục";
+"Move to Folder" = "Chuyển vào thư mục";
+"New Folder" = "Thư mục mới";
+"No artwork" = "Không có tác phẩm";
+"No Folder" = "Không có thư mục";
+"Rename" = "Đổi tên";
+"Share" = "Chia sẻ";

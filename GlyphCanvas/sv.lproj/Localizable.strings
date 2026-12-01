@@ -109,6 +109,7 @@
 "Duration" = "längd";
 "Each unique word becomes a stamp." = "Varje enda ord blir ett stempel.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Mjuk start och avslutning";
 "Edges" = "Kanter";
 "Edit stamps" = "Redigera stämplar";
 "Email-safe" = "e-postsäkerhet";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITAN";
 "Mosaic canvas" = "Mosaik kanvas";
 "Mosaic preview" = "Förhandsvisning av mosaik";
-"Mosaics" = "Mosaik";
+"Mosaics" = "Mosaiker";
 "Mute" = "Mötet";
 "NEON" = "NEON";
 "New mosaic" = "Ny mosaik";
@@ -243,7 +244,7 @@
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Välj en bakgrundsclip och en inkommande klip. Inkommande klippens första ram bygger sig ut ur glyphs ovanför bakgrunden, sedan börjar spela.";
 "Pick a photo" = "Välj ett foto";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Vad de säger blir en pjäs av ord längs botten av ram, ändra linje efter linje, så kapningarna är en del av videon.";
-"Pictures into glyphs" = "Bilder i glyphs";
+"Pictures into glyphs" = "Bilder gjorda av tecken";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Plattform / verktyg";
 "Play" = "Spela";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Spara konstverk";
 "Scrub timeline" = "Scrub Timeline";
 "Settings" = "Inställningar";
-"Shape it live" = "Skapa det levande";
+"Shape it live" = "Forma det i realtid";
 "Share video" = "Dela videon";
 "SHIFT" = "BYTE";
 "Show glyph sample" = "Visa glyph prov";
@@ -317,6 +318,7 @@
 "Sparkle" = "Glimmer";
 "Speech recognition isn't available for your language right now." = "Talkkänning är inte tillgänglig för ditt språk just nu.";
 "Spin In" = "Snurra in";
+"Speed" = "Hastighet";
 "Stamp preview" = "Stamp förhandsvisning";
 "Stamp source" = "Stämpelkälla";
 "Stamps" = "Stämplar";
@@ -357,7 +359,7 @@
 "Transitions" = "Övergångar";
 "Transparent background" = "Transparent bakgrund";
 "Tune the mosaic" = "Finjustera mosaiken";
-"Turn an image into a mosaic of characters." = "Omvandla en bild till en mosaik av tecken.";
+"Turn an image into a mosaic of characters." = "Förvandla ett foto till en mosaik av bokstäver och symboler.";
 "Typewriter" = "Skrivmaskin";
 "Unique stamps: %lld" = "Unika stämplar: %lld";
 "Unmute" = "Oväder";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Dina foton och konstverk stannar på den här enheten.GlyphCanvas har inga konton, annonser eller analyser.";
 "Your transition" = "Din övergång";
 "Zoom in" = "Zoom i";
+
+"All Artwork" = "Alla verk";
+"Artwork name" = "Verkets namn";
+"Could not save changes" = "Det gick inte att spara ändringarna";
+"Folder name" = "Mappnamn";
+"Folders" = "Mappar";
+"Move to Folder" = "Flytta till mapp";
+"New Folder" = "Ny mapp";
+"No artwork" = "Inga verk";
+"No Folder" = "Ingen mapp";
+"Rename" = "Byt namn";
+"Share" = "Dela";

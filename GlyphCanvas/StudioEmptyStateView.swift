@@ -5,10 +5,12 @@ struct StudioEmptyStateView: View {
     let onImagePicked: (CGImage, ImportHints?) -> Void
     var autoPresentImagePicker: Binding<Bool>?
 
+    @EnvironmentObject private var library: ArtworkLibrary
     @State private var showURLImport = false
 
     var body: some View {
-        GlyphWelcome(title: "Start a mosaic", subtitle: nil) {
+        GlyphWelcome(title: library.entries.isEmpty ? "Pictures into glyphs" : "Start a mosaic",
+                     subtitle: library.entries.isEmpty ? "Turn an image into a mosaic of characters." : nil) {
             HStack(spacing: 8) {
                 imagePicker
                 urlButton
@@ -18,7 +20,9 @@ struct StudioEmptyStateView: View {
     }
 
     private var imagePicker: some View {
-        PlatformImagePicker(onImagePicked: onImagePicked, autoPresentImagePicker: autoPresentImagePicker)
+        PlatformImagePicker(onImagePicked: onImagePicked, autoPresentImagePicker: autoPresentImagePicker,
+                            title: library.entries.isEmpty ? "New mosaic" : "Choose image")
+            .accessibilityIdentifier(library.entries.isEmpty ? "gallery.newMosaic" : "studio.chooseImage")
     }
 
     private var urlButton: some View {

@@ -109,6 +109,7 @@
 "Duration" = "Trukmė";
 "Each unique word becomes a stamp." = "Kiekvienas žodis tampa žymės.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Tolygus įsibėgėjimas ir sulėtėjimas";
 "Edges" = "Edgė";
 "Edit stamps" = "Redaguoti antspaudus";
 "Email-safe" = "E-mail saugus";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITANŲ";
 "Mosaic canvas" = "Mosaikos kanvas";
 "Mosaic preview" = "Mozaikos peržiūra";
-"Mosaics" = "Mosaikos";
+"Mosaics" = "Mozaikos";
 "Mute" = "Mutu";
 "NEON" = "NEONAS";
 "New mosaic" = "Nauja mozaika";
@@ -241,9 +242,9 @@
 "Photos" = "Nuotraukos";
 "Photos access denied." = "Nuotraukų prieiga atsisakoma.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Pasirinkite foninį klipą ir įeinančią klipą. Įeinančio klipo pirmoji rėmas pastatytas iš glifų viršutinėje fonoje, tada pradeda žaisti.";
-"Pick a photo" = "Paimkite nuotrauką";
+"Pick a photo" = "Pasirinkite nuotrauką";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Tai, ką jie sako, tampa žodžių rinkinys, besikeičiančio liniją pagal liniją, todėl vaizdo įrašai yra video dalis.";
-"Pictures into glyphs" = "Nuotraukos į glifus";
+"Pictures into glyphs" = "Nuotraukos iš ženklų";
 "PIXEL" = "PIKSELIŲ";
 "Platform / utility" = "Platformos / Naudojimo paslaugos";
 "Play" = "Žaisti";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rotacijos antroji valanda";
 "Save exported PNGs to your gallery too." = "Taip pat išsaugokite eksportuotus PNG į savo galeriją.";
 "Save failed: %@" = "Išsaugoti nesėkmingai: %@";
-"Save or share" = "Išsaugoti arba dalintis";
+"Save or share" = "Išsaugokite arba bendrinkite";
 "Save to gallery" = "Išsaugoti galerijoje";
 "Saved and archived to gallery." = "Išsaugotas ir archyvuotas galerijoje.";
 "Saved GIF to Photos." = "Išsaugoti GIF nuotraukoms.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Sutaupyti meno darbus";
 "Scrub timeline" = "Scrubų laikrodis";
 "Settings" = "Nustatymai";
-"Shape it live" = "Gyvenimas formuojamas";
+"Shape it live" = "Koreguokite realiuoju laiku";
 "Share video" = "Pasidalinkite vaizdo";
 "SHIFT" = "PERKELTI";
 "Show glyph sample" = "Parodyti Glifio pavyzdį";
@@ -317,6 +318,7 @@
 "Sparkle" = "Žiežirbos";
 "Speech recognition isn't available for your language right now." = "Kalbos pripažinimas šiuo metu nėra prieinamas jūsų kalba.";
 "Spin In" = "Įėjimas sukantis";
+"Speed" = "Greitis";
 "Stamp preview" = "Prekės premjeras";
 "Stamp source" = "Šaltinis spausdinimas";
 "Stamps" = "Antspaudai";
@@ -357,7 +359,7 @@
 "Transitions" = "Perėjimai";
 "Transparent background" = "skaidrus fonas";
 "Tune the mosaic" = "Derinti mozaiką";
-"Turn an image into a mosaic of characters." = "Pakeiskite vaizdą į simbolių mosaiką.";
+"Turn an image into a mosaic of characters." = "Paverskite nuotrauką raidžių ir simbolių mozaika.";
 "Typewriter" = "Rašomoji mašinėlė";
 "Unique stamps: %lld" = "Unikalūs antspaudai: %lld";
 "Unmute" = "Neįtikėtina";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Jūsų nuotraukos ir meno kūriniai lieka šioje įrenginyje. „GlyphCanvas“ neturi sąskaitų, skelbimų ar analitikos.";
 "Your transition" = "Jūsų perėjimas";
 "Zoom in" = "Zoom į";
+
+"All Artwork" = "Visi kūriniai";
+"Artwork name" = "Kūrinio pavadinimas";
+"Could not save changes" = "Nepavyko išsaugoti pakeitimų";
+"Folder name" = "Aplanko pavadinimas";
+"Folders" = "Aplankai";
+"Move to Folder" = "Perkelti į aplanką";
+"New Folder" = "Naujas aplankas";
+"No artwork" = "Kūrinių nėra";
+"No Folder" = "Be aplanko";
+"Rename" = "Pervadinti";
+"Share" = "Bendrinti";

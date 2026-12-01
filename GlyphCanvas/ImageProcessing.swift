@@ -713,7 +713,7 @@ enum ImageProcessing {
 
     /// Decodes image data to a `CGImage` with EXIF orientation applied to pixel data (upright bitmap).
     /// Uses `CGImageSourceCreateThumbnailAtIndex` with `kCGImageSourceCreateThumbnailWithTransform` so
-    /// library/file/URL imports match Photos; falls back to raw decode if thumbnail creation fails.
+    /// library/file/URL imports match Photos.
     nonisolated static func decodeCGImage(data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             return nil
@@ -742,17 +742,21 @@ enum ImageProcessing {
         if let oriented = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
             return oriented
         }
+        if let orientation = properties[kCGImagePropertyOrientation] as? NSNumber,
+           orientation.uint32Value != CGImagePropertyOrientation.up.rawValue {
+            return nil
+        }
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 
     // MARK: - Import adjust (rotate / crop)
 
     /// Bitmap context with Core Graphics default coordinate system (origin bottom-left, +y up). Used for lossless quarter-turn rotation.
-    nonisolated private static func makeBitmapContextUnflipped(width: Int, height: Int) -> CGContext? {
+    nonisolated private static func makeBitmapContextUnflipped(width: Int, height: Int, data: UnsafeMutableRawPointer? = nil) -> CGContext? {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
         return CGContext(
-            data: nil,
+            data: data,
             width: width,
             height: height,
             bitsPerComponent: 8,
@@ -784,16 +788,14 @@ enum ImageProcessing {
         let hf = CGFloat(h)
         switch q {
         case 1:
-            // 90° CCW
-            ctx.translateBy(x: 0, y: wf)
-            ctx.rotate(by: -.pi / 2)
+            ctx.translateBy(x: hf, y: 0)
+            ctx.rotate(by: .pi / 2)
         case 2:
             ctx.translateBy(x: wf, y: hf)
             ctx.rotate(by: .pi)
         case 3:
-            // 90° CW
-            ctx.translateBy(x: hf, y: 0)
-            ctx.rotate(by: .pi / 2)
+            ctx.translateBy(x: 0, y: wf)
+            ctx.rotate(by: -.pi / 2)
         default:
             break
         }
@@ -813,21 +815,12 @@ enum ImageProcessing {
         let nh = max(0, min(1 - ny, normalizedRect.size.height))
         guard nw > 0, nh > 0 else { return nil }
 
-        // CGImage cropping uses bottom-left origin.
-        var crop = CGRect(
+        let crop = CGRect(
             x: nx * iw,
-            y: (1.0 - ny - nh) * ih,
+            y: ny * ih,
             width: nw * iw,
             height: nh * ih
-        )
-        crop = crop.integral
-        crop.origin.x = floor(crop.origin.x)
-        crop.origin.y = floor(crop.origin.y)
-        crop.size.width = max(1, ceil(crop.size.width))
-        crop.size.height = max(1, ceil(crop.size.height))
-
-        let bounds = CGRect(x: 0, y: 0, width: iw, height: ih)
-        crop = crop.intersection(bounds)
+        ).integral.intersection(CGRect(x: 0, y: 0, width: iw, height: ih))
         guard crop.width >= 1, crop.height >= 1 else { return nil }
         return image.cropping(to: crop)
     }
@@ -844,7 +837,7 @@ enum ImageProcessing {
         let targetWidth = max(Int((CGFloat(sourceWidth) * scale).rounded()), 1)
         let targetHeight = max(Int((CGFloat(sourceHeight) * scale).rounded()), 1)
 
-        guard let context = makeContext(width: targetWidth, height: targetHeight, data: nil) else {
+        guard let context = makeBitmapContextUnflipped(width: targetWidth, height: targetHeight) else {
             throw ImageProcessingError.contextFailure
         }
 
@@ -858,7 +851,8 @@ enum ImageProcessing {
 
     nonisolated static func makePixelBuffer(from image: CGImage) throws -> PixelBuffer {
         let buffer = PixelBuffer(width: image.width, height: image.height)
-        guard let context = makeContext(width: image.width, height: image.height, data: buffer.data) else {
+        // The untransformed draw writes the image's top row at buffer row zero.
+        guard let context = makeBitmapContextUnflipped(width: image.width, height: image.height, data: buffer.data) else {
             throw ImageProcessingError.contextFailure
         }
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
@@ -922,17 +916,7 @@ enum ImageProcessing {
     }
 
     nonisolated static func makeContext(width: Int, height: Int, data: UnsafeMutableRawPointer?) -> CGContext? {
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
-        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
-        guard let context = CGContext(
-            data: data,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: width * 4,
-            space: colorSpace,
-            bitmapInfo: bitmapInfo
-        ) else {
+        guard let context = makeBitmapContextUnflipped(width: width, height: height, data: data) else {
             return nil
         }
 
@@ -1005,15 +989,19 @@ enum ImageProcessing {
         )
         let line = makeAttributedLine(character: glyph.character, fontSize: glyph.fontSize, color: glyph.color, bold: glyph.isBold)
         let bounds = CTLineGetBoundsWithOptions(line, [.useGlyphPathBounds, .useOpticalBounds])
+        drawCenteredLine(line, bounds: bounds, at: center, rotation: glyph.rotationRadians, in: context)
+    }
 
+    nonisolated private static func drawCenteredLine(
+        _ line: CTLine, bounds: CGRect, at center: CGPoint, rotation: CGFloat, in context: CGContext
+    ) {
         context.saveGState()
         context.translateBy(x: center.x, y: center.y)
-        context.rotate(by: glyph.rotationRadians)
-        // Flipped bitmap CTM (scale 1,-1) has determinant −1, which mirrors Core Text output.
-        // An extra horizontal flip restores a proper (orientation-preserving) transform for glyphs.
-        context.scaleBy(x: -1, y: 1)
+        context.rotate(by: rotation)
+        // Canvas positions are top-down, but Core Text glyphs use an upward y-axis.
+        context.scaleBy(x: 1, y: -1)
         context.textMatrix = .identity
-        context.textPosition = CGPoint(x: bounds.midX, y: -bounds.midY)
+        context.textPosition = CGPoint(x: -bounds.midX, y: -bounds.midY)
         CTLineDraw(line, context)
         context.restoreGState()
     }
@@ -1045,14 +1033,7 @@ enum ImageProcessing {
 
         let cx = CGFloat(rw) / 2
         let cy = CGFloat(rh) / 2
-        ctx.saveGState()
-        ctx.translateBy(x: cx, y: cy)
-        ctx.rotate(by: rotationRadians)
-        ctx.scaleBy(x: -1, y: 1)
-        ctx.textMatrix = .identity
-        ctx.textPosition = CGPoint(x: bounds.midX, y: -bounds.midY)
-        CTLineDraw(line, ctx)
-        ctx.restoreGState()
+        drawCenteredLine(line, bounds: bounds, at: CGPoint(x: cx, y: cy), rotation: rotationRadians, in: ctx)
 
         return ctx.makeImage()
     }
@@ -1072,7 +1053,9 @@ enum ImageProcessing {
         let ih = CGFloat(image.height)
         let cx = CGFloat(scratchWidth) / 2 + offsetX
         let cy = CGFloat(scratchHeight) / 2 + offsetY
-        let rect = CGRect(x: cx - iw / 2, y: cy - ih / 2, width: iw, height: ih)
+        scratchContext.translateBy(x: cx, y: cy)
+        scratchContext.scaleBy(x: 1, y: -1)
+        let rect = CGRect(x: -iw / 2, y: -ih / 2, width: iw, height: ih)
         scratchContext.draw(image, in: rect)
         scratchContext.restoreGState()
     }

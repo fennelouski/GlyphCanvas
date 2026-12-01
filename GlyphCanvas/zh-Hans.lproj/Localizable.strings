@@ -109,6 +109,7 @@
 "Duration" = "长度";
 "Each unique word becomes a stamp." = "每一个单词都变成一个标志。";
 "ECHO" = "埃科";
+"Ease in and out" = "缓入缓出";
 "Edges" = "边缘";
 "Edit stamps" = "编辑印章";
 "Email-safe" = "电子邮件安全";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "米特洛普";
 "Mosaic canvas" = "摩西  ⁇";
 "Mosaic preview" = "马赛克预览";
-"Mosaics" = "摩西";
+"Mosaics" = "马赛克作品";
 "Mute" = "混蛋";
 "NEON" = "尼昂";
 "New mosaic" = "新建马赛克";
@@ -241,9 +242,9 @@
 "Photos" = "照片";
 "Photos access denied." = "照片被拒绝访问";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "选择背景剪辑和一个进入剪辑,即即将到来的剪辑的第一框架从背景顶部的格里夫中建立起来,然后开始播放。";
-"Pick a photo" = "拍一张照片";
+"Pick a photo" = "选择照片";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "他们所说的一切变成一堆字,沿着框架的底部,线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线路线";
-"Pictures into glyphs" = "图片转换为Glyphs";
+"Pictures into glyphs" = "把照片变成字符艺术";
 "PIXEL" = "皮克斯";
 "Platform / utility" = "平台 / 工具";
 "Play" = "玩游戏";
@@ -303,7 +304,7 @@
 "Saving artwork" = "节省艺术作品";
 "Scrub timeline" = "斯克鲁布时间表";
 "Settings" = "设置";
-"Shape it live" = "形状活着";
+"Shape it live" = "实时调整";
 "Share video" = "分享视频";
 "SHIFT" = "转换";
 "Show glyph sample" = "显示Glyph 样品";
@@ -317,6 +318,7 @@
 "Sparkle" = "闪烁";
 "Speech recognition isn't available for your language right now." = "语言识别目前无法在您的语言中使用。";
 "Spin In" = "旋转入场";
+"Speed" = "速度";
 "Stamp preview" = "印刷预览";
 "Stamp source" = "戳记来源";
 "Stamps" = "印章";
@@ -357,7 +359,7 @@
 "Transitions" = "转场";
 "Transparent background" = "透明背景";
 "Tune the mosaic" = "调整马赛克";
-"Turn an image into a mosaic of characters." = "将图像转化为一个字符的摩萨克。";
+"Turn an image into a mosaic of characters." = "用字母和符号把照片拼成马赛克作品。";
 "Typewriter" = "打字机";
 "Unique stamps: %lld" = "不同印章：%lld";
 "Unmute" = "无数";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "您的照片和艺术作品仍然在该设备上. GlyphCanvas 没有帐户、广告或分析。";
 "Your transition" = "你的过渡";
 "Zoom in" = "⁇   ⁇   ⁇";
+
+"All Artwork" = "所有作品";
+"Artwork name" = "作品名称";
+"Could not save changes" = "无法保存更改";
+"Folder name" = "文件夹名称";
+"Folders" = "文件夹";
+"Move to Folder" = "移到文件夹";
+"New Folder" = "新建文件夹";
+"No artwork" = "没有作品";
+"No Folder" = "无文件夹";
+"Rename" = "重命名";
+"Share" = "分享";

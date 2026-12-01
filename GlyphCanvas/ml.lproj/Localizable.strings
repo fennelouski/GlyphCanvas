@@ -109,6 +109,7 @@
 "Duration" = "നീളം";
 "Each unique word becomes a stamp." = "ഓരോ വ്യത്യസ്തമായ വാക്കും ഒരു സ്റ്റാമ്പായി മാറുന്നു.";
 "ECHO" = "എക്കോ";
+"Ease in and out" = "പതുക്കെ തുടങ്ങി പതുക്കെ അവസാനിപ്പിക്കുക";
 "Edges" = "അതിരുകള്‍";
 "Edit stamps" = "സ്റ്റാമ്പുകൾ എഡിറ്റ് ചെയ്യുക";
 "Email-safe" = "ഈമെയില്‍-സേഫ്";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "മെട്രോപോളിറ്റന്‍usa. kgm";
 "Mosaic canvas" = "മോസൈക്ക് കരിനിഴല്‍";
 "Mosaic preview" = "മൊസൈക്ക് പ്രിവ്യൂ";
-"Mosaics" = "മൊസൈക്കുകള്‍";
+"Mosaics" = "മൊസൈക്കുകൾ";
 "Mute" = "ശബ്ദം ഒഴിയ്ക്കുക";
 "NEON" = "നിയോണ്‍";
 "New mosaic" = "പുതിയ മൊസൈക്ക്";
@@ -241,9 +242,9 @@
 "Photos" = "ഫോട്ടോകൾ";
 "Photos access denied." = "ഫോട്ടോകള്‍ കാണാന്‍ അനുവാദമില്ല.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "ഒരു പശ്ചാത്തല ക്ലിപ്പ്, ഒരു വരുന്ന ക്ലിപ്പ് എന്നിവ തെരഞ്ഞെടുക്കുക. വരുന്ന ക്ലിപ്പിന്റെ ആദ്യത്തെ ഫ്രെയിം പശ്ചാത്തലത്തിന്റെ മുകളില്‍ ഗ്ലിഫ്സ് ഉപയോഗിച്ച് തനിയെ ഉണ്ടാകുന്നു, തുടര്‍ന്ന് പ്ലേ ചെയ്യാന്‍ തുടങ്ങുന്നു.";
-"Pick a photo" = "ഒരു ഫോട്ടോ തെരഞ്ഞെടുക്കുക";
+"Pick a photo" = "ഫോട്ടോ തിരഞ്ഞെടുക്കൂ";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "ആരെങ്കിലും സംസാരിക്കുന്ന ഒരു വീഡിയോ തിരഞ്ഞെടുക്കുക. അവര്‍ പറയുന്ന വാക്കുകള്‍ ഫ്രെയിമിന്റെ താഴെയായി ഒരു വാക്കുകളുടെ തൂണായി മാറും, വരികള്‍ക്കിടയില്‍ മാറ്റം വരുത്തുന്നു, അപ്പോള്‍ കീബോര്‍ഡുകള്‍ വീഡിയോയുടെ ഭാഗമാകുന്നു.";
-"Pictures into glyphs" = "ചിത്രങ്ങള്‍ ഗ്ലൈഫുകളായി";
+"Pictures into glyphs" = "ഫോട്ടോയിൽനിന്ന് അക്ഷരകല";
 "PIXEL" = "പിക്സല്‍";
 "Platform / utility" = "പ്ലാറ്റ്ഫോം / ഉപകരണം";
 "Play" = "വായിക്കുക";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "ഘടികാരദിശയ്ക്കു് വിപരീതമായി കറക്കുക";
 "Save exported PNGs to your gallery too." = "എക്സ്പോര്‍ട്ട് ചെയ്ത PNG ചിത്രങ്ങള്‍ നിങ്ങളുടെ ഗാലറിയിലേയ്ക്കു് സൂക്ഷിക്കുക.";
 "Save failed: %@" = "സൂക്ഷിക്കുന്നതില്‍ പരാജയം: %@";
-"Save or share" = "സൂക്ഷിക്കുക അല്ലെങ്കില്‍ പങ്കിടുക";
+"Save or share" = "സംരക്ഷിക്കൂ അല്ലെങ്കിൽ പങ്കിടൂ";
 "Save to gallery" = "ഗാലറിയിലേക്ക് സംരക്ഷിക്കുക";
 "Saved and archived to gallery." = "ഗാലറിയില്‍ സൂക്ഷിച്ചു.";
 "Saved GIF to Photos." = "ഫോട്ടോകളിലേക്ക് GIF സൂക്ഷിച്ചു.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "ചിത്രങ്ങള്‍ സൂക്ഷിക്കുന്നു";
 "Scrub timeline" = "സമയരേഖ വൃത്തിയാക്കുക";
 "Settings" = "ക്രമീകരണങ്ങൾ";
-"Shape it live" = "ശൈലി മാറ്റൂ";
+"Shape it live" = "നിർമിക്കുന്നതിനിടെ മാറ്റൂ";
 "Share video" = "വീഡിയോ പങ്കിടുക";
 "SHIFT" = "ഷിഫ്റ്റ്";
 "Show glyph sample" = "ഗ്ലൈഫിന്റെ ഉദാഹരണം കാണിക്കുക";
@@ -317,6 +318,7 @@
 "Sparkle" = "മിന്നൽ";
 "Speech recognition isn't available for your language right now." = "നിങ്ങളുടെ ഭാഷയ്ക്കായി സംസാര തിരിച്ചറിയല്‍ ഇപ്പോള്‍ ലഭ്യമല്ല.";
 "Spin In" = "കറങ്ങി വരൽ";
+"Speed" = "വേഗം";
 "Stamp preview" = "മുദ്ര കണ്ടുനോക്കുക";
 "Stamp source" = "സ്റ്റാമ്പിന്റെ ഉറവിടം";
 "Stamps" = "സ്റ്റാമ്പുകൾ";
@@ -357,7 +359,7 @@
 "Transitions" = "ട്രാൻസിഷനുകൾ";
 "Transparent background" = "സുതാര്യമായ പശ്ചാത്തലം";
 "Tune the mosaic" = "മൊസൈക്ക് ക്രമീകരിക്കുക";
-"Turn an image into a mosaic of characters." = "ഒരു ചിത്രത്തെ അക്ഷരങ്ങളുടെ ഒരു മോസ്കായി മാറ്റുക. Name";
+"Turn an image into a mosaic of characters." = "ഒരു ഫോട്ടോയെ അക്ഷരങ്ങളും ചിഹ്നങ്ങളും ചേർന്ന മൊസൈക്കാക്കി മാറ്റൂ.";
 "Typewriter" = "ടൈപ്പ്‌റൈറ്റർ";
 "Unique stamps: %lld" = "തനതായ സ്റ്റാമ്പുകൾ: %lld";
 "Unmute" = "ശബ്ദം നീക്കം ചെയ്യുക";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "നിങ്ങളുടെ ഫോട്ടോകളും കലാപ്രവര്‍ത്തനങ്ങളും ഈ ഉപകരണത്തില്‍ തന്നെയുണ്ടാകും. ഗ്ലൈഫ്കാന്‍വാസിന് അക്കൗണ്ടുകളോ, പരസ്യങ്ങളോ, വിശകലനങ്ങളോ ഇല്ല.";
 "Your transition" = "നിങ്ങളുടെ മാറ്റം";
 "Zoom in" = "വലുതാക്കുക";
+
+"All Artwork" = "എല്ലാ കലാസൃഷ്ടികളും";
+"Artwork name" = "കലാസൃഷ്ടിയുടെ പേര്";
+"Could not save changes" = "മാറ്റങ്ങൾ സംരക്ഷിക്കാനായില്ല";
+"Folder name" = "ഫോൾഡറിന്റെ പേര്";
+"Folders" = "ഫോൾഡറുകൾ";
+"Move to Folder" = "ഫോൾഡറിലേക്ക് മാറ്റുക";
+"New Folder" = "പുതിയ ഫോൾഡർ";
+"No artwork" = "കലാസൃഷ്ടികളില്ല";
+"No Folder" = "ഫോൾഡർ ഇല്ല";
+"Rename" = "പേര് മാറ്റുക";
+"Share" = "പങ്കിടുക";

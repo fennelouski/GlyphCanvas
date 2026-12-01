@@ -109,6 +109,7 @@
 "Duration" = "लढत";
 "Each unique word becomes a stamp." = "प्रत्येक शब्द एक स्टॅम्प बनतो.";
 "ECHO" = "इको";
+"Ease in and out" = "संथ सुरुवात आणि शेवट";
 "Edges" = "एडजेन्स";
 "Edit stamps" = "स्टॅम्प संपादित करा";
 "Email-safe" = "ईमेल सुरक्षित";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "मेट्रो";
 "Mosaic canvas" = "मोसाई कैनवास";
 "Mosaic preview" = "मोझॅकचे पूर्वावलोकन";
-"Mosaics" = "मोसाई";
+"Mosaics" = "मोझेक";
 "Mute" = "मुदत";
 "NEON" = "नॅन";
 "New mosaic" = "नवीन मोझॅक";
@@ -241,9 +242,9 @@
 "Photos" = "फोटो";
 "Photos access denied." = "फोटो प्रवेश अस्वीकार करतात.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "यावर एक पृष्ठभूमि क्लिप आणि एक प्रवेश क्लिप काढणे. प्रवेश क्लिपच्या पहिल्या फ्रेमने पृष्ठभूमिच्या शीर्ष परगी ग्लिफ्सपासून स्वयं निर्माण केले, त्यानंतर खेळ सुरू केले.";
-"Pick a photo" = "एक फोटो काढून";
+"Pick a photo" = "फोटो निवडा";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "जे ते म्हणतात, फ्रेमच्या निचोटीवर शब्द एक टप्प बनतात, लाइन-दर-लाइन बदलते, म्हणून कल्पना व्हिडिओचे भाग आहेत.";
-"Pictures into glyphs" = "चित्र ग्लाइफमध्ये";
+"Pictures into glyphs" = "फोटोंमधून अक्षरकला";
 "PIXEL" = "पिक्सेल";
 "Platform / utility" = "मॅट्युल / उपयोगी";
 "Play" = "खेळा";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "रॉटॅट कॉन्ट्रॉकचॉक";
 "Save exported PNGs to your gallery too." = "आपल्या संग्रहालयमध्येही निर्यात केलेले PNGs बचाव.";
 "Save failed: %@" = "अन्न नसेल: %@";
-"Save or share" = "साझा करा किंवा साझा करा";
+"Save or share" = "जतन करा किंवा शेअर करा";
 "Save to gallery" = "गॅलरीत जतन करा";
 "Saved and archived to gallery." = "संग्रहीत आणि संग्रहीत केलेली गॅरेज.";
 "Saved GIF to Photos." = "फोटोवर GIF सोडवणे.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "कलाचे बचत";
 "Scrub timeline" = "स्क्रब टाइमलाइन";
 "Settings" = "सेटिंग्ज";
-"Shape it live" = "जीवनाचा आकार";
+"Shape it live" = "घडवत असताना बदल करा";
 "Share video" = "Video साझा करा";
 "SHIFT" = "बदल";
 "Show glyph sample" = "ग्लाइफ प्रॅम्युल";
@@ -317,6 +318,7 @@
 "Sparkle" = "चमचम";
 "Speech recognition isn't available for your language right now." = "भाषेचे ओळख आता तुमच्या भाषासाठी उपलब्ध नाही.";
 "Spin In" = "फिरत येणे";
+"Speed" = "वेग";
 "Stamp preview" = "प्रीव्ह्यू";
 "Stamp source" = "स्टॅम्प स्रोत";
 "Stamps" = "स्टॅम्प";
@@ -357,7 +359,7 @@
 "Transitions" = "संक्रमणे";
 "Transparent background" = "पारदर्शी पृष्ठभूमि";
 "Tune the mosaic" = "मोझॅक समायोजित करा";
-"Turn an image into a mosaic of characters." = "एक चित्र एक पात्र मोसायक बनवतो.";
+"Turn an image into a mosaic of characters." = "फोटोचे अक्षरे आणि चिन्हांच्या मोझेकमध्ये रूपांतर करा.";
 "Typewriter" = "टाइपरायटर";
 "Unique stamps: %lld" = "अद्वितीय स्टॅम्प: %lld";
 "Unmute" = "अमाव";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "तुमच्या फोटो आणि कलावर्क या डिवाइसवर राहतात. GlyphCanvasमध्ये खाते, विज्ञापन किंवा विश्लेषण नाही.";
 "Your transition" = "तुमचे संक्रमण";
 "Zoom in" = "जॉममध्ये";
+
+"All Artwork" = "सर्व कलाकृती";
+"Artwork name" = "कलाकृतीचे नाव";
+"Could not save changes" = "बदल जतन करता आले नाहीत";
+"Folder name" = "फोल्डरचे नाव";
+"Folders" = "फोल्डर";
+"Move to Folder" = "फोल्डरमध्ये हलवा";
+"New Folder" = "नवीन फोल्डर";
+"No artwork" = "कलाकृती नाहीत";
+"No Folder" = "फोल्डरशिवाय";
+"Rename" = "नाव बदला";
+"Share" = "शेअर करा";

@@ -109,6 +109,7 @@
 "Duration" = "Uzunluk";
 "Each unique word becomes a stamp." = "Her kelime bir çerçeve haline gelir.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Yumuşak başlangıç ve bitiş";
 "Edges" = "Kenarlar";
 "Edit stamps" = "Damgaları düzenle";
 "Email-safe" = "E-posta Güvenli";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITAN";
 "Mosaic canvas" = "Mosaik Kanvası";
 "Mosaic preview" = "Mozaik önizlemesi";
-"Mosaics" = "Mosaik";
+"Mosaics" = "Mozaikler";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Yeni mozaik";
@@ -241,9 +242,9 @@
 "Photos" = "Fotoğraflar";
 "Photos access denied." = "Fotoğraflar reddedildi.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Bir arka plan klibi ve bir giriş klibi seçin. giriş klibin ilk çerçevesi, arka planın üstündeki gliflerden oluşur ve sonra oynamaya başlar.";
-"Pick a photo" = "Bir fotoğraf çekmek";
+"Pick a photo" = "Fotoğraf seçin";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Konuşan biriyle bir video seçin. söyledikleri çerçeve alt kısmında bir kelime kümesi haline gelir, çizgiyi çizgiye göre değiştirir, bu yüzden çekimler videoya aittir.";
-"Pictures into glyphs" = "Glifler içine resimler";
+"Pictures into glyphs" = "Fotoğraflardan karakter sanatı";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platform / yardımcı program";
 "Play" = "Oyun oynamak";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Saat yönünün tersine döndür";
 "Save exported PNGs to your gallery too." = "Ayrıca galerinize ihraç edilen PNG'leri de kaydedin.";
 "Save failed: %@" = "Kaydetme başarısız: %@";
-"Save or share" = "Paylaş veya kaydet";
+"Save or share" = "Kaydedin veya paylaşın";
 "Save to gallery" = "Galeriye kaydet";
 "Saved and archived to gallery." = "Arşivlendi ve Galeriye kaydedildi.";
 "Saved GIF to Photos." = "Fotoğraflara GIF'ler kaydedildi.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Sanatçı tasarrufu";
 "Scrub timeline" = "Scrub Zamanlama";
 "Settings" = "Ayarlar";
-"Shape it live" = "Şekillendirir Yaşasın";
+"Shape it live" = "Anında biçimlendirin";
 "Share video" = "Video paylaşım";
 "SHIFT" = "DEĞIŞIMI";
 "Show glyph sample" = "Glif örnekleri göster";
@@ -317,6 +318,7 @@
 "Sparkle" = "Pırıltı";
 "Speech recognition isn't available for your language right now." = "Konuşma tanıma şu anda diliniz için mevcut değildir.";
 "Spin In" = "Dönerek giriş";
+"Speed" = "Hız";
 "Stamp preview" = "Stamp Önizleme";
 "Stamp source" = "Damga kaynağı";
 "Stamps" = "Damgalar";
@@ -357,7 +359,7 @@
 "Transitions" = "Geçişler";
 "Transparent background" = "Şeffaf arka plan";
 "Tune the mosaic" = "Mozaiği ayarla";
-"Turn an image into a mosaic of characters." = "Bir resim karakterlerin bir mosaik haline dönüştürün.";
+"Turn an image into a mosaic of characters." = "Fotoğrafı harf ve simgelerden oluşan bir mozaiğe dönüştürün.";
 "Typewriter" = "Daktilo";
 "Unique stamps: %lld" = "Benzersiz damgalar: %lld";
 "Unmute" = "Sıkı";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Fotoğraflarınız ve sanat eserleriniz bu cihazda kalır.GlyphCanvas'ın hesapları, reklamları veya analizleri yoktur.";
 "Your transition" = "Sizin geçişiniz";
 "Zoom in" = "Zoom içinde";
+
+"All Artwork" = "Tüm Eserler";
+"Artwork name" = "Eser adı";
+"Could not save changes" = "Değişiklikler kaydedilemedi";
+"Folder name" = "Klasör adı";
+"Folders" = "Klasörler";
+"Move to Folder" = "Klasöre Taşı";
+"New Folder" = "Yeni Klasör";
+"No artwork" = "Eser yok";
+"No Folder" = "Klasör yok";
+"Rename" = "Yeniden Adlandır";
+"Share" = "Paylaş";

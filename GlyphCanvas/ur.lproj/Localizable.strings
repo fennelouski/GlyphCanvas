@@ -109,6 +109,7 @@
 "Duration" = "دورانیہ";
 "Each unique word becomes a stamp." = "ہر منفرد لفظ ایک مہر بن جاتا ہے۔";
 "ECHO" = "بازگشت";
+"Ease in and out" = "آہستہ آغاز اور اختتام";
 "Edges" = "کنارے";
 "Edit stamps" = "مہروں میں ترمیم کریں";
 "Email-safe" = "ای میل کے لیے موزوں";
@@ -241,9 +242,9 @@
 "Photos" = "تصاویر";
 "Photos access denied." = "تصاویر تک رسائی کی اجازت نہیں ملی۔";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "پس منظر والا کلپ اور اگلا کلپ چنیں۔ اگلے کلپ کا پہلا فریم پس منظر پر نقشوں سے بنتا ہے، پھر کلپ چل پڑتا ہے۔";
-"Pick a photo" = "تصویر چنیں";
+"Pick a photo" = "تصویر منتخب کریں";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "ایسی ویڈیو چنیں جس میں کوئی بول رہا ہو۔ اس کے الفاظ فریم کے نیچے سطر بہ سطر بدلتے ہیں اور ذیلی عنوانات ویڈیو کا حصہ بن جاتے ہیں۔";
-"Pictures into glyphs" = "تصویروں سے نقش";
+"Pictures into glyphs" = "تصویر سے حرفی فن";
 "PIXEL" = "پکسل";
 "Platform / utility" = "پلیٹ فارم اور استعمال";
 "Play" = "چلائیں";
@@ -303,7 +304,7 @@
 "Saving artwork" = "فن پارہ محفوظ ہو رہا ہے";
 "Scrub timeline" = "ٹائم لائن پر آگے پیچھے جائیں";
 "Settings" = "ترتیبات";
-"Shape it live" = "براہِ راست شکل دیں";
+"Shape it live" = "بناتے ہوئے تبدیل کریں";
 "Share video" = "ویڈیو شیئر کریں";
 "SHIFT" = "تبدیلی";
 "Show glyph sample" = "نقش کا نمونہ دکھائیں";
@@ -317,6 +318,7 @@
 "Sparkle" = "جھلملاہٹ";
 "Speech recognition isn't available for your language right now." = "گفتار کی شناخت فی الحال آپ کی زبان میں دستیاب نہیں۔";
 "Spin In" = "گھوم کر آنا";
+"Speed" = "رفتار";
 "Stamp preview" = "مہروں کا پیش منظر";
 "Stamp source" = "مہروں کا ماخذ";
 "Stamps" = "مہریں";
@@ -357,7 +359,7 @@
 "Transitions" = "منتقلیاں";
 "Transparent background" = "شفاف پس منظر";
 "Tune the mosaic" = "موزیک کو درست کریں";
-"Turn an image into a mosaic of characters." = "تصویر کو حروف کے موزیک میں بدلیں۔";
+"Turn an image into a mosaic of characters." = "تصویر کو حروف اور علامتوں کے موزیک میں بدلیں۔";
 "Typewriter" = "ٹائپ رائٹر";
 "Unique stamps: %lld" = "منفرد مہریں: %lld";
 "Unmute" = "آواز بحال کریں";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "آپ کی تصاویر اور فن پارے اسی آلے پر رہتے ہیں۔ GlyphCanvas میں اکاؤنٹ، اشتہارات یا استعمال کا تجزیہ نہیں ہے۔";
 "Your transition" = "آپ کی منتقلی";
 "Zoom in" = "زوم اِن";
+
+"All Artwork" = "تمام فن پارے";
+"Artwork name" = "فن پارے کا نام";
+"Could not save changes" = "تبدیلیاں محفوظ نہیں ہو سکیں";
+"Folder name" = "فولڈر کا نام";
+"Folders" = "فولڈرز";
+"Move to Folder" = "فولڈر میں منتقل کریں";
+"New Folder" = "نیا فولڈر";
+"No artwork" = "کوئی فن پارہ نہیں";
+"No Folder" = "بغیر فولڈر";
+"Rename" = "نام تبدیل کریں";
+"Share" = "شیئر کریں";

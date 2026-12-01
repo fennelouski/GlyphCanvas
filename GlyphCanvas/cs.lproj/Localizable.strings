@@ -109,6 +109,7 @@
 "Duration" = "Doba trvání";
 "Each unique word becomes a stamp." = "Každá jediná slova se stává štítkem.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Plynulý začátek a konec";
 "Edges" = "Edge";
 "Edit stamps" = "Upravit razítka";
 "Email-safe" = "e-mailová bezpečí";
@@ -241,9 +242,9 @@
 "Photos" = "Fotky";
 "Photos access denied." = "Fotografie přístup odmítl.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Vybírejte pozadí a vstupní klip. První rám vstupního klipu se staví z glyphů na pozadí, pak začíná hrát.";
-"Pick a photo" = "Vyberte si fotku";
+"Pick a photo" = "Vyberte fotku";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Co říkají se stává kousek slov podél dna rámu, měnící se čár po čárě, takže captions jsou součástí videa.";
-"Pictures into glyphs" = "Obrázky do glyphů";
+"Pictures into glyphs" = "Snímky ze znaků";
 "PIXEL" = "PIXELOVÁ";
 "Platform / utility" = "Platforma / utilita";
 "Play" = "Hrajte";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rotační kontrastní hodinky";
 "Save exported PNGs to your gallery too." = "Uložte také exportované PNG do vaší galerie.";
 "Save failed: %@" = "Úspora selhalo: %@";
-"Save or share" = "Shromažďovat nebo sdílet";
+"Save or share" = "Uložte nebo sdílejte";
 "Save to gallery" = "Uložit do galerie";
 "Saved and archived to gallery." = "Skladován a archivován do galerie.";
 "Saved GIF to Photos." = "Záchranka GIF na fotky.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Ušetřete umělecké dílo";
 "Scrub timeline" = "časový řád Scrub";
 "Settings" = "Nastavení";
-"Shape it live" = "Vytvořte ho živým";
+"Shape it live" = "Upravujte v reálném čase";
 "Share video" = "Sdílejte video";
 "SHIFT" = "PŘEPRAVA";
 "Show glyph sample" = "Zobrazit glyph vzorek";
@@ -317,6 +318,7 @@
 "Sparkle" = "Jiskření";
 "Speech recognition isn't available for your language right now." = "Rozpoznávání řeči není pro váš jazyk v současné době k dispozici.";
 "Spin In" = "Přílet s otočkou";
+"Speed" = "Rychlost";
 "Stamp preview" = "Stamp předpověď";
 "Stamp source" = "Stamp zdroj";
 "Stamps" = "Razítka";
@@ -357,7 +359,7 @@
 "Transitions" = "Přechody";
 "Transparent background" = "Transparentní pozadí";
 "Tune the mosaic" = "Doladit mozaiku";
-"Turn an image into a mosaic of characters." = "Přeměňte obrázek na mosaik postav.";
+"Turn an image into a mosaic of characters." = "Proměňte fotku v mozaiku z písmen a symbolů.";
 "Typewriter" = "Psací stroj";
 "Unique stamps: %lld" = "Jedinečná razítka: %lld";
 "Unmute" = "bezvýznamné";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Vaše fotografie a umělecké díla zůstanou na tomto zařízení. GlyphCanvas nemá žádné účty, reklamy nebo analýzy.";
 "Your transition" = "Vaše přechod";
 "Zoom in" = "Zoom v";
+
+"All Artwork" = "Všechna díla";
+"Artwork name" = "Název díla";
+"Could not save changes" = "Změny se nepodařilo uložit";
+"Folder name" = "Název složky";
+"Folders" = "Složky";
+"Move to Folder" = "Přesunout do složky";
+"New Folder" = "Nová složka";
+"No artwork" = "Žádná díla";
+"No Folder" = "Bez složky";
+"Rename" = "Přejmenovat";
+"Share" = "Sdílet";

@@ -17,9 +17,18 @@ struct RootView: View {
 
     private static func makeLibrary() -> ArtworkLibrary {
         #if DEBUG
-        if let rawID = UserDefaults.standard.string(forKey: "debugArtworkLibrary"),
-           let id = UUID(uuidString: rawID) {
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString, isDirectory: true)
+        let libraryID = UserDefaults.standard.string(forKey: "debugArtworkLibrary").flatMap(UUID.init(uuidString:))
+        if let scene = UserDefaults.standard.string(forKey: "debugMarketingScene") {
+            if scene == "welcome" {
+                return ArtworkLibrary(rootURL: FileManager.default.temporaryDirectory.appendingPathComponent("GlyphCanvas-Marketing-Welcome", isDirectory: true))
+            }
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent((libraryID ?? MarketingDemo.libraryID).uuidString, isDirectory: true)
+            let library = ArtworkLibrary(rootURL: directory)
+            do { try MarketingDemo.seed(library) } catch { assertionFailure(error.localizedDescription) }
+            return library
+        }
+        if let libraryID {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(libraryID.uuidString, isDirectory: true)
             return ArtworkLibrary(rootURL: directory)
         }
         #endif
@@ -46,14 +55,29 @@ struct RootView: View {
             .onChange(of: studioAutoPresentImagePicker) { _, requested in
                 if requested { navigationHistory.studioPath.removeAll() }
             }
+            .onChange(of: library.entries.isEmpty, initial: true) { _, isEmpty in
+                if isEmpty, navigationHistory.selectedTab == .gallery {
+                    navigationHistory.selectedTab = .studio
+                }
+            }
             #if DEBUG
             .onAppear {
+                if let scene = UserDefaults.standard.string(forKey: "debugMarketingScene"),
+                   let artwork = library.entries.first {
+                    navigationHistory.selectedTab = .gallery
+                    switch scene {
+                    case "detail": navigationHistory.galleryPath = [.detail(artwork.id)]
+                    case "studio": navigationHistory.galleryPath = [.editorResume(artwork.id)]
+                    default: break
+                    }
+                }
                 // Screenshot / UI-test hook: `-debugTab studio|settings|gallery`.
                 if let raw = UserDefaults.standard.string(forKey: "debugTab"), let tab = MainTab(rawValue: raw) {
-                    navigationHistory.selectedTab = tab
+                    navigationHistory.selectedTab = tab == .gallery && library.entries.isEmpty ? .studio : tab
                 }
             }
             #endif
+            .task { await library.refreshLegacyPreviews() }
             .task {
                 guard !scheduledGIFCachePrune else { return }
                 scheduledGIFCachePrune = true
@@ -75,9 +99,14 @@ struct RootView: View {
     }
 
     private var tabContainer: some View {
-        TabView(selection: $navigationHistory.selectedTab) {
-            Tab("Home", systemImage: "house", value: MainTab.gallery) {
-                GalleryTabRoot(studioAutoPresentImagePicker: $studioAutoPresentImagePicker)
+        TabView(selection: Binding(
+            get: { navigationHistory.selectedTab == .gallery && library.entries.isEmpty ? .studio : navigationHistory.selectedTab },
+            set: { navigationHistory.selectedTab = $0 }
+        )) {
+            if !library.entries.isEmpty {
+                Tab("Home", systemImage: "house", value: MainTab.gallery) {
+                    GalleryTabRoot(studioAutoPresentImagePicker: $studioAutoPresentImagePicker)
+                }
             }
             Tab("Studio", systemImage: "character.textbox", value: MainTab.studio) {
                 StudioTabRoot(studioAutoPresentImagePicker: $studioAutoPresentImagePicker)
@@ -115,8 +144,8 @@ private struct GalleryTabRoot: View {
                     ArtworkDetailView(artworkId: id)
                 case .editorNew:
                     EditorView(resumeArtworkID: nil)
-                case .editorResume(let id):
-                    EditorView(resumeArtworkID: id)
+                case .editorResume(let id, let glyphScale):
+                    EditorView(resumeArtworkID: id, resumeGlyphScale: glyphScale)
                 }
             }
         }

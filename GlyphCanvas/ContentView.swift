@@ -23,12 +23,13 @@ struct ContentView: View {
     @AppStorage(GlyphCanvasStorageKey.stampSourceMode) private var storedStampSourceMode = StampSourceMode.characters.rawValue
     @AppStorage(GlyphCanvasStorageKey.characterCaseMode) private var storedCharacterCaseMode = CharacterCaseMode.both.rawValue
     @AppStorage(GlyphCanvasStorageKey.highDetailMode) private var storedHighDetailMode = true
-    @AppStorage(GlyphCanvasStorageKey.showSourceOverlay) private var storedShowSourceOverlay = false
+    @AppStorage(GlyphCanvasStorageKey.showSourceOverlay) private var storedShowSourceOverlay = true
     @AppStorage(GlyphCanvasStorageKey.optimizationMode) private var storedOptimizationMode = OptimizationMode.greedy.rawValue
     @AppStorage(GlyphCanvasStorageKey.encodingComparisonMode) private var storedEncodingComparisonMode = EncodingComparisonMode.perceptual.rawValue
     @AppStorage(GlyphCanvasStorageKey.debugOptimizationOverlay) private var storedDebugOptimizationOverlay = false
     @AppStorage(GlyphCanvasStorageKey.colorFidelity) private var storedColorFidelity = 8.0
     @AppStorage(GlyphCanvasStorageKey.recentStampSets) private var storedRecentStampSets = "[]"
+    private var playbackPreferences = MosaicPlaybackPreferences()
 
     @ObservedObject var viewModel: AppViewModel
     @EnvironmentObject private var library: ArtworkLibrary
@@ -36,6 +37,7 @@ struct ContentView: View {
     var jumpToReviewSection: Binding<Bool> = .constant(false)
 
     @State private var showStudioCanvasFullscreen = false
+    @State private var canvasViewport = StudioCanvasViewport()
     @State private var importAdjustItem: ImportAdjustItem?
     @State private var confirmedImport: ImportAdjustItem?
     @State private var reviewExportAdvancedExpanded = false
@@ -43,6 +45,8 @@ struct ContentView: View {
     @State private var isDropTarget = false
     @State private var isSaving = false
     @State private var importError: String?
+    @State private var showsFloatingPreview = false
+    @State private var floatingPreviewCorner = StudioFloatingPreview.Corner.topTrailing
     @State private var presetApplied = false
     @State private var didApplyInitialPreset = false
     #if DEBUG
@@ -64,9 +68,12 @@ struct ContentView: View {
     }
 
     private var studioFramedLayout: some View {
-        mainStudioLayout
+        studioWithFullscreenPreview
             .background(theme.screenBackground.ignoresSafeArea())
             .tint(theme.accent)
+            .onChange(of: playbackTiming, initial: true) { _, timing in
+                viewModel.playbackTiming = timing
+            }
             .task(id: presetApplied) {
                 guard presetApplied else { return }
                 do {
@@ -216,6 +223,7 @@ struct ContentView: View {
     private func applyConfirmedImport() {
         guard let selection = confirmedImport else { return }
         confirmedImport = nil
+        canvasViewport = StudioCanvasViewport()
         Task { await viewModel.loadImage(selection.image, hints: selection.hints, preservingIn: library) }
     }
 
@@ -276,70 +284,22 @@ struct ContentView: View {
     }
 
     private var mainStudioLayout: some View {
-        GeometryReader { geometry in
-            let wide = geometry.size.width >= 850 && !dynamicTypeSize.isAccessibilitySize
-            let edge: CGFloat = wide ? 28 : 16
-            ScrollViewReader { proxy in
-                ScrollView {
-                    if viewModel.hasLoadedImage {
-                        let layout = wide
-                            ? AnyLayout(HStackLayout(alignment: .top, spacing: 24))
-                            : AnyLayout(VStackLayout(spacing: 18))
-                        layout {
-                            VStack(spacing: 0) {
-                                sourcePanel
-                                encodingPanel
-                            }
-                            .frame(maxWidth: .infinity)
-                            .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16))
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-
-                            VStack(spacing: 12) {
-                                parameterPanel
-                                studioSetupPanel
-                                studioReviewExportAdvancedCard
-                            }
-                            .frame(width: wide ? 340 : nil)
-                        }
+        ScrollViewReader { proxy in
+            GeometryReader { geometry in
+                if viewModel.hasLoadedImage {
+                    studioWorkspace(in: geometry, scrollProxy: proxy)
                         .disabled(viewModel.isPreparingCanvas)
-                    } else {
-                        VStack(alignment: .leading, spacing: 24) {
-                            StudioEmptyStateView(
-                                onImagePicked: { cg, hints in stageImageForStudio(cg, hints: hints) },
-                                autoPresentImagePicker: autoPresentImagePicker
-                            )
-                            if viewModel.isPreparingCanvas {
-                                ProgressView("Preparing canvas…")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                            if let message = viewModel.exportMessage {
-                                GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
-                            }
-                            studioSetupPanel
-                        }
-                        .padding(8)
-                        .disabled(viewModel.isPreparingCanvas)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16)
-                                .strokeBorder(theme.accent, lineWidth: 2)
-                                .opacity(isDropTarget ? 1 : 0)
-                                .allowsHitTesting(false)
-                        }
-                    }
+                } else {
+                    emptyStudio
                 }
-                .contentMargins(.horizontal, edge, for: .scrollContent)
-                .contentMargins(.vertical, 18, for: .scrollContent)
-                .glyphScrollEdges()
-                .frame(maxWidth: 1240)
-                .frame(maxWidth: .infinity)
-                .onChange(of: jumpToReviewSection.wrappedValue) { _, shouldJump in
-                    guard shouldJump else { return }
-                    jumpToReviewSection.wrappedValue = false
-                    guard viewModel.hasLoadedImage else { return }
-                    reviewExportAdvancedExpanded = true
-                    withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
-                        proxy.scrollTo("studioReviewSection", anchor: .top)
-                    }
+            }
+            .onChange(of: jumpToReviewSection.wrappedValue) { _, shouldJump in
+                guard shouldJump else { return }
+                jumpToReviewSection.wrappedValue = false
+                guard viewModel.hasLoadedImage else { return }
+                reviewExportAdvancedExpanded = true
+                withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
+                    proxy.scrollTo("studioReviewSection", anchor: .top)
                 }
             }
         }
@@ -348,6 +308,192 @@ struct ContentView: View {
         .onChange(of: viewModel.imageImportError) { _, error in
             if let error { importError = error }
         }
+    }
+
+    @ViewBuilder
+    private func studioWorkspace(in geometry: GeometryProxy, scrollProxy: ScrollViewProxy) -> some View {
+        #if os(iOS) && compiler(>=6.4)
+        if #available(iOS 27.1, *),
+           let fold = geometry.reservedRegions(kind: .division).first(where: \.isActive) {
+            let axis: Axis = fold.frame.width > fold.frame.height ? .vertical : .horizontal
+            StudioWorkspaceSplit(axis: axis) {
+                dedicatedPreview
+            } controls: {
+                dedicatedControls
+            }
+        } else {
+            unpartitionedWorkspace(size: geometry.size, scrollProxy: scrollProxy)
+        }
+        #else
+        unpartitionedWorkspace(size: geometry.size, scrollProxy: scrollProxy)
+        #endif
+    }
+
+    @ViewBuilder
+    private func unpartitionedWorkspace(size: CGSize, scrollProxy: ScrollViewProxy) -> some View {
+        if size.width >= StudioWorkspaceMetrics.minimumSplitWidth,
+           size.height >= StudioWorkspaceMetrics.minimumSplitHeight,
+           !dynamicTypeSize.isAccessibilitySize {
+            sideBySideWorkspace(width: size.width)
+        } else {
+            compactWorkspace(size: size, scrollProxy: scrollProxy)
+        }
+    }
+
+    private func sideBySideWorkspace(width: CGFloat) -> some View {
+        let workspaceWidth = min(width, StudioWorkspaceMetrics.maximumWorkspaceWidth)
+        let inspectorWidth = min(
+            max(workspaceWidth * 0.4, StudioWorkspaceMetrics.minimumInspectorWidth),
+            StudioWorkspaceMetrics.maximumInspectorWidth
+        )
+        return HStack(spacing: 0) {
+            dedicatedPreview
+            dedicatedControls
+                .frame(width: inspectorWidth)
+        }
+        .frame(width: workspaceWidth)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var dedicatedPreview: some View {
+        sourcePanel
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(GalleryTheme.plate)
+            .clipShape(RoundedRectangle(cornerRadius: StudioWorkspaceMetrics.panelRadius))
+            .padding(StudioWorkspaceMetrics.splitInset)
+    }
+
+    private var dedicatedControls: some View {
+        VStack(spacing: 0) {
+            encodingPanel
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(theme.cardSurface)
+            Rectangle()
+                .fill(GalleryTheme.studioStroke)
+                .frame(height: 1)
+                .accessibilityHidden(true)
+            GeometryReader { pane in
+                let wideControls = !dynamicTypeSize.isAccessibilitySize
+                    && pane.size.width >= StudioWorkspaceMetrics.wideControlsMinimumWidth
+                ScrollView {
+                    Group {
+                        if wideControls {
+                            HStack(alignment: .top, spacing: StudioWorkspaceMetrics.sectionSpacing) {
+                                parameterPanel(inColumns: true)
+                                VStack(spacing: StudioWorkspaceMetrics.sectionSpacing) {
+                                    studioSetupPanel
+                                    studioReviewExportAdvancedCard
+                                }
+                                .frame(width: StudioWorkspaceMetrics.wideDisclosureWidth)
+                            }
+                        } else {
+                            editSections
+                        }
+                    }
+                    .padding(StudioWorkspaceMetrics.sectionSpacing)
+                }
+                .glyphScrollEdges()
+                .accessibilityIdentifier("studio.controlsScroll")
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.cardSurface.opacity(0.45), in: RoundedRectangle(cornerRadius: StudioWorkspaceMetrics.panelRadius))
+        .clipShape(RoundedRectangle(cornerRadius: StudioWorkspaceMetrics.panelRadius))
+        .padding(StudioWorkspaceMetrics.splitInset)
+    }
+
+    private var editSections: some View {
+        VStack(spacing: StudioWorkspaceMetrics.sectionSpacing) {
+            parameterPanel()
+            studioSetupPanel
+            studioReviewExportAdvancedCard
+        }
+    }
+
+    private func compactWorkspace(size: CGSize, scrollProxy: ScrollViewProxy) -> some View {
+        let canvasWidth = max(0, min(size.width, StudioWorkspaceMetrics.maximumCompactWidth) - StudioWorkspaceMetrics.compactInset * 2)
+        let canvasHeight = min(canvasWidth / studioCanvasAspect, max(
+            StudioWorkspaceMetrics.minimumCompactPreviewHeight,
+            size.height * StudioWorkspaceMetrics.compactPreviewHeightRatio
+        ))
+        return ZStack {
+            ScrollView {
+                VStack(spacing: StudioWorkspaceMetrics.compactSpacing) {
+                    VStack(spacing: 0) {
+                        sourcePanel
+                            .frame(height: canvasHeight)
+                            .background(GalleryTheme.plate)
+                            .id("studioMainCanvas")
+                        encodingPanel
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(theme.cardSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: StudioWorkspaceMetrics.panelRadius))
+                    editSections
+                }
+            }
+            .contentMargins(.horizontal, StudioWorkspaceMetrics.compactInset, for: .scrollContent)
+            .contentMargins(.vertical, StudioWorkspaceMetrics.compactSpacing, for: .scrollContent)
+            .glyphScrollEdges()
+            .onScrollGeometryChange(for: Bool.self) { scroll in
+                let scrollRange = scroll.contentSize.height + scroll.contentInsets.top + scroll.contentInsets.bottom
+                    - scroll.containerSize.height
+                let trigger = min(canvasHeight * 0.68, max(48, scrollRange * 0.65))
+                return scrollRange > 48 && scroll.contentOffset.y + scroll.contentInsets.top > trigger
+            } action: { _, show in
+                withAnimation(reduceMotion ? nil : GlyphMotion.change) { showsFloatingPreview = show }
+            }
+            .onAppear { showsFloatingPreview = false }
+
+            if showsFloatingPreview, let image = viewModel.displayImage {
+                StudioFloatingPreview(
+                    image: image,
+                    source: viewModel.sourceImageForOverlay,
+                    showsSource: viewModel.showSourceOverlay,
+                    sourceOpacity: viewModel.sourceBlendOpacity,
+                    corner: $floatingPreviewCorner
+                ) {
+                    withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
+                        scrollProxy.scrollTo("studioMainCanvas", anchor: .top)
+                    }
+                }
+                .transition(reduceMotion ? .opacity : .scale(scale: 1.12, anchor: .topTrailing).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: StudioWorkspaceMetrics.maximumCompactWidth)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var emptyStudio: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                StudioEmptyStateView(
+                    onImagePicked: stageImageForStudio,
+                    autoPresentImagePicker: autoPresentImagePicker
+                )
+                if viewModel.isPreparingCanvas {
+                    ProgressView("Preparing canvas…")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if let message = viewModel.exportMessage {
+                    GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
+                }
+                studioSetupPanel
+            }
+            .padding(8)
+            .disabled(viewModel.isPreparingCanvas)
+            .overlay {
+                RoundedRectangle(cornerRadius: StudioWorkspaceMetrics.panelRadius)
+                    .strokeBorder(theme.accent, lineWidth: 2)
+                    .opacity(isDropTarget ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+        }
+        .contentMargins(.horizontal, StudioWorkspaceMetrics.compactInset, for: .scrollContent)
+        .contentMargins(.vertical, StudioWorkspaceMetrics.compactSpacing, for: .scrollContent)
+        .glyphScrollEdges()
+        .frame(maxWidth: StudioWorkspaceMetrics.maximumWorkspaceWidth)
+        .frame(maxWidth: .infinity)
     }
 
     private var studioSetupPanel: some View {
@@ -407,95 +553,97 @@ struct ContentView: View {
         }
     }
 
-    private var sourcePanel: some View {
+    private var studioCanvasAspect: CGFloat {
         let ratio = viewModel.displayImage.map {
             CGFloat($0.width) / CGFloat(max(1, $0.height))
         } ?? 1
-        return GalleryTheme.plate
-            .aspectRatio(max(0.86, min(1.7, ratio)), contentMode: .fit)
-            .overlay {
-                if let image = viewModel.displayImage {
-                    StudioMosaicInteractiveCanvas(
-                        displayImage: image,
-                        sourceOverlay: viewModel.sourceImageForOverlay,
-                        showSourceOverlay: viewModel.showSourceOverlay,
-                        imagePadding: 8,
-                        recentGlyphs: viewModel.recentVisibleGlyphs,
-                        onCanvasTap: { showStudioCanvasFullscreen = true }
-                    )
-                } else {
-                    ProgressView()
-                        .tint(.white)
-                        .accessibilityLabel("Preparing canvas")
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                GlyphIconAction(title: "Full screen", symbol: "arrow.up.left.and.arrow.down.right") {
-                    showStudioCanvasFullscreen = true
-                }
-                .disabled(viewModel.displayImage == nil)
-                .padding(10)
-            }
-            .overlay {
-                if viewModel.isPreparingCanvas {
-                    ProgressView("Preparing canvas…")
-                        .foregroundStyle(.white)
-                        .tint(.white)
-                        .padding(16)
-                        .background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
-                }
-            }
-            .overlay {
-                Rectangle()
-                    .strokeBorder(theme.accent, lineWidth: 2)
-                    .opacity(isDropTarget ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
-        #if os(iOS)
-        .fullScreenCover(isPresented: $showStudioCanvasFullscreen) {
-            Group {
-                if let image = viewModel.displayImage {
-                    StudioMosaicFullscreenShell(
-                        displayImage: image,
-                        sourceOverlay: viewModel.sourceImageForOverlay,
-                        showSourceOverlay: viewModel.showSourceOverlay,
-                        recentGlyphs: viewModel.recentVisibleGlyphs,
-                        isPresented: $showStudioCanvasFullscreen
-                    )
-                } else {
-                    Color.clear
-                        .onAppear { showStudioCanvasFullscreen = false }
-                }
-            }
-        }
-        #else
-        .sheet(isPresented: $showStudioCanvasFullscreen) {
+        return max(0.68, min(3, ratio))
+    }
+
+    private var sourcePanel: some View {
+        ZStack {
             if let image = viewModel.displayImage {
-                StudioMosaicFullscreenShell(
+                StudioMosaicInteractiveCanvas(
                     displayImage: image,
                     sourceOverlay: viewModel.sourceImageForOverlay,
                     showSourceOverlay: viewModel.showSourceOverlay,
+                    imagePadding: 0,
                     recentGlyphs: viewModel.recentVisibleGlyphs,
-                    isPresented: $showStudioCanvasFullscreen
+                    onCanvasTap: { showStudioCanvasFullscreen = true },
+                    sourceOpacity: viewModel.sourceBlendOpacity,
+                    sharedViewport: $canvasViewport
                 )
+            } else {
+                GalleryTheme.plate
+                ProgressView()
+                    .tint(.white)
+                    .accessibilityLabel("Preparing canvas")
             }
         }
+        .overlay(alignment: .topTrailing) {
+            GlyphIconAction(title: "Full screen", symbol: "arrow.up.left.and.arrow.down.right", surface: .artwork) {
+                showStudioCanvasFullscreen = true
+            }
+            .disabled(viewModel.displayImage == nil)
+            .padding(10)
+        }
+        .overlay {
+            if viewModel.isPreparingCanvas {
+                ProgressView("Preparing canvas…")
+                    .foregroundStyle(.white)
+                    .tint(.white)
+                    .padding(16)
+                    .background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
+            }
+        }
+        .overlay {
+            Rectangle()
+                .strokeBorder(theme.accent, lineWidth: 2)
+                .opacity(isDropTarget ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var studioWithFullscreenPreview: some View {
+        #if os(iOS)
+        mainStudioLayout.fullScreenCover(isPresented: $showStudioCanvasFullscreen) { fullscreenPreview }
+        #else
+        mainStudioLayout.sheet(isPresented: $showStudioCanvasFullscreen) { fullscreenPreview }
         #endif
     }
 
-    private var parameterPanel: some View {
+    @ViewBuilder
+    private var fullscreenPreview: some View {
+        if let image = viewModel.displayImage {
+            StudioMosaicFullscreenShell(
+                displayImage: image,
+                sourceOverlay: viewModel.sourceImageForOverlay,
+                showSourceOverlay: viewModel.showSourceOverlay,
+                recentGlyphs: viewModel.recentVisibleGlyphs,
+                isPresented: $showStudioCanvasFullscreen,
+                sourceOpacity: viewModel.sourceBlendOpacity
+            )
+        } else {
+            Color.clear
+                .onAppear { showStudioCanvasFullscreen = false }
+        }
+    }
+
+    private func parameterPanel(inColumns: Bool = false) -> some View {
         StudioSectionCard {
             VStack(alignment: .leading, spacing: 16) {
                 GlyphSectionHeading(title: "Tune the mosaic", symbol: "slider.horizontal.3")
 
-                StudioParameterSlider(title: "Region size", symbol: "square.grid.3x3", value: $viewModel.regionSize,
-                                      range: 4...24, step: 1)
-                StudioParameterSlider(title: "Encoding speed", symbol: "speedometer", value: $viewModel.iterationsPerSecond,
-                                      range: 1...300, step: 1)
-                StudioParameterSlider(title: "Glyph size", symbol: "textformat.size", value: $viewModel.averageFontSize,
-                                      range: 6...24, step: 0.5)
-                StudioParameterSlider(title: "Color fidelity", symbol: "paintpalette", value: colorFidelityBinding,
-                                      range: 1...8, step: 1)
+                if inColumns {
+                    LazyVGrid(columns: [
+                        GridItem(.flexible(minimum: 0), spacing: 12, alignment: .top),
+                        GridItem(.flexible(minimum: 0), alignment: .top)
+                    ], spacing: 12) {
+                        tuningSliders
+                    }
+                } else {
+                    tuningSliders
+                }
 
                 HStack(spacing: 8) {
                     GlyphIconAction(title: "Reset mosaic", symbol: "arrow.counterclockwise") {
@@ -512,11 +660,32 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private var tuningSliders: some View {
+        StudioParameterSlider(title: "Region size", symbol: "square.grid.3x3", value: $viewModel.regionSize,
+                              range: 4...24, step: 1)
+        StudioParameterSlider(title: "Encoding speed", symbol: "speedometer", value: $viewModel.iterationsPerSecond,
+                              range: 1...300, step: 1)
+        StudioParameterSlider(title: "Glyph size", symbol: "textformat.size", value: $viewModel.averageFontSize,
+                              range: 6...24, step: 0.5)
+        StudioParameterSlider(title: "Color fidelity", symbol: "paintpalette", value: colorFidelityBinding,
+                              range: 1...8, step: 1)
+    }
+
     private var encodingPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
             StudioTransportLayout {
                 transport
-                canvasStatus
+                HStack(spacing: 8) {
+                    MosaicSpeedMenu(glyphCount: viewModel.glyphCount, onPresentation: { presented in
+                        viewModel.isConfiguringPlayback = presented
+                        if presented { viewModel.pauseGalleryLoopPlayback() }
+                    }) {
+                        viewModel.playbackTiming = playbackTiming
+                        Task { await viewModel.previewArtworkPlayback() }
+                    }
+                    canvasStatus
+                }
             }
             if !reviewExportAdvancedExpanded, let message = viewModel.exportMessage {
                 GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
@@ -525,17 +694,28 @@ struct ContentView: View {
         .padding(12)
     }
 
+    private var playbackTiming: MosaicPlaybackTiming {
+        playbackPreferences.timing
+    }
+
     private var transport: some View {
-        HStack(spacing: 6) {
-            GlyphIconAction(title: viewModel.isRunning ? "Pause encoding" : "Start encoding",
-                            symbol: viewModel.isRunning ? "pause.fill" : "play.fill", surface: .filled) {
-                if viewModel.isRunning {
+        let isReviewing = viewModel.isReviewingTimeline
+        let isPlaying = isReviewing ? viewModel.isPlayingBack : viewModel.isRunning
+        let title: LocalizedStringKey = isReviewing
+            ? (isPlaying ? "Pause playback" : "Resume playback")
+            : (isPlaying ? "Pause encoding" : "Start encoding")
+        return HStack(spacing: 6) {
+            GlyphIconAction(title: title, symbol: isPlaying ? "pause.fill" : "play.fill", surface: .filled) {
+                if isReviewing {
+                    viewModel.togglePlayback(library: library)
+                } else if viewModel.isRunning {
                     Task { await viewModel.pause() }
                 } else {
                     viewModel.start()
                 }
             }
-            .disabled(viewModel.isPreparingCanvas || viewModel.playbackIndex != viewModel.glyphHistory.count)
+            .disabled(viewModel.isPreparingCanvas)
+            .accessibilityIdentifier("studio.transport")
 
             GlyphIconAction(title: "Stop", symbol: "stop.fill") {
                 if viewModel.isPlayingBack {
@@ -672,13 +852,6 @@ struct ContentView: View {
                         .disabled(!viewModel.hasLoadedImage || viewModel.glyphHistory.isEmpty)
                         Spacer()
                     }
-                    SliderRow(
-                        title: "Playback glyphs/s",
-                        value: $viewModel.playbackGlyphsPerSecond,
-                        range: 1...120,
-                        step: 1
-                    )
-                    .disabled(!viewModel.hasLoadedImage || viewModel.glyphHistory.isEmpty)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

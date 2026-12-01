@@ -29,9 +29,11 @@ private enum ExportFormatTab: String, CaseIterable, Identifiable, Hashable {
 struct ArtworkExportSheet: View {
     @Environment(\.appTheme) private var theme
     let manifest: ArtworkManifest
-    @Binding var isExporting: Bool
-    let onChoosePNG: (ArtworkExportResolution) async -> Void
-    let onChooseGIF: (GIFExportConfig) async -> Void
+    let onFinish: (_ message: String, _ failed: Bool) -> Void
+
+    @EnvironmentObject private var library: ArtworkLibrary
+    @State private var isExporting = false
+    @State private var sharedFile: URL?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -42,27 +44,31 @@ struct ArtworkExportSheet: View {
         NavigationStack {
             ZStack {
                 VStack(spacing: 0) {
-                    Picker("Format", selection: $tab) {
-                        ForEach(ExportFormatTab.allCases) { t in
-                            Label(t.title, systemImage: t.symbol).tag(t)
+                    if let sharedFile {
+                        exportActions(for: sharedFile)
+                    } else {
+                        Picker("Format", selection: $tab) {
+                            ForEach(ExportFormatTab.allCases) { t in
+                                Label(t.title, systemImage: t.symbol).tag(t)
+                            }
                         }
-                    }
-                    .pickerStyle(.segmented)
-                    .glyphHaptic(.selection, trigger: tab)
-                    .padding(.horizontal)
-                    .padding(.top, 8)
+                        .pickerStyle(.segmented)
+                        .glyphHaptic(.selection, trigger: tab)
+                        .padding(.horizontal)
+                        .padding(.top, 8)
 
-                    Group {
-                        switch tab {
-                        case .png:
-                            pngList
-                        case .gif:
-                            GIFExportPanel(manifest: manifest, config: $gifConfig)
+                        Group {
+                            switch tab {
+                            case .png:
+                                pngList
+                            case .gif:
+                                GIFExportPanel(manifest: manifest, config: $gifConfig)
+                            }
                         }
+                        .id(tab)
+                        .transition(.opacity)
+                        .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change, value: tab)
                     }
-                    .id(tab)
-                    .transition(.opacity)
-                    .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change, value: tab)
                 }
                 .disabled(isExporting)
 
@@ -75,7 +81,7 @@ struct ArtworkExportSheet: View {
                 }
             }
             .background(theme.screenBackground)
-            .navigationTitle("Export")
+            .navigationTitle(sharedFile == nil ? "Export" : "Save or share")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -86,12 +92,12 @@ struct ArtworkExportSheet: View {
                         .help("Cancel")
                         .disabled(isExporting)
                 }
-                if tab == .gif {
+                if tab == .gif && sharedFile == nil {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Export GIF", systemImage: "square.and.arrow.up") {
                             Task {
                                 isExporting = true
-                                await onChooseGIF(gifConfig)
+                                await exportGIF(config: gifConfig)
                                 isExporting = false
                             }
                         }
@@ -107,20 +113,47 @@ struct ArtworkExportSheet: View {
         #endif
     }
 
+    private func exportActions(for file: URL) -> some View {
+        VStack(spacing: 16) {
+            ArtworkFilePreview(url: file, revision: manifest.id) { phase in
+                if case .success(let image) = phase {
+                    image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
+                } else {
+                    Image(systemName: tab.symbol)
+                        .font(.largeTitle)
+                        .padding()
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxHeight: 240)
+            ShareLink(item: file, preview: SharePreview(Text(verbatim: file.lastPathComponent)))
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("artworkExport.share")
+            #if os(iOS) || os(macOS)
+            Button("Export", systemImage: "tray.and.arrow.down") {
+                Task {
+                    isExporting = true
+                    await savePreparedExport()
+                    isExporting = false
+                }
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("artworkExport.save")
+            #endif
+        }
+        .controlSize(.large)
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     private var pngList: some View {
         List {
-            Section {
-                Label("\(manifest.canvasWidth) × \(manifest.canvasHeight) px", systemImage: "aspectratio")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
             Section("Resolution") {
                 ForEach(ArtworkExportResolution.allCases, id: \.self) { preset in
                     Button {
                         Task {
                             isExporting = true
-                            await onChoosePNG(preset)
+                            await exportArtwork(resolution: preset)
                             isExporting = false
                         }
                     } label: {
@@ -146,19 +179,87 @@ struct ArtworkExportSheet: View {
         let (w, h) = preset.targetSize(for: manifest)
         return "\(Text(preset.presetTitle)) — \(w) × \(h) px"
     }
+
+    private func exportArtwork(resolution: ArtworkExportResolution) async {
+        let manifest = manifest
+        let previewURL = library.previewURL(for: manifest.id)
+        let sourceURL = library.sourceURL(for: manifest.id)
+        do {
+            sharedFile = try await Task.detached {
+                let data: Data
+                if resolution == .original, manifest.canUseSavedPreview, let preview = try? Data(contentsOf: previewURL) {
+                    data = preview
+                } else {
+                    let source = (try? Data(contentsOf: sourceURL)).flatMap(ImageProcessing.decodeCGImage(data:))
+                    let background = source.flatMap { try? ImageProcessing.darkestAmongTopFiveCommonColors(from: $0) }
+                    let image = try ArtworkExporter.renderImage(manifest: manifest, resolution: resolution, background: background)
+                    guard let png = ArtworkExporter.encodePNG(image) else { throw ArtworkExporter.ShareError.pngEncoding }
+                    data = png
+                }
+                return try ArtworkExporter.prepareShareFile(data, artworkID: manifest.id, extension: "png")
+            }.value
+        } catch {
+            finish(message: String(localized: "Export failed: \(error.localizedDescription)"), failed: true)
+        }
+    }
+
+    private func exportGIF(config: GIFExportConfig) async {
+        let manifest = manifest
+        do {
+            sharedFile = try await Task.detached {
+                let data: Data
+                if let cachedURL = await GIFExportCache.shared.lookup(manifest: manifest, config: config),
+                   let cachedData = try? Data(contentsOf: cachedURL), cachedData.count <= config.fileSizeCapBytes {
+                    data = cachedData
+                } else {
+                    let frames = try await GIFExporter.renderFrames(manifest: manifest, config: config)
+                    guard let encoded = GIFExporter.encodeGIF(
+                        frames: frames,
+                        fps: config.fps,
+                        transparent: config.transparentBackground,
+                        capBytes: config.fileSizeCapBytes
+                    ) else {
+                        throw ArtworkExporter.ShareError.gifEncoding
+                    }
+                    data = encoded
+                    _ = try? await GIFExportCache.shared.store(data: data, manifest: manifest, config: config)
+                }
+                return try ArtworkExporter.prepareShareFile(data, artworkID: manifest.id, extension: "gif")
+            }.value
+        } catch {
+            finish(message: String(localized: "Export failed: \(error.localizedDescription)"), failed: true)
+        }
+    }
+
+    private func savePreparedExport() async {
+        guard let file = sharedFile else { return }
+        do {
+            let data = try await Task.detached { try Data(contentsOf: file) }.value
+            let result = if file.pathExtension == "gif" {
+                await PNGExportPlatform.saveGIF(data: data, suggestedFilename: file.lastPathComponent)
+            } else {
+                await PNGExportPlatform.save(data: data, suggestedFilename: file.lastPathComponent)
+            }
+            finish(message: try result.get(), failed: false)
+        } catch is PNGExportUserCancelled {
+            // Keep the prepared file available to share or try saving again.
+        } catch {
+            finish(message: String(localized: "Save failed: \(error.localizedDescription)"), failed: true)
+        }
+    }
+
+    private func finish(message: String, failed: Bool) {
+        dismiss()
+        onFinish(message, failed)
+    }
 }
 
 #if DEBUG
 #Preview {
     ArtworkExportSheet(
-        manifest: ArtworkManifest(
-            canvasWidth: 512,
-            canvasHeight: 512,
-            operations: []
-        ),
-        isExporting: .constant(false),
-        onChoosePNG: { _ in },
-        onChooseGIF: { _ in }
+        manifest: ArtworkManifest(canvasWidth: 512, canvasHeight: 512, operations: []),
+        onFinish: { _, _ in }
     )
+    .environmentObject(ArtworkLibrary())
 }
 #endif

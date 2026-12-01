@@ -109,6 +109,7 @@
 "Duration" = "Тривалість";
 "Each unique word becomes a stamp." = "Кожне слово стає символом.";
 "ECHO" = "ЕКО";
+"Ease in and out" = "Плавний початок і завершення";
 "Edges" = "Краї";
 "Edit stamps" = "Редагувати штампи";
 "Email-safe" = "Електронна пошта безпечна";
@@ -241,9 +242,9 @@
 "Photos" = "Фото";
 "Photos access denied." = "Фоторепортаж відмовлено.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Перша рамка вхідного кліпу побудує себе з гліфів на верхній частині фону, а потім починає грати.";
-"Pick a photo" = "Вибирайте фото";
+"Pick a photo" = "Виберіть світлину";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Те, що вони говорять, стає куполом слів уздовж нижньої частини рамки, змінюючи лінію за лінією, тому зображення є частиною відео.";
-"Pictures into glyphs" = "Фотографії в гліф";
+"Pictures into glyphs" = "Зображення з літер";
 "PIXEL" = "ПІКСЕЛЬ";
 "Platform / utility" = "Платформа / утиліта";
 "Play" = "Грати";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Обертати проти годинникової стрілки";
 "Save exported PNGs to your gallery too." = "Зберегти експортовані PNG в вашу галерею також.";
 "Save failed: %@" = "Зберегти не вдалося: %@";
-"Save or share" = "Зберегти або поділитися";
+"Save or share" = "Збережіть або поділіться";
 "Save to gallery" = "Зберегти в галереї";
 "Saved and archived to gallery." = "Збережено і архівується в галереї.";
 "Saved GIF to Photos." = "Зберегти GIF на фото.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Збереження мистецької роботи";
 "Scrub timeline" = "Скриптова графіка";
 "Settings" = "Параметри";
-"Shape it live" = "Формуйте його живим";
+"Shape it live" = "Редагуйте наживо";
 "Share video" = "Поділитися відео";
 "SHIFT" = "ПЕРЕМІЩЕННЯ";
 "Show glyph sample" = "Пропонуємо Гліф";
@@ -317,6 +318,7 @@
 "Sparkle" = "Іскри";
 "Speech recognition isn't available for your language right now." = "Головно-визнання не доступно для вашого мови зараз.";
 "Spin In" = "Поява з обертанням";
+"Speed" = "Швидкість";
 "Stamp preview" = "Предыдущая статьяStamp";
 "Stamp source" = "Джерело марки";
 "Stamps" = "Штампи";
@@ -357,7 +359,7 @@
 "Transitions" = "Переходи";
 "Transparent background" = "Прозорий фон";
 "Tune the mosaic" = "Налаштувати мозаїку";
-"Turn an image into a mosaic of characters." = "Зображення перетворюється в мозаїку персонажів.";
+"Turn an image into a mosaic of characters." = "Перетворіть світлину на мозаїку з літер і символів.";
 "Typewriter" = "Друкарська машинка";
 "Unique stamps: %lld" = "Унікальні штампи: %lld";
 "Unmute" = "Недостатньо";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Ваші фото та твори мистецтва залишаються на цьому пристрої. GlyphCanvas не має облікових записів, оголошень або аналізів.";
 "Your transition" = "Ваша перехідна";
 "Zoom in" = "Зов у";
+
+"All Artwork" = "Усі роботи";
+"Artwork name" = "Назва роботи";
+"Could not save changes" = "Не вдалося зберегти зміни";
+"Folder name" = "Назва папки";
+"Folders" = "Папки";
+"Move to Folder" = "Перемістити до папки";
+"New Folder" = "Нова папка";
+"No artwork" = "Немає робіт";
+"No Folder" = "Без папки";
+"Rename" = "Перейменувати";
+"Share" = "Поширити";

@@ -109,6 +109,7 @@
 "Duration" = "Doba trvania";
 "Each unique word becomes a stamp." = "Každé slovo sa stáva štítkom.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Plynulý začiatok a koniec";
 "Edges" = "Edge";
 "Edit stamps" = "Upraviť pečiatky";
 "Email-safe" = "e-mail bezpečné";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITÁN";
 "Mosaic canvas" = "Mosaiková kanva";
 "Mosaic preview" = "Náhľad mozaiky";
-"Mosaics" = "Mosaik";
+"Mosaics" = "Mozaiky";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Nová mozaika";
@@ -241,9 +242,9 @@
 "Photos" = "Fotky";
 "Photos access denied." = "Fotografický prístup odmietol.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Vyberte pozadie a vstupný klip.Prvý rám vstupného klipu sa stavia z glyfov na pozadí a potom sa začína hrať.";
-"Pick a photo" = "Vyberte si fotku";
+"Pick a photo" = "Vyberte fotografiu";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "To, čo hovoria, sa stáva hromadou slov pozdĺž dna rámu, mení sa čiara podľa čiary, takže zábery sú súčasťou videa.";
-"Pictures into glyphs" = "Obrázky do glyfov";
+"Pictures into glyphs" = "Fotografie zo znakov";
 "PIXEL" = "PIXELOVÁ";
 "Platform / utility" = "Platforma / utilita";
 "Play" = "Hrať";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rotačný kontrarhodinový";
 "Save exported PNGs to your gallery too." = "Uložte exportované PNG do svojej galérie tiež.";
 "Save failed: %@" = "Uložené zlyhané: %@";
-"Save or share" = "Zhromažďovať alebo zdieľať";
+"Save or share" = "Uložte alebo zdieľajte";
 "Save to gallery" = "Uložiť do galérie";
 "Saved and archived to gallery." = "Zhromaždené a archivované do galérie.";
 "Saved GIF to Photos." = "Získajte GIF na fotografie.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Ušetriť umelecké dielo";
 "Scrub timeline" = "Časový rozsah Scrub";
 "Settings" = "Nastavenia";
-"Shape it live" = "Vytvorte ho živý";
+"Shape it live" = "Upravujte v reálnom čase";
 "Share video" = "zdieľať video";
 "SHIFT" = "PRESUN";
 "Show glyph sample" = "Zobraziť glyph vzorky";
@@ -317,6 +318,7 @@
 "Sparkle" = "Iskrenie";
 "Speech recognition isn't available for your language right now." = "Rozpoznávanie reči nie je pre váš jazyk v súčasnosti k dispozícii.";
 "Spin In" = "Príchod s otočkou";
+"Speed" = "Rýchlosť";
 "Stamp preview" = "Predpoveď prehľad";
 "Stamp source" = "Zdroj štampu";
 "Stamps" = "Pečiatky";
@@ -357,7 +359,7 @@
 "Transitions" = "Prechody";
 "Transparent background" = "Transparentné pozadie";
 "Tune the mosaic" = "Doladiť mozaiku";
-"Turn an image into a mosaic of characters." = "Obráťte obrázok do mosaiku znakov.";
+"Turn an image into a mosaic of characters." = "Premeňte fotografiu na mozaiku z písmen a symbolov.";
 "Typewriter" = "Písací stroj";
 "Unique stamps: %lld" = "Jedinečné pečiatky: %lld";
 "Unmute" = "bezvýznamné";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Vaše fotografie a umelecké diela zostanú na tomto zariadení.GlyphCanvas nemá žiadne účty, reklamy alebo analýzy.";
 "Your transition" = "Vaša prechodná";
 "Zoom in" = "Zoom v";
+
+"All Artwork" = "Všetky diela";
+"Artwork name" = "Názov diela";
+"Could not save changes" = "Zmeny sa nepodarilo uložiť";
+"Folder name" = "Názov priečinka";
+"Folders" = "Priečinky";
+"Move to Folder" = "Presunúť do priečinka";
+"New Folder" = "Nový priečinok";
+"No artwork" = "Žiadne diela";
+"No Folder" = "Bez priečinka";
+"Rename" = "Premenovať";
+"Share" = "Zdieľať";

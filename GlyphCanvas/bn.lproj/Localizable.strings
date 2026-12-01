@@ -109,6 +109,7 @@
 "Duration" = "দীর্ঘ";
 "Each unique word becomes a stamp." = "প্রতিটি শব্দ একটি চিঠি হয়ে যায়।";
 "ECHO" = "ইকো";
+"Ease in and out" = "ধীরে শুরু ও শেষ";
 "Edges" = "ইডজ";
 "Edit stamps" = "স্ট্যাম্প সম্পাদনা করুন";
 "Email-safe" = "নিরাপদ ইমেল";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "মেট্রোবাল";
 "Mosaic canvas" = "মসজিদ ক্যানভাস";
 "Mosaic preview" = "মোজাইকের প্রিভিউ";
-"Mosaics" = "মসজিদ";
+"Mosaics" = "মোজাইক";
 "Mute" = "মুটি";
 "NEON" = "নিয়েন";
 "New mosaic" = "নতুন মোজাইক";
@@ -241,9 +242,9 @@
 "Photos" = "ফটো";
 "Photos access denied." = "ছবি অ্যাক্সেস অনুরোধ করা হয়।";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "ফোনে একটি ফোনে ক্লিপ এবং একটি প্রবেশক ক্লিপ পান করুন. প্রবেশক ক্লিপের প্রথম ফ্রেমটি ফোনে গ্লিপের উপর নিজেকে তৈরি করে, তারপর খেলা শুরু করে।";
-"Pick a photo" = "একটি ছবি নিয়ে";
+"Pick a photo" = "ছবি বেছে নিন";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "তারা যা বলছে, ফ্রেমের নিচে একটি কথার একটি পিল হয়ে যায়, লাইন-এ- লাইন পরিবর্তন করে, তাই ফ্রেমগুলি ভিডিওের অংশ।";
-"Pictures into glyphs" = "গ্লিফে ছবি";
+"Pictures into glyphs" = "ছবি থেকে অক্ষরশিল্প";
 "PIXEL" = "পিক্সেল";
 "Platform / utility" = "প্ল্যাটফর্ম / ইউটিলিটি";
 "Play" = "খেলুন";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "ঘন্টা প্রতিরোধ";
 "Save exported PNGs to your gallery too." = "আপনার গ্যালারিতেও বিল্ডিং পণ্য সংরক্ষণ করুন।";
 "Save failed: %@" = "সুরক্ষা ভুল: %@";
-"Save or share" = "সুরক্ষা বা শেয়ার করুন";
+"Save or share" = "সংরক্ষণ বা শেয়ার করুন";
 "Save to gallery" = "গ্যালারিতে সংরক্ষণ করুন";
 "Saved and archived to gallery." = "সংরক্ষিত এবং গ্যালারিতে আর্কাইভ করা।";
 "Saved GIF to Photos." = "ছবিতে গিয়ে ফটো ফটো";
@@ -303,7 +304,7 @@
 "Saving artwork" = "শিল্পের কাজ সংরক্ষণ";
 "Scrub timeline" = "স্ক্রুব টাইমলাইন";
 "Settings" = "সেটিংস";
-"Shape it live" = "জীবনযাপন করুন";
+"Shape it live" = "তৈরির সময়ই বদলান";
 "Share video" = "ভিডিও শেয়ার";
 "SHIFT" = "বদলে";
 "Show glyph sample" = "গ্লিফের নমুনা দেখুন";
@@ -317,6 +318,7 @@
 "Sparkle" = "ঝিকিমিকি";
 "Speech recognition isn't available for your language right now." = "ভাষা স্বীকার এখন আপনার ভাষা জন্য পাওয়া যায় না।";
 "Spin In" = "ঘুরে আসা";
+"Speed" = "গতি";
 "Stamp preview" = "প্রাচীন প্রাচীন";
 "Stamp source" = "স্ট্যাম্প সূত্র";
 "Stamps" = "স্ট্যাম্প";
@@ -357,7 +359,7 @@
 "Transitions" = "ট্রানজিশন";
 "Transparent background" = "সূচক ফাউন্ডেশন";
 "Tune the mosaic" = "মোজাইক সামঞ্জস্য করুন";
-"Turn an image into a mosaic of characters." = "একটি ছবিকে চরিত্রের একটি মসজিদে পরিণত করুন।";
+"Turn an image into a mosaic of characters." = "অক্ষর আর প্রতীক দিয়ে ছবিকে মোজাইকে বদলে দিন।";
 "Typewriter" = "টাইপরাইটার";
 "Unique stamps: %lld" = "অনন্য স্ট্যাম্প: %lld";
 "Unmute" = "অমুতি";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "আপনার ছবি এবং শিল্প কাজ এই ডিভাইসে থাকবে. GlyphCanvas কোন অ্যাকাউন্ট, বিজ্ঞাপন বা বিশ্লেষণ নেই।";
 "Your transition" = "আপনার অতীত";
 "Zoom in" = "জোম";
+
+"All Artwork" = "সব শিল্পকর্ম";
+"Artwork name" = "শিল্পকর্মের নাম";
+"Could not save changes" = "পরিবর্তন সংরক্ষণ করা যায়নি";
+"Folder name" = "ফোল্ডারের নাম";
+"Folders" = "ফোল্ডার";
+"Move to Folder" = "ফোল্ডারে সরান";
+"New Folder" = "নতুন ফোল্ডার";
+"No artwork" = "কোনো শিল্পকর্ম নেই";
+"No Folder" = "ফোল্ডার ছাড়া";
+"Rename" = "নাম বদলান";
+"Share" = "শেয়ার করুন";

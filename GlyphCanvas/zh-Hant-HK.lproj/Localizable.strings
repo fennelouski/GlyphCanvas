@@ -109,6 +109,7 @@
 "Duration" = "長度";
 "Each unique word becomes a stamp." = "每一個單詞都變成一個標誌。";
 "ECHO" = "埃科";
+"Ease in and out" = "緩入緩出";
 "Edges" = "邊緣";
 "Edit stamps" = "編輯印章";
 "Email-safe" = "電子郵件安全";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "米特洛普";
 "Mosaic canvas" = "摩西  ⁇";
 "Mosaic preview" = "馬賽克預覽";
-"Mosaics" = "摩西";
+"Mosaics" = "馬賽克作品";
 "Mute" = "混蛋";
 "NEON" = "尼昂";
 "New mosaic" = "新增馬賽克";
@@ -241,9 +242,9 @@
 "Photos" = "相片";
 "Photos access denied." = "照片被拒絕訪問";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "選擇背景剪輯和一個進入剪輯,即即將到來的剪輯的第一框架從背景頂部的格里夫中建立起來,然後開始播放。";
-"Pick a photo" = "拍一張照片";
+"Pick a photo" = "選擇照片";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "他們所説的一切變成一堆字,沿着框架的底部,線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線路線";
-"Pictures into glyphs" = "圖片轉換為Glyphs";
+"Pictures into glyphs" = "把照片變成字元藝術";
 "PIXEL" = "皮克斯";
 "Platform / utility" = "平台/實用程式";
 "Play" = "玩遊戲";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "逆時針旋轉";
 "Save exported PNGs to your gallery too." = "將出口的 PNG 存儲到您的畫廊中。";
 "Save failed: %@" = "保存失敗: %@";
-"Save or share" = "保存或分享";
+"Save or share" = "儲存或分享";
 "Save to gallery" = "儲存至畫廊";
 "Saved and archived to gallery." = "保存和存檔到畫廊。";
 "Saved GIF to Photos." = "保存GIF到照片。";
@@ -303,7 +304,7 @@
 "Saving artwork" = "節省藝術作品";
 "Scrub timeline" = "斯克魯布時間表";
 "Settings" = "設定";
-"Shape it live" = "形狀活着";
+"Shape it live" = "即時調整";
 "Share video" = "分享視頻";
 "SHIFT" = "轉換";
 "Show glyph sample" = "顯示Glyph 樣品";
@@ -317,6 +318,7 @@
 "Sparkle" = "閃爍";
 "Speech recognition isn't available for your language right now." = "語言識別目前無法在您的語言中使用。";
 "Spin In" = "旋轉入場";
+"Speed" = "速度";
 "Stamp preview" = "印刷預覽";
 "Stamp source" = "郵票來源";
 "Stamps" = "印章";
@@ -357,7 +359,7 @@
 "Transitions" = "轉場";
 "Transparent background" = "透明背景";
 "Tune the mosaic" = "調整馬賽克";
-"Turn an image into a mosaic of characters." = "將圖像轉化為一個字符的摩薩克。";
+"Turn an image into a mosaic of characters." = "用字母和符號把照片拼成馬賽克作品。";
 "Typewriter" = "打字機";
 "Unique stamps: %lld" = "不同印章：%lld";
 "Unmute" = "無數";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "您的照片和藝術作品仍然在該設備上. GlyphCanvas 沒有帳户、廣告或分析。";
 "Your transition" = "你的過渡";
 "Zoom in" = "⁇   ⁇   ⁇";
+
+"All Artwork" = "所有作品";
+"Artwork name" = "作品名稱";
+"Could not save changes" = "無法儲存變更";
+"Folder name" = "資料夾名稱";
+"Folders" = "資料夾";
+"Move to Folder" = "移至資料夾";
+"New Folder" = "新增資料夾";
+"No artwork" = "沒有作品";
+"No Folder" = "無資料夾";
+"Rename" = "重新命名";
+"Share" = "分享";

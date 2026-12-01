@@ -22,6 +22,10 @@ enum GlyphCanvasStorageKey {
     static let colorFidelity = "glyphCanvas.colorFidelity"
     static let recentStampSets = "glyphCanvas.recentStampSets"
     static let hapticFeedback = "glyphCanvas.hapticFeedback"
+    static let mosaicSpeed = "glyphCanvas.mosaicSpeed"
+    static let mosaicDuration = "glyphCanvas.mosaicDuration"
+    static let mosaicEasing = "glyphCanvas.mosaicEasing"
+    static let mosaicCurve = "glyphCanvas.mosaicCurve"
 
     /// Matches `@AppStorage` default `true` when the key has never been written.
     static func highDetailModeEnabled() -> Bool {
@@ -38,7 +42,8 @@ enum GlyphCanvasStorageKey {
         for key in [
             baseCharacterSet, stampSourceMode, characterCaseMode, highDetailMode, autoArchive,
             showSourceOverlay, optimizationMode, encodingComparisonMode, debugOptimizationOverlay,
-            colorFidelity, recentStampSets, hapticFeedback, AppTheme.storageKey, GlyphRevealStyle.storageKey
+            colorFidelity, recentStampSets, hapticFeedback, mosaicSpeed, mosaicDuration, mosaicEasing, mosaicCurve,
+            AppTheme.storageKey, GlyphRevealStyle.storageKey
         ] {
             UserDefaults.standard.removeObject(forKey: key)
         }

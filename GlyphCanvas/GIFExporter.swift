@@ -96,10 +96,10 @@ enum GIFExporter {
         for _ in 0..<32 {
             guard let data = encodeGIFSubset(subset, totalDuration: totalDuration) else { return nil }
             if data.count <= capBytes { return data }
-            if subset.count <= minFrameCount { return data }
+            if subset.count <= minFrameCount { return nil }
             subset = downsampleEveryOther(subset)
         }
-        return encodeGIFSubset(subset, totalDuration: totalDuration)
+        return nil
     }
 
     nonisolated private static func downsampleEveryOther(_ frames: [CGImage]) -> [CGImage] {

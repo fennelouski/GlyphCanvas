@@ -109,6 +109,7 @@
 "Duration" = "Varighet";
 "Each unique word becomes a stamp." = "Hver eneste ord blir et stempel.";
 "ECHO" = "EKO";
+"Ease in and out" = "Myk start og slutt";
 "Edges" = "Edges";
 "Edit stamps" = "Rediger stempler";
 "Email-safe" = "E-postsikker";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITAN";
 "Mosaic canvas" = "Mosaikk kanvas";
 "Mosaic preview" = "Forhåndsvisning av mosaikk";
-"Mosaics" = "Mosaikk";
+"Mosaics" = "Mosaikker";
 "Mute" = "Mutt";
 "NEON" = "NEON";
 "New mosaic" = "Ny mosaikk";
@@ -241,9 +242,9 @@
 "Photos" = "Bilder";
 "Photos access denied." = "Bilder avhenger av tilgang.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Velg en bakgrunns-klipp og en innkommende klipp. Den innkommende klippens første ramme bygger seg ut av glypher på toppen av bakgrunnen, og deretter begynner å spille.";
-"Pick a photo" = "Vinn et bilde";
+"Pick a photo" = "Velg et bilde";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Det de sier blir en pille av ord langs bunnen av rammen, endrer linje etter linje, så kappene er en del av videoen.";
-"Pictures into glyphs" = "Bilder i glyphs";
+"Pictures into glyphs" = "Bilder laget av tegn";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Plattform / Utility";
 "Play" = "Spill";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Ruter mot klokken";
 "Save exported PNGs to your gallery too." = "Spare eksporterte PNGer til galleriet ditt også.";
 "Save failed: %@" = "Sparer mislyktes: %@";
-"Save or share" = "Spar eller dele";
+"Save or share" = "Lagre eller del";
 "Save to gallery" = "Lagre i galleriet";
 "Saved and archived to gallery." = "Lagret og arkivert i galleriet.";
 "Saved GIF to Photos." = "Sparer GIF til bilder.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Sparer kunstverk";
 "Scrub timeline" = "Scrub timeline";
 "Settings" = "Innstillinger";
-"Shape it live" = "Gjør det levende";
+"Shape it live" = "Form det underveis";
 "Share video" = "Del video";
 "SHIFT" = "SKIFT";
 "Show glyph sample" = "Vis Glyph-mønster";
@@ -317,6 +318,7 @@
 "Sparkle" = "Glitter";
 "Speech recognition isn't available for your language right now." = "Talekunnskap er ikke tilgjengelig for språket ditt akkurat nå.";
 "Spin In" = "Snurr inn";
+"Speed" = "Hastighet";
 "Stamp preview" = "Stamp forhåndsvisning";
 "Stamp source" = "Stamp kilde";
 "Stamps" = "Stempler";
@@ -357,7 +359,7 @@
 "Transitions" = "Overganger";
 "Transparent background" = "Transparent bakgrunn";
 "Tune the mosaic" = "Finjuster mosaikken";
-"Turn an image into a mosaic of characters." = "Gjør et bilde til en mosaikk av tegn.";
+"Turn an image into a mosaic of characters." = "Gjør et bilde om til en mosaikk av bokstaver og symboler.";
 "Typewriter" = "Skrivemaskin";
 "Unique stamps: %lld" = "Unike stempler: %lld";
 "Unmute" = "Uvanlig";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Bilder og kunstverk forblir på denne enheten. GlyphCanvas har ingen kontoer, annonser eller analyser.";
 "Your transition" = "Din overgang";
 "Zoom in" = "Zoom i";
+
+"All Artwork" = "Alle verk";
+"Artwork name" = "Navn på verket";
+"Could not save changes" = "Kunne ikke lagre endringene";
+"Folder name" = "Mappenavn";
+"Folders" = "Mapper";
+"Move to Folder" = "Flytt til mappe";
+"New Folder" = "Ny mappe";
+"No artwork" = "Ingen verk";
+"No Folder" = "Ingen mappe";
+"Rename" = "Endre navn";
+"Share" = "Del";

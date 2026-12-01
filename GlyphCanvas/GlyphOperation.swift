@@ -21,10 +21,10 @@ struct GlyphOperation: Sendable, Codable {
     let sequenceIndex: Int
     let isBold: Bool
 
-    nonisolated func makeCandidate() -> GlyphCandidate {
+    nonisolated func makeCandidate(glyphScale: CGFloat = 1) -> GlyphCandidate {
         GlyphCandidate(
             character: character,
-            fontSize: fontSize,
+            fontSize: fontSize * glyphScale,
             rotationRadians: rotationRadians,
             color: color,
             region: region,

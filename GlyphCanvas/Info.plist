@@ -13,9 +13,9 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>GlyphCanvas can save exported images to your photo library when you choose Export.</string>
 	<key>GlyphCanvasAppStoreID</key>
-	<string></string>
+	<string>6841194330</string>
 	<key>GlyphCanvasPrivacyPolicyURL</key>
-	<string></string>
+	<string>https://glyphcanvas.nathanfennel.com/privacy</string>
 	<key>GlyphCanvasTermsURL</key>
 	<string></string>
 </dict>

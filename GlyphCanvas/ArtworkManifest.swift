@@ -7,17 +7,21 @@ import Foundation
 
 /// On-disk artwork document (`manifest.json` beside `source.png`, `preview.png`, `thumb.png`).
 struct ArtworkManifest: Sendable {
-    static let currentVersion = 1
+    nonisolated static let currentVersion = 2
 
     var id: UUID
     var createdAt: Date
-    /// Bump when the JSON shape changes.
+    /// Version of the saved data and its derived previews.
     var formatVersion: Int
     var canvasWidth: Int
     var canvasHeight: Int
     var operations: [GlyphOperation]
     /// Human context for gallery titles (date, place, etc.); uniqueness is added in code via `GalleryArchiveNaming`.
     var titlePrefix: String?
+
+    nonisolated var canUseSavedPreview: Bool {
+        formatVersion >= Self.currentVersion || operations.isEmpty
+    }
 
     init(
         id: UUID = UUID(),
@@ -90,9 +94,15 @@ struct ArtworkIndexEntry: Codable, Equatable, Identifiable, Sendable {
     var favoritedAt: Date?
     /// Mirrors `ArtworkManifest.titlePrefix` for gallery display without loading full manifests.
     var titlePrefix: String?
+    var customTitle: String? = nil
+    var folderID: UUID? = nil
+
+    var displayTitle: String {
+        customTitle ?? GalleryArchiveNaming.displayTitle(titlePrefix: titlePrefix, for: id)
+    }
 
     enum CodingKeys: String, CodingKey {
-        case id, createdAt, canvasWidth, canvasHeight, glyphCount, isFavorite, favoritedAt, titlePrefix
+        case id, createdAt, canvasWidth, canvasHeight, glyphCount, isFavorite, favoritedAt, titlePrefix, customTitle, folderID
     }
 
     init(
@@ -136,6 +146,8 @@ struct ArtworkIndexEntry: Codable, Equatable, Identifiable, Sendable {
         isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
         favoritedAt = try c.decodeIfPresent(Date.self, forKey: .favoritedAt)
         titlePrefix = try c.decodeIfPresent(String.self, forKey: .titlePrefix)
+        customTitle = try c.decodeIfPresent(String.self, forKey: .customTitle)
+        folderID = try c.decodeIfPresent(UUID.self, forKey: .folderID)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -148,13 +160,17 @@ struct ArtworkIndexEntry: Codable, Equatable, Identifiable, Sendable {
         try c.encode(isFavorite, forKey: .isFavorite)
         try c.encodeIfPresent(favoritedAt, forKey: .favoritedAt)
         try c.encodeIfPresent(titlePrefix, forKey: .titlePrefix)
+        try c.encodeIfPresent(customTitle, forKey: .customTitle)
+        try c.encodeIfPresent(folderID, forKey: .folderID)
     }
+}
+
+struct ArtworkFolder: Codable, Hashable, Identifiable, Sendable {
+    let id: UUID
+    let name: String
 }
 
 struct ArtworkIndexFile: Codable, Equatable, Sendable {
     var entries: [ArtworkIndexEntry]
-
-    init(entries: [ArtworkIndexEntry] = []) {
-        self.entries = entries
-    }
+    var folders: [ArtworkFolder]?
 }

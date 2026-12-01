@@ -109,6 +109,7 @@
 "Duration" = "משך";
 "Each unique word becomes a stamp." = "כל מילה ייחודית הופכת לחותמת.";
 "ECHO" = "הד";
+"Ease in and out" = "התחלה וסיום הדרגתיים";
 "Edges" = "קצוות";
 "Edit stamps" = "עריכת חותמות";
 "Email-safe" = "מתאים לדוא״ל";
@@ -241,9 +242,9 @@
 "Photos" = "תמונות";
 "Photos access denied." = "הגישה ל״תמונות״ לא אושרה.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "בחרו קליפ רקע וקליפ נכנס. הפריים הראשון של הקליפ הנכנס נבנה מגליפים מעל הרקע, ואז הקליפ מתחיל להתנגן.";
-"Pick a photo" = "בחירת תמונה";
+"Pick a photo" = "בחרו תמונה";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "בחרו וידאו שיש בו דיבור. המילים מופיעות בתחתית הפריים ומתחלפות שורה אחר שורה, כך שהכתוביות הן חלק מהווידאו.";
-"Pictures into glyphs" = "תמונות הופכות לסימנים";
+"Pictures into glyphs" = "תמונות עשויות מתווים";
 "PIXEL" = "פיקסל";
 "Platform / utility" = "פלטפורמה ושימוש";
 "Play" = "ניגון";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "סיבוב נגד כיוון השעון";
 "Save exported PNGs to your gallery too." = "שמרו גם בגלריה את קובצי ה־PNG שיוצאו.";
 "Save failed: %@" = "השמירה נכשלה: %@";
-"Save or share" = "שמירה או שיתוף";
+"Save or share" = "שמרו או שתפו";
 "Save to gallery" = "שמירה בגלריה";
 "Saved and archived to gallery." = "היצירה נשמרה ואוחסנה בגלריה.";
 "Saved GIF to Photos." = "קובץ ה־GIF נשמר ב״תמונות״.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "היצירה נשמרת";
 "Scrub timeline" = "דילוג לאורך ציר הזמן";
 "Settings" = "הגדרות";
-"Shape it live" = "עיצוב בזמן אמת";
+"Shape it live" = "עצבו בזמן אמת";
 "Share video" = "שיתוף וידאו";
 "SHIFT" = "הסטה";
 "Show glyph sample" = "הצגת דוגמת סימנים";
@@ -317,6 +318,7 @@
 "Sparkle" = "נצנוץ";
 "Speech recognition isn't available for your language right now." = "זיהוי דיבור אינו זמין כעת בשפה שלכם.";
 "Spin In" = "כניסה בסיבוב";
+"Speed" = "מהירות";
 "Stamp preview" = "תצוגה מקדימה של החותמות";
 "Stamp source" = "מקור החותמות";
 "Stamps" = "חותמות";
@@ -357,7 +359,7 @@
 "Transitions" = "מעברים";
 "Transparent background" = "רקע שקוף";
 "Tune the mosaic" = "כוונון הפסיפס";
-"Turn an image into a mosaic of characters." = "הפכו תמונה לפסיפס של תווים.";
+"Turn an image into a mosaic of characters." = "הפכו תמונה לפסיפס של אותיות וסמלים.";
 "Typewriter" = "מכונת כתיבה";
 "Unique stamps: %lld" = "חותמות ייחודיות: %lld";
 "Unmute" = "ביטול השתקה";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "התמונות והיצירות שלכם נשארות במכשיר הזה. ב־GlyphCanvas אין חשבונות, פרסומות או איסוף נתוני שימוש.";
 "Your transition" = "המעבר שלך";
 "Zoom in" = "הגדלה";
+
+"All Artwork" = "כל היצירות";
+"Artwork name" = "שם היצירה";
+"Could not save changes" = "לא ניתן היה לשמור את השינויים";
+"Folder name" = "שם התיקייה";
+"Folders" = "תיקיות";
+"Move to Folder" = "העברה לתיקייה";
+"New Folder" = "תיקייה חדשה";
+"No artwork" = "אין יצירות";
+"No Folder" = "ללא תיקייה";
+"Rename" = "שינוי שם";
+"Share" = "שיתוף";

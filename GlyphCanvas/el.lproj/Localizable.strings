@@ -109,6 +109,7 @@
 "Duration" = "Διάρκεια";
 "Each unique word becomes a stamp." = "Κάθε λέξη γίνεται ένα σήμα.";
 "ECHO" = "ΕΚΟ";
+"Ease in and out" = "Ομαλή έναρξη και λήξη";
 "Edges" = "ΕΔΕ";
 "Edit stamps" = "Επεξεργασία σφραγίδων";
 "Email-safe" = "Εισημεριακά ασφαλείς";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "ΜΕΤΡΌΠΟΛΗ";
 "Mosaic canvas" = "Μοζαϊκό Κάνβα";
 "Mosaic preview" = "Προεπισκόπηση μωσαϊκού";
-"Mosaics" = "Μοζαϊκ";
+"Mosaics" = "Μωσαϊκά";
 "Mute" = "Μύθος";
 "NEON" = "ΝΕΟ";
 "New mosaic" = "Νέο μωσαϊκό";
@@ -241,9 +242,9 @@
 "Photos" = "Φωτογραφίες";
 "Photos access denied." = "Η πρόσβαση στις φωτογραφίες αρνήθηκε.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Πάρτε ένα κλιπ φόντου και ένα εισερχόμενο κλιπ. Το πρώτο πλαίσιο του εισερχόμενου κλιπ χτίζεται από τα γκλιφ πάνω από το φόντο, και στη συνέχεια αρχίζει να παίζει.";
-"Pick a photo" = "Πάρτε μια φωτογραφία";
+"Pick a photo" = "Επιλέξτε φωτογραφία";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Αυτό που λένε γίνεται ένα σωρό λέξεων κατά μήκος του κάτω μέρος του πλαίσια, αλλάζοντας γραμμή ανά γραμμή, έτσι οι εικόνες είναι μέρος του βίντεο.";
-"Pictures into glyphs" = "Φωτογραφίες σε Γκίλιφς";
+"Pictures into glyphs" = "Εικόνες από χαρακτήρες";
 "PIXEL" = "ΠΙΣΚΕΛ";
 "Platform / utility" = "Πλατφόρμα / Χρήση";
 "Play" = "Παιχνίδι";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Ετικέτες Κονταρτολόγιο";
 "Save exported PNGs to your gallery too." = "Αποθηκεύστε επίσης εξαγωγείς PNG στη γκαλερί σας.";
 "Save failed: %@" = "Αποθηκεύστε αποτυχημένο: %@";
-"Save or share" = "Σώστε ή μοιραστείτε";
+"Save or share" = "Αποθηκεύστε ή μοιραστείτε";
 "Save to gallery" = "Αποθήκευση στη συλλογή";
 "Saved and archived to gallery." = "Αποθηκεύονται και αρχειοθετούνται στη γκαλερί.";
 "Saved GIF to Photos." = "Αποθηκεύστε GIF σε φωτογραφίες.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Σώστε την τέχνη";
 "Scrub timeline" = "Σκρούμπ Χρονοδιάγραμμα";
 "Settings" = "Ρυθμίσεις";
-"Shape it live" = "Φτιάξτε το ζωντανό";
+"Shape it live" = "Διαμορφώστε τη ζωντανά";
 "Share video" = "Μοιράζονται βίντεο";
 "SHIFT" = "ΜΕΤΑΦΟΡΆ";
 "Show glyph sample" = "Δείχνει δείγμα Glyph";
@@ -317,6 +318,7 @@
 "Sparkle" = "Λάμψη";
 "Speech recognition isn't available for your language right now." = "Η αναγνώριση της ομιλίας δεν είναι διαθέσιμη για τη γλώσσα σας αυτή τη στιγμή.";
 "Spin In" = "Περιστροφική είσοδος";
+"Speed" = "Ταχύτητα";
 "Stamp preview" = "Προβλέψεις Stamp";
 "Stamp source" = "Πηγή Stamp";
 "Stamps" = "Σφραγίδες";
@@ -357,7 +359,7 @@
 "Transitions" = "Μεταβάσεις";
 "Transparent background" = "Διαφανές υπόβαθρο";
 "Tune the mosaic" = "Ρύθμιση μωσαϊκού";
-"Turn an image into a mosaic of characters." = "Μετατρέψτε μια εικόνα σε ένα μωσαϊκό χαρακτήρων.";
+"Turn an image into a mosaic of characters." = "Μετατρέψτε μια φωτογραφία σε μωσαϊκό από γράμματα και σύμβολα.";
 "Typewriter" = "Γραφομηχανή";
 "Unique stamps: %lld" = "Μοναδικές σφραγίδες: %lld";
 "Unmute" = "ΑΠΟΣΤΑΣ";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Οι φωτογραφίες και τα έργα τέχνης σας παραμένουν σε αυτή τη συσκευή.GlyphCanvas δεν έχει λογαριασμούς, διαφημίσεις ή αναλύσεις.";
 "Your transition" = "Η μετάβαση σας";
 "Zoom in" = "Ζωμίνι σε";
+
+"All Artwork" = "Όλα τα έργα";
+"Artwork name" = "Όνομα έργου";
+"Could not save changes" = "Δεν ήταν δυνατή η αποθήκευση των αλλαγών";
+"Folder name" = "Όνομα φακέλου";
+"Folders" = "Φάκελοι";
+"Move to Folder" = "Μετακίνηση σε φάκελο";
+"New Folder" = "Νέος φάκελος";
+"No artwork" = "Δεν υπάρχουν έργα";
+"No Folder" = "Χωρίς φάκελο";
+"Rename" = "Μετονομασία";
+"Share" = "Κοινοποίηση";

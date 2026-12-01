@@ -13,29 +13,36 @@ struct StudioMosaicLayers: View {
     var sourceOverlay: CGImage?
     var showSourceOverlay: Bool
     var recentGlyphs: [GlyphOperation] = []
+    var sourceOpacity = MosaicPhotoBlend.strength
 
     var body: some View {
         ZStack {
+            if showSourceOverlay, let sourceOverlay {
+                Image(decorative: sourceOverlay, scale: 1.0)
+                    .resizable()
+                    .interpolation(.none)
+                    .scaledToFit()
+                    .allowsHitTesting(false)
+            }
             Image(decorative: displayImage, scale: 1.0)
                 .resizable()
                 .interpolation(.none)
                 .scaledToFit()
+                .opacity(showSourceOverlay && sourceOverlay != nil ? 1 - sourceOpacity : 1)
                 .overlay {
                     GlyphRevealOverlay(recentGlyphs: recentGlyphs, imagePixelWidth: displayImage.width)
                 }
-            if showSourceOverlay, let source = sourceOverlay {
-                Image(decorative: source, scale: 1.0)
-                    .resizable()
-                    .interpolation(.none)
-                    .scaledToFit()
-                    .opacity(0.22)
-                    .allowsHitTesting(false)
-            }
         }
     }
 }
 
 // MARK: - Interactive canvas (view-only zoom; does not affect CGImage)
+
+struct StudioCanvasViewport {
+    var scale: CGFloat = 1
+    // Store pan in artwork coordinates so it survives a change in fitted pixel size.
+    var pan: CGSize = .zero
+}
 
 struct StudioMosaicInteractiveCanvas: View {
     let displayImage: CGImage
@@ -46,6 +53,8 @@ struct StudioMosaicInteractiveCanvas: View {
 
     var onCanvasTap: (() -> Void)?
     var isZoomed: Binding<Bool>?
+    var sourceOpacity = MosaicPhotoBlend.strength
+    var sharedViewport: Binding<StudioCanvasViewport>?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -53,16 +62,16 @@ struct StudioMosaicInteractiveCanvas: View {
     private static let minScale: CGFloat = 1.0
     private static let maxScale: CGFloat = 4.0
 
-    @State private var pinchBaseScale: CGFloat = 1.0
-    @State private var pinchGestureMagnification: CGFloat = 1.0
-    @State private var dragOffset: CGSize = .zero
-    @State private var dragStartOffset: CGSize = .zero
+    @State private var localViewport = StudioCanvasViewport()
+    @GestureState private var magnification: CGFloat = 1
+    @GestureState private var dragTranslation: CGSize = .zero
 
-    @State private var containerSize: CGSize = .zero
-    @State private var fittedContentSize: CGSize = .zero
+    private var viewport: Binding<StudioCanvasViewport> { sharedViewport ?? $localViewport }
 
-    private var liveScale: CGFloat {
-        min(Self.maxScale, max(Self.minScale, pinchBaseScale * pinchGestureMagnification))
+    private var liveScale: CGFloat { clampedScale(viewport.wrappedValue.scale * magnification) }
+
+    private func clampedScale(_ scale: CGFloat) -> CGFloat {
+        min(Self.maxScale, max(Self.minScale, scale))
     }
 
     private var zoomedIn: Bool { liveScale > 1.02 }
@@ -82,7 +91,7 @@ struct StudioMosaicInteractiveCanvas: View {
         .overlay(alignment: .topLeading) {
             GlyphIconAction(title: zoomedIn ? "Fit artwork" : "Zoom in",
                             symbol: zoomedIn ? "arrow.down.right.and.arrow.up.left" : "plus.magnifyingglass",
-                            action: toggleZoom)
+                            surface: .artwork, action: toggleZoom)
                 .accessibilityIdentifier("canvas.zoom")
                 .padding(10)
         }
@@ -99,24 +108,17 @@ struct StudioMosaicInteractiveCanvas: View {
                 onCanvasTap: onCanvasTap,
                 onDoubleTap: toggleZoom
             ))
-            .simultaneousGesture(magnificationGesture)
+            .simultaneousGesture(magnificationGesture(container: size, fitted: fitted))
             .highPriorityGesture(
                 dragGesture(container: size, fitted: fitted),
                 including: zoomedIn ? .all : .subviews
             )
-            .onChange(of: size, initial: true) { _, new in
-                containerSize = new
-                fittedContentSize = fitted
-                dragOffset = clampOffset(dragOffset, scale: liveScale, container: new, content: fitted)
-                dragStartOffset = dragOffset
-            }
-
     }
 
     private func canvas(in size: CGSize, fitted: CGSize) -> some View {
         let fadeDepth: CGFloat = 16
         let viewport = CGRect(origin: .zero, size: size)
-        let offset = clampOffset(dragOffset, scale: liveScale, container: size, content: fitted)
+        let offset = artworkOffset(in: size, fitted: fitted, scale: liveScale, translation: dragTranslation)
         let renderedSize = CGSize(width: fitted.width * liveScale, height: fitted.height * liveScale)
         let artwork = CGRect(
             x: viewport.midX - renderedSize.width / 2 + offset.width,
@@ -129,7 +131,8 @@ struct StudioMosaicInteractiveCanvas: View {
             displayImage: displayImage,
             sourceOverlay: sourceOverlay,
             showSourceOverlay: showSourceOverlay,
-            recentGlyphs: recentGlyphs
+            recentGlyphs: recentGlyphs,
+            sourceOpacity: sourceOpacity
         )
         .frame(width: fitted.width, height: fitted.height)
         .scaleEffect(liveScale)
@@ -156,51 +159,54 @@ struct StudioMosaicInteractiveCanvas: View {
         min(1, max(0, overflow / depth))
     }
 
-    private var magnificationGesture: some Gesture {
+    private func magnificationGesture(container: CGSize, fitted: CGSize) -> some Gesture {
         MagnifyGesture()
-            .onChanged { pinchGestureMagnification = $0.magnification }
-            .onEnded { _ in
-                pinchBaseScale = min(Self.maxScale, max(Self.minScale, pinchBaseScale * pinchGestureMagnification))
-                pinchGestureMagnification = 1.0
-                if pinchBaseScale <= 1.02 {
-                    pinchBaseScale = 1.0
-                    dragOffset = .zero
-                    dragStartOffset = .zero
+            .updating($magnification) { value, magnification, _ in
+                magnification = value.magnification
+            }
+            .onEnded { value in
+                let scale = clampedScale(viewport.wrappedValue.scale * value.magnification)
+                if scale <= 1.02 {
+                    viewport.wrappedValue = StudioCanvasViewport()
                 } else {
-                    dragOffset = clampOffset(
-                        dragOffset,
-                        scale: pinchBaseScale,
-                        container: containerSize,
-                        content: fittedContentSize
-                    )
-                    dragStartOffset = dragOffset
+                    let offset = artworkOffset(in: container, fitted: fitted, scale: scale)
+                    viewport.wrappedValue = StudioCanvasViewport(scale: scale, pan: normalizedPan(offset, fitted: fitted))
                 }
             }
     }
 
     private func dragGesture(container: CGSize, fitted: CGSize) -> some Gesture {
         DragGesture()
-            .onChanged { value in
-                guard liveScale > 1.02 else { return }
-                let next = CGSize(
-                    width: dragStartOffset.width + value.translation.width,
-                    height: dragStartOffset.height + value.translation.height
-                )
-                dragOffset = clampOffset(next, scale: liveScale, container: container, content: fitted)
+            .updating($dragTranslation) { value, translation, _ in
+                if zoomedIn { translation = value.translation }
             }
-            .onEnded { _ in
-                dragStartOffset = dragOffset
+            .onEnded { value in
+                guard zoomedIn else { return }
+                let offset = artworkOffset(in: container, fitted: fitted, scale: liveScale, translation: value.translation)
+                viewport.wrappedValue.pan = normalizedPan(offset, fitted: fitted)
             }
     }
 
     private func toggleZoom() {
         let zoom = zoomedIn ? Self.minScale : Self.doubleTapScale
         withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
-            pinchBaseScale = zoom
-            pinchGestureMagnification = 1
-            dragOffset = .zero
-            dragStartOffset = .zero
+            viewport.wrappedValue = StudioCanvasViewport(scale: zoom)
         }
+    }
+
+    private func artworkOffset(
+        in container: CGSize, fitted: CGSize, scale: CGFloat, translation: CGSize = .zero
+    ) -> CGSize {
+        let pan = viewport.wrappedValue.pan
+        let offset = CGSize(
+            width: pan.width * fitted.width + translation.width,
+            height: pan.height * fitted.height + translation.height
+        )
+        return clampOffset(offset, scale: scale, container: container, content: fitted)
+    }
+
+    private func normalizedPan(_ offset: CGSize, fitted: CGSize) -> CGSize {
+        CGSize(width: offset.width / fitted.width, height: offset.height / fitted.height)
     }
 
     private func fittedContentSize(in container: CGSize, image: CGImage, padding: CGFloat) -> CGSize {
@@ -255,6 +261,7 @@ struct StudioMosaicFullscreenShell: View {
     var showSourceOverlay: Bool
     var recentGlyphs: [GlyphOperation] = []
     @Binding var isPresented: Bool
+    var sourceOpacity = MosaicPhotoBlend.strength
 
     var body: some View {
         NavigationStack {
@@ -263,7 +270,8 @@ struct StudioMosaicFullscreenShell: View {
                 sourceOverlay: sourceOverlay,
                 showSourceOverlay: showSourceOverlay,
                 imagePadding: 10,
-                recentGlyphs: recentGlyphs
+                recentGlyphs: recentGlyphs,
+                sourceOpacity: sourceOpacity
             )
             .background(GalleryTheme.plate.ignoresSafeArea())
             .navigationTitle("Canvas")

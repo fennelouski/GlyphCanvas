@@ -109,6 +109,7 @@
 "Duration" = "Durada";
 "Each unique word becomes a stamp." = "Cada paraula única es converteix en un estamp.";
 "ECHO" = "ECO";
+"Ease in and out" = "Inici i final suaus";
 "Edges" = "Edges";
 "Edit stamps" = "Edita els segells";
 "Email-safe" = "Emails segurs";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITÀ";
 "Mosaic canvas" = "Canvas de mosaic";
 "Mosaic preview" = "Vista prèvia del mosaic";
-"Mosaics" = "Mosaic";
+"Mosaics" = "Mosaics";
 "Mute" = "Mutu";
 "NEON" = "NEON";
 "New mosaic" = "Mosaic nou";
@@ -241,9 +242,9 @@
 "Photos" = "Fotos";
 "Photos access denied." = "Accés a les fotos negat.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Posa un clip de fons i un clip d'entrada.El primer marc del clip d'entrada es construeix des de les gílfes a la part superior del fons, i després comença a jugar.";
-"Pick a photo" = "Poca una foto";
+"Pick a photo" = "Tria una foto";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "El que diuen es converteix en una pila de paraules al llarg de la part inferior del marc, canviant línia per línia, de manera que les capcions són part del vídeo.";
-"Pictures into glyphs" = "Imatges en glifes";
+"Pictures into glyphs" = "Fotos fetes de caràcters";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Plataforma / Utilitat";
 "Play" = "Jugar";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rotació contra l'hora";
 "Save exported PNGs to your gallery too." = "També guardar PNG exportats a la galeria.";
 "Save failed: %@" = "Salvació fallida: %@";
-"Save or share" = "Conservar o compartir";
+"Save or share" = "Desa o comparteix";
 "Save to gallery" = "Desa a la galeria";
 "Saved and archived to gallery." = "Arxiu i guardat a la galeria.";
 "Saved GIF to Photos." = "GIF a les fotos.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Savar obres d'art";
 "Scrub timeline" = "El timeline de la Scrub";
 "Settings" = "Configuració";
-"Shape it live" = "Forma el viu";
+"Shape it live" = "Dona-hi forma en directe";
 "Share video" = "Compartir vídeo";
 "SHIFT" = "CANVIAR";
 "Show glyph sample" = "Mostra el xifre";
@@ -317,6 +318,7 @@
 "Sparkle" = "Espurnes";
 "Speech recognition isn't available for your language right now." = "El reconeixement de la llengua no està disponible per al seu idioma en aquest moment.";
 "Spin In" = "Entrada giratòria";
+"Speed" = "Velocitat";
 "Stamp preview" = "Previsió de la imatge";
 "Stamp source" = "Font de la impressió";
 "Stamps" = "Segells";
@@ -357,7 +359,7 @@
 "Transitions" = "Transicions";
 "Transparent background" = "El fons transparent";
 "Tune the mosaic" = "Ajusta el mosaic";
-"Turn an image into a mosaic of characters." = "Torna una imatge en una mosaica de personatges.";
+"Turn an image into a mosaic of characters." = "Converteix una foto en un mosaic de lletres i símbols.";
 "Typewriter" = "Màquina d’escriure";
 "Unique stamps: %lld" = "Segells únics: %lld";
 "Unmute" = "Un munt";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Les vostres fotografies i obres d'art es queden en aquest dispositiu. GlyphCanvas no té comptes, anuncis o anàlisis.";
 "Your transition" = "La teva transició";
 "Zoom in" = "El zoom en";
+
+"All Artwork" = "Totes les obres";
+"Artwork name" = "Nom de l’obra";
+"Could not save changes" = "No s’han pogut desar els canvis";
+"Folder name" = "Nom de la carpeta";
+"Folders" = "Carpetes";
+"Move to Folder" = "Mou a una carpeta";
+"New Folder" = "Carpeta nova";
+"No artwork" = "No hi ha cap obra";
+"No Folder" = "Sense carpeta";
+"Rename" = "Canvia el nom";
+"Share" = "Comparteix";

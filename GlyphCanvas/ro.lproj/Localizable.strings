@@ -109,6 +109,7 @@
 "Duration" = "Durata";
 "Each unique word becomes a stamp." = "Fiecare cuvânt unic devine un semn.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Început și sfârșit line";
 "Edges" = "Edgă";
 "Edit stamps" = "Editează ștampilele";
 "Email-safe" = "E-mail în siguranță";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITANĂ";
 "Mosaic canvas" = "Cântecul mozaic";
 "Mosaic preview" = "Previzualizare mozaic";
-"Mosaics" = "Mozaicele";
+"Mosaics" = "Mozaicuri";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Mozaic nou";
@@ -241,9 +242,9 @@
 "Photos" = "Poze";
 "Photos access denied." = "Accesul la fotografii a fost refuzat.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Alege un clip de fundal și un clip de intrare. prima cadru a clipului de intrare se construiește din glifuri deasupra fundalului, apoi începe să se joace.";
-"Pick a photo" = "Pune o fotografie";
+"Pick a photo" = "Alege o fotografie";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Ce spun devin o pahară de cuvinte pe partea de jos a cadrului, schimbând linia de linie, astfel încât capturile fac parte din videoclip.";
-"Pictures into glyphs" = "Imagini în glifă";
+"Pictures into glyphs" = "Fotografii din caractere";
 "PIXEL" = "PIXELUL";
 "Platform / utility" = "Platforma / utilitate";
 "Play" = "joacă";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rotați contraclockwise";
 "Save exported PNGs to your gallery too." = "Salvați PNG-urile exportate și în galeria dvs.";
 "Save failed: %@" = "Salvare neînvinsă: %@";
-"Save or share" = "Salvați sau împărtășiți";
+"Save or share" = "Salvează sau distribuie";
 "Save to gallery" = "Salvează în galerie";
 "Saved and archived to gallery." = "salvat și arhivat în galerie.";
 "Saved GIF to Photos." = "GIF-uri pentru fotografii.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Scăderea lucrărilor artiste";
 "Scrub timeline" = "Timpul scrapei";
 "Settings" = "Configurări";
-"Shape it live" = "Formă-te în viață";
+"Shape it live" = "Modific-o în timp real";
 "Share video" = "Partajarea video";
 "SHIFT" = "SCHIMBARE";
 "Show glyph sample" = "Spuneți un eșantion de glif";
@@ -317,6 +318,7 @@
 "Sparkle" = "Sclipire";
 "Speech recognition isn't available for your language right now." = "Recunoașterea vorbirii nu este disponibilă pentru limba ta în acest moment.";
 "Spin In" = "Intrare cu rotire";
+"Speed" = "Viteză";
 "Stamp preview" = "Previziune de tip";
 "Stamp source" = "Sursă de imprimare";
 "Stamps" = "Ștampile";
@@ -357,7 +359,7 @@
 "Transitions" = "Tranziții";
 "Transparent background" = "fundal transparent";
 "Tune the mosaic" = "Reglează mozaicul";
-"Turn an image into a mosaic of characters." = "Transformă o imagine într-o mosaică de personaj.";
+"Turn an image into a mosaic of characters." = "Transformă o fotografie într-un mozaic din litere și simboluri.";
 "Typewriter" = "Mașină de scris";
 "Unique stamps: %lld" = "Ștampile unice: %lld";
 "Unmute" = "fără";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Fotografiile și lucrările dvs. rămân pe acest dispozitiv. GlyphCanvas nu are conturi, anunțuri sau analize.";
 "Your transition" = "Tranziția ta";
 "Zoom in" = "Zoom în";
+
+"All Artwork" = "Toate lucrările";
+"Artwork name" = "Numele lucrării";
+"Could not save changes" = "Modificările nu au putut fi salvate";
+"Folder name" = "Numele dosarului";
+"Folders" = "Dosare";
+"Move to Folder" = "Mută în dosar";
+"New Folder" = "Dosar nou";
+"No artwork" = "Nicio lucrare";
+"No Folder" = "Fără dosar";
+"Rename" = "Redenumește";
+"Share" = "Partajează";

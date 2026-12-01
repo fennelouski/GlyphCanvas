@@ -14,7 +14,7 @@ struct ProfileView: View {
     @AppStorage(GlyphCanvasStorageKey.characterCaseMode) private var storedCharacterCaseMode = CharacterCaseMode.both.rawValue
     @AppStorage(GlyphCanvasStorageKey.highDetailMode) private var highDetailMode = true
     @AppStorage(GlyphCanvasStorageKey.autoArchive) private var autoArchive = false
-    @AppStorage(GlyphCanvasStorageKey.showSourceOverlay) private var showSourceOverlay = false
+    @AppStorage(GlyphCanvasStorageKey.showSourceOverlay) private var showSourceOverlay = true
     @AppStorage(GlyphCanvasStorageKey.optimizationMode) private var storedOptimizationMode = OptimizationMode.greedy.rawValue
     @AppStorage(GlyphCanvasStorageKey.encodingComparisonMode) private var storedEncodingComparisonMode = EncodingComparisonMode.perceptual.rawValue
     @AppStorage(GlyphCanvasStorageKey.debugOptimizationOverlay) private var debugOptimizationOverlay = false
@@ -529,7 +529,7 @@ struct ProfileView: View {
             storedCharacterCaseMode = CharacterCaseMode.both.rawValue
             highDetailMode = true
             autoArchive = false
-            showSourceOverlay = false
+            showSourceOverlay = true
             storedOptimizationMode = OptimizationMode.greedy.rawValue
             storedEncodingComparisonMode = EncodingComparisonMode.perceptual.rawValue
             debugOptimizationOverlay = false

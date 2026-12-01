@@ -16,7 +16,8 @@ enum GlyphRenderer {
         height: Int,
         startingCheckpointPrefixLength: Int,
         checkpointImage: CGImage?,
-        canvasBackground: RGBAColor = RGBAColor(r: 255, g: 255, b: 255, a: 255)
+        canvasBackground: RGBAColor = RGBAColor(r: 255, g: 255, b: 255, a: 255),
+        glyphScale: CGFloat = 1
     ) throws -> CGImage {
         let clamped = max(0, min(index, operations.count))
         let start = max(0, min(startingCheckpointPrefixLength, clamped))
@@ -33,7 +34,12 @@ enum GlyphRenderer {
             context.setFillColor(canvasBackground.cgColor)
             context.fill(CGRect(x: 0, y: 0, width: width, height: height))
             context.interpolationQuality = .none
+            // The bitmap already contains the top-down glyph layout. Blit in Quartz coordinates.
+            context.saveGState()
+            context.translateBy(x: 0, y: CGFloat(height))
+            context.scaleBy(x: 1, y: -1)
             context.draw(checkpointImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+            context.restoreGState()
         } else {
             context.setFillColor(canvasBackground.cgColor)
             context.fill(CGRect(x: 0, y: 0, width: width, height: height))
@@ -41,7 +47,7 @@ enum GlyphRenderer {
 
         if start < clamped {
             for i in start..<clamped {
-                ImageProcessing.drawGlyph(operations[i].makeCandidate(), in: context)
+                ImageProcessing.drawGlyph(operations[i].makeCandidate(glyphScale: glyphScale), in: context)
             }
         }
 

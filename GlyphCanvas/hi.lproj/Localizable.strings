@@ -109,6 +109,7 @@
 "Duration" = "लंबाई";
 "Each unique word becomes a stamp." = "प्रत्येक शब्द एक चिह्न बन जाता है।";
 "ECHO" = "इको";
+"Ease in and out" = "धीमी शुरुआत और अंत";
 "Edges" = "किनारे";
 "Edit stamps" = "स्टैम्प संपादित करें";
 "Email-safe" = "ईमेल सुरक्षित";
@@ -241,9 +242,9 @@
 "Photos" = "फ़ोटो";
 "Photos access denied." = "फोटो पहुंच अस्वीकार कर दिया गया है।";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "एक पृष्ठभूमि क्लिप और एक आने वाला क्लिप चुनें. आने वाले क्लिप का पहला फ्रेम पृष्ठभूमि के शीर्ष पर ग्लिफ से खुद को बनाता है, फिर खेलना शुरू होता है.";
-"Pick a photo" = "एक तस्वीर चुनें";
+"Pick a photo" = "फ़ोटो चुनें";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "वे क्या कहते हैं, फ्रेम के नीचे शब्दों का एक टुकड़ा बन जाता है, लाइन-दर-लाइन बदलता है, इसलिए कब्जे वीडियो का हिस्सा हैं।";
-"Pictures into glyphs" = "ग्लीफ में चित्र";
+"Pictures into glyphs" = "तस्वीरों से अक्षर कला";
 "PIXEL" = "पिक्सेल";
 "Platform / utility" = "प्लेटफार्म/उपयोगिता";
 "Play" = "खेलने के लिए";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "वामावर्त घुमाएँ";
 "Save exported PNGs to your gallery too." = "अपने गैलरी में भी निर्यात किए गए पीएनजी को बचाएं।";
 "Save failed: %@" = "बचाए गए असफल: %@";
-"Save or share" = "बचाएं या साझा करें";
+"Save or share" = "सहेजें या साझा करें";
 "Save to gallery" = "गैलरी में सहेजें";
 "Saved and archived to gallery." = "संग्रहीत और संग्रहीत किया गया है गैलरी में।";
 "Saved GIF to Photos." = "फोटो में जीआईएफ बचाएं";
@@ -303,7 +304,7 @@
 "Saving artwork" = "कला का बचाव";
 "Scrub timeline" = "स्क्रब टाइमलाइन";
 "Settings" = "सेटिंग्स";
-"Shape it live" = "इसे जीवित बनाएं";
+"Shape it live" = "बनाते हुए बदलाव करें";
 "Share video" = "वीडियो साझा करें";
 "SHIFT" = "शिफ्ट";
 "Show glyph sample" = "ग्लीफ नमूना दिखाएं";
@@ -317,6 +318,7 @@
 "Sparkle" = "झिलमिलाहट";
 "Speech recognition isn't available for your language right now." = "भाषण पहचान आपके भाषा के लिए अभी उपलब्ध नहीं है।";
 "Spin In" = "घूमते हुए आना";
+"Speed" = "गति";
 "Stamp preview" = "स्टैम्प प्रीव्यू";
 "Stamp source" = "स्टाम्प स्रोत";
 "Stamps" = "स्टैम्प";
@@ -357,7 +359,7 @@
 "Transitions" = "ट्रांज़िशन";
 "Transparent background" = "पारदर्शी पृष्ठभूमि";
 "Tune the mosaic" = "मोज़ेक समायोजित करें";
-"Turn an image into a mosaic of characters." = "एक छवि को चरित्रों के एक मोज़ेक में बदल दें।";
+"Turn an image into a mosaic of characters." = "फ़ोटो को अक्षरों और प्रतीकों की मोज़ेक में बदलें।";
 "Typewriter" = "टाइपराइटर";
 "Unique stamps: %lld" = "अलग-अलग स्टैम्प: %lld";
 "Unmute" = "अनमोल";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "आपकी तस्वीरें और कलाकृतियां इस डिवाइस पर रहती हैं. GlyphCanvas में कोई खाता, विज्ञापन या विश्लेषण नहीं है.";
 "Your transition" = "आपका संक्रमण";
 "Zoom in" = "ज़ूम में";
+
+"All Artwork" = "सभी कलाकृतियाँ";
+"Artwork name" = "कलाकृति का नाम";
+"Could not save changes" = "बदलाव सेव नहीं हो सके";
+"Folder name" = "फ़ोल्डर का नाम";
+"Folders" = "फ़ोल्डर";
+"Move to Folder" = "फ़ोल्डर में ले जाएँ";
+"New Folder" = "नया फ़ोल्डर";
+"No artwork" = "कोई कलाकृति नहीं";
+"No Folder" = "बिना फ़ोल्डर";
+"Rename" = "नाम बदलें";
+"Share" = "शेयर करें";

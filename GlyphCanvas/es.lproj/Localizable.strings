@@ -109,6 +109,7 @@
 "Duration" = "Duración";
 "Each unique word becomes a stamp." = "Cada palabra se convierte en un símbolo.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Inicio y final suaves";
 "Edges" = "Bordes";
 "Edit stamps" = "Editar sellos";
 "Email-safe" = "Email Seguro";
@@ -241,9 +242,9 @@
 "Photos" = "Fotos";
 "Photos access denied." = "Acceso a fotos rechazado.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Pica un clip de fondo y un clip de entrada.El primer marco del clip de entrada se construye de los glifos en la parte superior del fondo, luego comienza a jugar.";
-"Pick a photo" = "Pica una foto";
+"Pick a photo" = "Elige una foto";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Lo que dicen se convierte en una pila de palabras a lo largo del fondo del marco, cambiando línea por línea, por lo que las capciones son parte del video.";
-"Pictures into glyphs" = "Imágenes en Glifos";
+"Pictures into glyphs" = "Fotos hechas de caracteres";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Plataforma / utilidad";
 "Play" = "Juego";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Girar a la izquierda";
 "Save exported PNGs to your gallery too." = "También guardar PNG exportados a su galería.";
 "Save failed: %@" = "Salva fallido: %@";
-"Save or share" = "Salva o comparte";
+"Save or share" = "Guarda o comparte";
 "Save to gallery" = "Guardar en la galería";
 "Saved and archived to gallery." = "Salvo y archivado en la galería.";
 "Saved GIF to Photos." = "GIF para las fotos.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "ahorrar arte";
 "Scrub timeline" = "Temas de Scrub";
 "Settings" = "Ajustes";
-"Shape it live" = "Formarlo vivo";
+"Shape it live" = "Dale forma en directo";
 "Share video" = "Compartir video";
 "SHIFT" = "CAMBIOS";
 "Show glyph sample" = "Mostrar muestras de Glif";
@@ -317,6 +318,7 @@
 "Sparkle" = "Destello";
 "Speech recognition isn't available for your language right now." = "El reconocimiento de la lengua no está disponible para tu lenguaje en este momento.";
 "Spin In" = "Entrada con giro";
+"Speed" = "Velocidad";
 "Stamp preview" = "Previsiones de Stamp";
 "Stamp source" = "Origen de sellos";
 "Stamps" = "Sellos";
@@ -357,7 +359,7 @@
 "Transitions" = "Transiciones";
 "Transparent background" = "Fondo transparente";
 "Tune the mosaic" = "Ajustar el mosaico";
-"Turn an image into a mosaic of characters." = "Convertir una imagen en una mosaica de personajes.";
+"Turn an image into a mosaic of characters." = "Convierte una foto en un mosaico de letras y símbolos.";
 "Typewriter" = "Máquina de escribir";
 "Unique stamps: %lld" = "Sellos únicos: %lld";
 "Unmute" = "Inmute";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "Sus fotos y obras de arte permanecen en este dispositivo. GlyphCanvas no tiene cuentas, anuncios o análisis.";
 "Your transition" = "Su transición";
 "Zoom in" = "Zoom en";
+
+"All Artwork" = "Todas las obras";
+"Artwork name" = "Nombre de la obra";
+"Could not save changes" = "No se pudieron guardar los cambios";
+"Folder name" = "Nombre de la carpeta";
+"Folders" = "Carpetas";
+"Move to Folder" = "Mover a carpeta";
+"New Folder" = "Nueva carpeta";
+"No artwork" = "No hay obras";
+"No Folder" = "Sin carpeta";
+"Rename" = "Cambiar nombre";
+"Share" = "Compartir";

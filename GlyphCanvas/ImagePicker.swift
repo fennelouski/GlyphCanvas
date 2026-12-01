@@ -13,6 +13,7 @@ struct PlatformImagePicker: View {
     let onImagePicked: (CGImage, ImportHints?) -> Void
     var autoPresentImagePicker: Binding<Bool>?
     var iconOnly = false
+    var title: LocalizedStringKey = "Choose image"
 
     @State private var photoItem: PhotosPickerItem?
     @State private var showsSources = false
@@ -35,8 +36,8 @@ struct PlatformImagePicker: View {
 
     var body: some View {
         sourceButton
-            .accessibilityLabel(iconOnly ? "Replace image" : "Choose image")
-            .help(iconOnly ? "Replace image" : "Choose image")
+            .accessibilityLabel(Text(iconOnly ? "Replace image" : title))
+            .help(Text(iconOnly ? "Replace image" : title))
             .disabled(isLoading)
             .onChange(of: autoPresentImagePicker?.wrappedValue ?? false, initial: true) { _, requested in
                 guard requested else { return }
@@ -89,9 +90,10 @@ struct PlatformImagePicker: View {
                     .accessibilityLabel("Loading image")
             } else if iconOnly {
                 Image(systemName: "photo.badge.plus")
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(minWidth: 20)
             } else {
-                Label("Choose image", systemImage: "photo.badge.plus")
+                Label(title, systemImage: "photo.badge.plus")
             }
         }
         .buttonStyle(GlyphButtonStyle(surface: iconOnly ? .tinted : .filled))

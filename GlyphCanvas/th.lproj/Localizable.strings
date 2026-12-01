@@ -109,6 +109,7 @@
 "Duration" = "ความยาว";
 "Each unique word becomes a stamp." = "คําแต่ละคําเป็นตัวอักษร";
 "ECHO" = "อีโม";
+"Ease in and out" = "เริ่มและจบอย่างนุ่มนวล";
 "Edges" = "เฮด";
 "Edit stamps" = "แก้ไขตราประทับ";
 "Email-safe" = "อีเมลปลอดภัย";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "โมเมทริต";
 "Mosaic canvas" = "โมซาคาน์เตอร์";
 "Mosaic preview" = "ตัวอย่างโมเสก";
-"Mosaics" = "โมซา";
+"Mosaics" = "โมเสก";
 "Mute" = "ปล่อย";
 "NEON" = "ใบมีด";
 "New mosaic" = "โมเสกใหม่";
@@ -241,9 +242,9 @@
 "Photos" = "รูปภาพ";
 "Photos access denied." = "การเข้าถึงภาพถูกปฏิเสธ";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "เลือกคลิปพื้นหลังและคลิปที่มา แกรอบแรกของคลิปที่มาสร้างขึ้นจาก glyphs บนพื้นหลังแล้วเริ่มเล่น";
-"Pick a photo" = "เลือกรูปภาพ";
+"Pick a photo" = "เลือกภาพถ่าย";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "เลือกวิดีโอกับคนพูด สิ่งที่พวกเขาพูดกลายเป็นคอลัมน์คําในด้านล่างของกรอบเปลี่ยนเส้นตามเส้นดังนั้นภาพถ่ายเป็นส่วนหนึ่งของวิดีโอ";
-"Pictures into glyphs" = "ภาพถ่ายใน Glyphs";
+"Pictures into glyphs" = "เปลี่ยนภาพเป็นงานศิลป์จากตัวอักษร";
 "PIXEL" = "คิ๊กเซล";
 "Platform / utility" = "พื้นฐาน / utility";
 "Play" = "เล่น";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "รูตเตอร์คาร์ตเตอร์ชั่วโมง";
 "Save exported PNGs to your gallery too." = "เก็บ PNG ที่ส่งออกไปยังกล่องของคุณ";
 "Save failed: %@" = "การบันทึกที่ขาดไม่ได้: %@";
-"Save or share" = "การบันทึกหรือแบ่งปัน";
+"Save or share" = "บันทึกหรือแชร์";
 "Save to gallery" = "บันทึกลงแกลเลอรี";
 "Saved and archived to gallery." = "เก็บและเก็บไว้ในกล่อง";
 "Saved GIF to Photos." = "เก็บ GIF ไปยัง ภาพ";
@@ -303,7 +304,7 @@
 "Saving artwork" = "การประหยัดงานศิลปะ";
 "Scrub timeline" = "ระยะเวลา Scrub";
 "Settings" = "การตั้งค่า";
-"Shape it live" = "รูปแบบที่อยู่";
+"Shape it live" = "ปรับแต่งได้ทันที";
 "Share video" = "วิดีโอแชร์";
 "SHIFT" = "การเปลี่ยนแปลง";
 "Show glyph sample" = "แสดงตัวอย่าง Glyph";
@@ -317,6 +318,7 @@
 "Sparkle" = "ประกาย";
 "Speech recognition isn't available for your language right now." = "การรับรู้ภาษาของคุณไม่สามารถใช้ได้ในขณะนี้";
 "Spin In" = "หมุนเข้ามา";
+"Speed" = "ความเร็ว";
 "Stamp preview" = "แสดงหน้า";
 "Stamp source" = "แหล่งพิมพ์";
 "Stamps" = "ตราประทับ";
@@ -357,7 +359,7 @@
 "Transitions" = "การเปลี่ยนฉาก";
 "Transparent background" = "ลักษณะที่โปร่งใส";
 "Tune the mosaic" = "ปรับแต่งโมเสก";
-"Turn an image into a mosaic of characters." = "แปลงภาพเป็นโมซาคของตัวละคร";
+"Turn an image into a mosaic of characters." = "แปลงภาพถ่ายเป็นโมเสกจากตัวอักษรและสัญลักษณ์";
 "Typewriter" = "เครื่องพิมพ์ดีด";
 "Unique stamps: %lld" = "ตราประทับที่แตกต่างกัน: %lld";
 "Unmute" = "หมายเลข";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "ภาพถ่ายและงานศิลปะของคุณจะอยู่บนอุปกรณ์นี้ GlyphCanvas ไม่มีการบัญชีโฆษณาหรือวิเคราะห์";
 "Your transition" = "การเปลี่ยนแปลงของคุณ";
 "Zoom in" = "สื่อใน";
+
+"All Artwork" = "ผลงานทั้งหมด";
+"Artwork name" = "ชื่อผลงาน";
+"Could not save changes" = "บันทึกการเปลี่ยนแปลงไม่สำเร็จ";
+"Folder name" = "ชื่อโฟลเดอร์";
+"Folders" = "โฟลเดอร์";
+"Move to Folder" = "ย้ายไปที่โฟลเดอร์";
+"New Folder" = "โฟลเดอร์ใหม่";
+"No artwork" = "ไม่มีผลงาน";
+"No Folder" = "ไม่มีโฟลเดอร์";
+"Rename" = "เปลี่ยนชื่อ";
+"Share" = "แชร์";

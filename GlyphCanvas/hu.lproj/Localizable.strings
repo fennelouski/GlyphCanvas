@@ -109,6 +109,7 @@
 "Duration" = "Időtartam";
 "Each unique word becomes a stamp." = "Minden egyes szó egy szalagot válik.";
 "ECHO" = "ECHO";
+"Ease in and out" = "Finom indítás és leállás";
 "Edges" = "Edge";
 "Edit stamps" = "Bélyegzők szerkesztése";
 "Email-safe" = "E-mail biztonság";
@@ -207,7 +208,7 @@
 "METROPOLITAN" = "METROPOLITA";
 "Mosaic canvas" = "Mosaik csatornák";
 "Mosaic preview" = "Mozaik előnézete";
-"Mosaics" = "mozaik";
+"Mosaics" = "Mozaikok";
 "Mute" = "Muta";
 "NEON" = "NEON";
 "New mosaic" = "Új mozaik";
@@ -241,9 +242,9 @@
 "Photos" = "Fotók";
 "Photos access denied." = "A fotózás megtagadása.";
 "Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing." = "Válasszon egy háttér klippet és egy bejövő klippet.A bejövő klipp első keretét a háttér felső részén lévő glifokból építik fel, majd elkezdenek játszani.";
-"Pick a photo" = "Vegyünk egy fotót";
+"Pick a photo" = "Válassz fotót";
 "Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video." = "Amit mondanak, a keret alján lévő szavak töredéké válik, soronként változó vonal, így a kapuk a videó részévé válnak.";
-"Pictures into glyphs" = "Képek a glifben";
+"Pictures into glyphs" = "Fotók betűkből";
 "PIXEL" = "PIXEL";
 "Platform / utility" = "Platform / hasznosítás";
 "Play" = "Játssz";
@@ -292,7 +293,7 @@
 "Rotate counterclockwise" = "Rózsaszín counterwatchwise";
 "Save exported PNGs to your gallery too." = "A kivitelezett PNG-ket is megtartja a galériájába.";
 "Save failed: %@" = "Megmentés nem sikerült: %@";
-"Save or share" = "Megtakarítás vagy megosztás";
+"Save or share" = "Mentsd vagy oszd meg";
 "Save to gallery" = "Mentés a galériába";
 "Saved and archived to gallery." = "Megtakarítás és archiválás a galériába.";
 "Saved GIF to Photos." = "GIF a fotókhoz.";
@@ -303,7 +304,7 @@
 "Saving artwork" = "Művészeti munkák megtakarítása";
 "Scrub timeline" = "Scrub időzítés";
 "Settings" = "Beállítások";
-"Shape it live" = "alakítsd meg az életet";
+"Shape it live" = "Alakítsd élőben";
 "Share video" = "Videó megosztása";
 "SHIFT" = "ÁTVÁLTÁS";
 "Show glyph sample" = "Glif minta";
@@ -317,6 +318,7 @@
 "Sparkle" = "Szikrázás";
 "Speech recognition isn't available for your language right now." = "A beszédfelismerés jelenleg nem elérhető a nyelvén.";
 "Spin In" = "Beforgás";
+"Speed" = "Sebesség";
 "Stamp preview" = "Előzetes Stamp";
 "Stamp source" = "nyomtatás forrás";
 "Stamps" = "Bélyegzők";
@@ -357,7 +359,7 @@
 "Transitions" = "Átmenetek";
 "Transparent background" = "átlátható háttér";
 "Tune the mosaic" = "Mozaik finomhangolása";
-"Turn an image into a mosaic of characters." = "A képet a karakterek mozaikjába alakítjuk.";
+"Turn an image into a mosaic of characters." = "Alakíts át egy fotót betűkből és jelekből álló mozaikká.";
 "Typewriter" = "Írógép";
 "Unique stamps: %lld" = "Egyedi bélyegzők: %lld";
 "Unmute" = "Személy";
@@ -378,3 +380,15 @@
 "Your photos and artworks stay on this device. GlyphCanvas has no accounts, ads or analytics." = "A fotók és műalkotások ezen a készüléken maradnak. a GlyphCanvas nem rendelkezik fiókokkal, hirdetésekkel vagy elemzésekkel.";
 "Your transition" = "Az Ön átmenete";
 "Zoom in" = "Zoom a";
+
+"All Artwork" = "Összes alkotás";
+"Artwork name" = "Alkotás neve";
+"Could not save changes" = "A módosításokat nem sikerült menteni";
+"Folder name" = "Mappa neve";
+"Folders" = "Mappák";
+"Move to Folder" = "Áthelyezés mappába";
+"New Folder" = "Új mappa";
+"No artwork" = "Nincsenek alkotások";
+"No Folder" = "Mappa nélkül";
+"Rename" = "Átnevezés";
+"Share" = "Megosztás";
