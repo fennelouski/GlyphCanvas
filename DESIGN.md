@@ -98,3 +98,17 @@ Keep dragging, scrubbing and live artwork directly coupled to input or rendering
 ## Studio implementation and review
 
 `ContentView` owns presentation and session state. `StudioWorkspace` contains the measurements and system fold arrangement. `StudioMosaicCanvas` keeps the committed viewport in artwork coordinates. The same workspace composition ships on iOS, iPadOS, macOS and visionOS.
+
+### Verification record
+
+Internal design reference, December 1, 2026. The boards use running-app captures with the app's deterministic test mosaic. The macOS, visionOS and laptop panels are cropped to the Studio workspace. Captures use Debug builds from Xcode 27.1 (27A9275). Source starts at `46f96dd` with the Studio layout, canvas, controls and UI test changes in this workspace.
+
+| Surface | Runtime observation |
+| --- | --- |
+| iPhone Duo, iOS 27.1 | Closed at 1,398 × 2,034 px, open and book at 2,853 × 2,007 px, laptop at 2,007 × 2,853 px. Checked the populated and empty workspace in Print Studio light mode. Confirmed that zoom survives the outer-to-inner transition. |
+| Duo accessibility and localization | Checked book posture in dark appearance at the largest Dynamic Type size. All four primary transport actions fit. Checked Arabic in standard Dynamic Type. The panes mirrored and the artwork retained its physical orientation. |
+| iPad | Checked the iPad mini on iPadOS 26.4 at 1,488 × 2,266 px and 11-inch iPad Pro at 1,668 × 2,420 px in Print Studio light mode. An iPad UI test adjusted tuning, opened the timeline and checked that the preview frame and transport remained in place. |
+| macOS and visionOS | Observed the shared split in the native 900 × 450 px Mac window and the visionOS simulator's 3,840 × 2,160 px scene, both in dark appearance. |
+| Regression tests | 68 unit tests passed. Studio UI checks passed for the compact floating preview, tuning and saving, and the dedicated preview while editing. |
+
+Before this pass, Studio switched to columns at 850 pt and used one scroll view for the entire editor. The Duo's narrower proposals could keep the stacked layout, and the preview could scroll away even with columns. Studio now has independent preview and editing regions. Physical Duo behavior, VoiceOver traversal, keyboard traversal and the other appearance palettes remain unobserved in this review.
