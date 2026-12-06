@@ -10,6 +10,8 @@ enum StudioWorkspaceMetrics {
     static let panelRadius: CGFloat = 16
     static let minimumSplitWidth: CGFloat = 600
     static let minimumSplitHeight: CGFloat = 320
+    static let minimumStackHeight: CGFloat = 680
+    static let portraitPreviewHeightRatio: CGFloat = 0.54
     static let wideDisclosureWidth: CGFloat = 212
     static let wideControlsMinimumWidth = 332 + wideDisclosureWidth + 3 * sectionSpacing
     static let minimumInspectorWidth: CGFloat = 280

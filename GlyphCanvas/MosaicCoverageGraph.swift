@@ -2,7 +2,6 @@ import SwiftUI
 
 struct MosaicCoverageGraph: View {
     @Binding var curve: MosaicCoverageCurve
-    let speed: Double
 
     @Environment(\.appTheme) private var theme
 
@@ -38,32 +37,22 @@ struct MosaicCoverageGraph: View {
         }
         context.stroke(grid, with: .color(theme.accent.opacity(0.19)), lineWidth: 1)
 
-        let timing = MosaicPlaybackTiming(speed: speed, curve: curve)
-        if speed != 1 {
-            let guide = path(in: plot, revealFraction: 1) { curve.coverage(at: $0) }
-            context.stroke(guide, with: .color(theme.accent.opacity(0.48)),
-                           style: StrokeStyle(lineWidth: 1.4, dash: [3, 3]))
-        }
-        let paced = path(in: plot, revealFraction: timing.revealFraction, progress: timing.progress)
-        context.stroke(paced, with: .color(theme.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+        let start = point(.zero, in: plot)
+        let end = point(CGPoint(x: 1, y: 1), in: plot)
+        let first = point(curve.first, in: plot)
+        let second = point(curve.second, in: plot)
+
+        var coverage = Path()
+        coverage.move(to: start)
+        coverage.addCurve(to: end, control1: first, control2: second)
+        context.stroke(coverage, with: .color(theme.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 
         var arms = Path()
-        arms.move(to: point(.zero, in: plot))
-        arms.addLine(to: point(curve.first, in: plot))
-        arms.move(to: point(CGPoint(x: 1, y: 1), in: plot))
-        arms.addLine(to: point(curve.second, in: plot))
+        arms.move(to: start)
+        arms.addLine(to: first)
+        arms.move(to: end)
+        arms.addLine(to: second)
         context.stroke(arms, with: .color(theme.accent.opacity(0.65)), lineWidth: 1)
-    }
-
-    private func path(in plot: CGRect, revealFraction: Double, progress: (Double) -> Double) -> Path {
-        Path { path in
-            path.move(to: point(.zero, in: plot))
-            for step in 1...96 {
-                let time = Double(step) / 96 * revealFraction
-                path.addLine(to: point(CGPoint(x: time, y: progress(time)), in: plot))
-            }
-            path.addLine(to: point(CGPoint(x: 1, y: 1), in: plot))
-        }
     }
 
     private func handle(first: Bool, in plot: CGRect) -> some View {

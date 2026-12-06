@@ -3,6 +3,7 @@ import SwiftUI
 
 struct StudioEmptyStateView: View {
     let onImagePicked: (CGImage, ImportHints?) -> Void
+    let onBrowseExamples: () -> Void
     var autoPresentImagePicker: Binding<Bool>?
 
     @EnvironmentObject private var library: ArtworkLibrary
@@ -11,9 +12,14 @@ struct StudioEmptyStateView: View {
     var body: some View {
         GlyphWelcome(title: library.entries.isEmpty ? "Pictures into glyphs" : "Start a mosaic",
                      subtitle: library.entries.isEmpty ? "Turn an image into a mosaic of characters." : nil) {
-            HStack(spacing: 8) {
-                imagePicker
-                urlButton
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    imagePicker
+                    urlButton
+                }
+                Button("Examples", systemImage: "photo.on.rectangle.angled", action: onBrowseExamples)
+                    .buttonStyle(GlyphButtonStyle(surface: .tinted))
+                    .accessibilityIdentifier("studio.examples")
             }
         }
         .urlImportSheet(isPresented: $showURLImport, onImagePicked: onImagePicked)

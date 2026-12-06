@@ -69,7 +69,7 @@ struct GalleryHoldPreview: View {
             try await Task.sleep(for: .milliseconds(42))
             let elapsed = start.duration(to: clock.now)
             let phase = timing.phaseAdvance(elapsed: elapsed)
-            let index = Int((timing.progress(at: phase) * Double(count)).rounded())
+            let index = timing.revealedGlyphCount(at: phase, totalGlyphs: count)
             if index != lastIndex {
                 let nextFrame = try await renderer.render(index: index, glyphScale: 1)
                 try Task.checkCancellation()

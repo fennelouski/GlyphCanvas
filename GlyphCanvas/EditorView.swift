@@ -46,7 +46,7 @@ struct EditorView: View {
                         .background(theme.screenBackground)
                 }
             }
-            .navigationTitle("Studio")
+            .modifier(StudioNavigationTitle())
             .toolbar {
                 if viewModel.hasLoadedImage {
                     ToolbarItem(placement: Self.studioToolbarTrailingPlacement) {
@@ -67,9 +67,6 @@ struct EditorView: View {
                     }
                 }
             }
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
             .navigationDestination(for: StudioRoute.self) { route in
                 switch route {
                 case .profile:
@@ -115,6 +112,36 @@ struct EditorView: View {
         #endif
     }
 }
+
+private struct StudioNavigationTitle: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if os(iOS) && compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            content.modifier(StudioAdaptiveNavigationTitle())
+        } else {
+            content.navigationTitle("Studio").toolbarTitleDisplayMode(.inline)
+        }
+        #elseif os(iOS)
+        content.navigationTitle("Studio").toolbarTitleDisplayMode(.inline)
+        #else
+        content.navigationTitle("Studio")
+        #endif
+    }
+}
+
+#if os(iOS) && compiler(>=6.4)
+@available(iOS 27.1, *)
+private struct StudioAdaptiveNavigationTitle: ViewModifier {
+    @Environment(\.toolbarVerticalEdge) private var verticalEdge
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(verticalEdge == nil ? Text("Studio") : Text(verbatim: ""))
+            .toolbarTitleDisplayMode(.inline)
+    }
+}
+#endif
 
 #if os(iOS)
 /// Holds a `UIBackgroundTaskIdentifier` so expiration can end the task on the main queue without capturing `View` state.

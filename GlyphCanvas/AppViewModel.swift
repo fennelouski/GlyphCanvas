@@ -38,11 +38,18 @@ final class AppViewModel: ObservableObject {
     var isReviewingTimeline: Bool {
         isPlayingBack || playbackIndex < glyphHistory.count || (recordedPlaybackPhase ?? 1) < 1
     }
+    var finishedRecordedPlayback: Bool { recordedPlaybackPhase == 1 }
 
     /// Target rate from the slider (upper bound for scheduling).
     @Published var iterationsPerSecond: Double = 120
     /// Measured iterations completed per second (rolling).
     @Published var measuredIterationsPerSecond: Double = 0
+
+    nonisolated static func measuredIterationRate(from intervals: [Duration]) -> Double {
+        let elapsed = intervals.reduce(Duration.zero, +).components
+        let seconds = Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18
+        return seconds > 0 ? Double(intervals.count) / seconds : 0
+    }
 
     @Published var regionSize: Double = 12
     @Published var candidateCount: Double = 6
@@ -81,6 +88,8 @@ final class AppViewModel: ObservableObject {
 
     /// Gallery row id for this studio session; cleared on new source image, set when restoring from gallery or after first save.
     private(set) var activeArtworkID: UUID?
+    private var exampleDefaults: RemoteExample.Parameters?
+    var isShowingExample: Bool { exampleDefaults != nil }
 
     /// Human-readable title prefix from import metadata (date, place); combined with `GalleryArchiveNaming` on save.
     private(set) var pendingImportTitlePrefix: String?
@@ -218,7 +227,50 @@ extension AppViewModel {
         }
     }
 
-    func loadImage(_ image: CGImage, hints: ImportHints? = nil, preservingIn library: ArtworkLibrary? = nil) async {
+    private var preferredOptimizationMode: OptimizationMode {
+        UserDefaults.standard.string(forKey: GlyphCanvasStorageKey.optimizationMode)
+            .flatMap(OptimizationMode.init(rawValue:)) ?? .greedy
+    }
+
+    private var preferredComparisonMode: EncodingComparisonMode {
+        UserDefaults.standard.string(forKey: GlyphCanvasStorageKey.encodingComparisonMode)
+            .flatMap(EncodingComparisonMode.init(rawValue:)) ?? .perceptual
+    }
+
+    private func applyCanvasDefaults() {
+        applyStudioPresetFromSettings()
+        guard let exampleDefaults else { return }
+        regionSize = exampleDefaults.regionSize ?? regionSize
+        iterationsPerSecond = exampleDefaults.iterationsPerSecond ?? iterationsPerSecond
+        averageFontSize = exampleDefaults.averageFontSize ?? averageFontSize
+        candidateCount = exampleDefaults.candidateCount ?? candidateCount
+        colorFidelity = exampleDefaults.colorFidelity ?? colorFidelity
+        geneticPopulation = exampleDefaults.geneticPopulation ?? geneticPopulation
+        geneticGenerations = exampleDefaults.geneticGenerations ?? geneticGenerations
+        geneticMaxEvaluations = exampleDefaults.geneticMaxEvaluations ?? geneticMaxEvaluations
+        optimizationMode = exampleDefaults.optimizationMode.flatMap(OptimizationMode.init(rawValue:)) ?? optimizationMode
+        encodingComparisonMode = exampleDefaults.encodingComparisonMode.flatMap(EncodingComparisonMode.init(rawValue:))
+            ?? encodingComparisonMode
+    }
+
+    private func clearExampleDefaults() {
+        guard isShowingExample else { return }
+        exampleDefaults = nil
+        optimizationMode = preferredOptimizationMode
+        encodingComparisonMode = preferredComparisonMode
+    }
+
+    func loadImage(
+        _ image: CGImage, hints: ImportHints? = nil, preservingIn library: ArtworkLibrary? = nil,
+        example: RemoteExample? = nil
+    ) async {
+        if example != nil, isPreparingCanvas {
+            // A debounced canvas rebuild can start while the examples sheet is open.
+            for await preparing in $isPreparingCanvas.values where !preparing {
+                if !isPreparingCanvas { break }
+            }
+            guard !Task.isCancelled else { return }
+        }
         guard !isPreparingCanvas else { return }
         isPreparingCanvas = true
         imageImportError = nil
@@ -226,13 +278,21 @@ extension AppViewModel {
         defer { isPreparingCanvas = false }
 
         do {
+            var nextExampleDefaults = example?.parameters
+            let nextOptimization = nextExampleDefaults?.optimizationMode.flatMap(OptimizationMode.init(rawValue:))
+                ?? (isShowingExample ? preferredOptimizationMode : optimizationMode)
+            let nextComparison = nextExampleDefaults?.encodingComparisonMode.flatMap(EncodingComparisonMode.init(rawValue:))
+                ?? (isShowingExample ? preferredComparisonMode : encodingComparisonMode)
+            nextExampleDefaults?.optimizationMode = nextOptimization.rawValue
+            nextExampleDefaults?.encodingComparisonMode = nextComparison.rawValue
+
             let downscaled = try ImageProcessing.downscaledImage(image, maxDimension: 512)
             let background = (try? ImageProcessing.darkestAmongTopFiveCommonColors(from: downscaled))
                 ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
             let newEngine = try GlyphRenderEngine(
                 target: downscaled,
                 canvasBackground: background,
-                initialEncodingComparisonMode: encodingComparisonMode
+                initialEncodingComparisonMode: nextComparison
             )
             let snapshot = try newEngine.snapshot()
 
@@ -259,10 +319,12 @@ extension AppViewModel {
             progressEstimate = 0
             measuredIterationsPerSecond = 0
             clearOptimizationDebug()
-            applyStudioPresetFromSettings()
+            clearExampleDefaults()
+            exampleDefaults = nextExampleDefaults
+            applyCanvasDefaults()
             activeArtworkID = nil
             sessionIsRestoredArtwork = false
-            updateImportTitle(from: hints)
+            updateImportTitle(from: hints, exampleTitle: example?.displayTitle(locale: StampAlphabet.currentLocale))
             encodingAutostartSuppressed = false
             attemptEncodingAutostartIfEligible()
         } catch {
@@ -270,11 +332,15 @@ extension AppViewModel {
         }
     }
 
-    private func updateImportTitle(from hints: ImportHints?) {
+    private func updateImportTitle(from hints: ImportHints?, exampleTitle: String?) {
         importGeocodeTask?.cancel()
         importGeocodeTask = nil
         importTitleRefinementGeneration += 1
         let generation = importTitleRefinementGeneration
+        if let exampleTitle {
+            pendingImportTitlePrefix = exampleTitle
+            return
+        }
         let title = ImportTitleBuilder.provisionalPrefixAndLocation(hints: hints)
         pendingImportTitlePrefix = title.prefix
 
@@ -440,6 +506,7 @@ extension AppViewModel {
                 height: manifest.canvasHeight,
                 canvasBackground: canvasBG
             )
+            clearExampleDefaults()
             let engine = try GlyphRenderEngine(
                 target: source,
                 canvasBackground: canvasBG,
@@ -474,6 +541,7 @@ extension AppViewModel {
             applyStudioPresetFromSettings()
             captureEncodingSessionSnapshot()
         } catch {
+            clearExampleDefaults()
             setExportMessage(String(localized: "Could not open artwork: \(error.localizedDescription)"), isError: true)
             sourceImageForOverlay = nil
             self.engine = nil
@@ -531,7 +599,8 @@ extension AppViewModel {
     func setTimelinePlaybackIndex(_ index: Int) {
         let capped = max(0, min(index, glyphHistory.count))
         playbackIndex = capped
-        recordedPlaybackPhase = capped == glyphHistory.count ? nil : playbackTiming.phase(at: Double(capped) / Double(max(1, glyphHistory.count)))
+        recordedPlaybackPhase = capped == glyphHistory.count ? nil
+            : playbackTiming.phase(forGlyphCoverage: Double(capped) / Double(max(1, glyphHistory.count)))
         updateReplayBlend(phase: recordedPlaybackPhase ?? 1)
         isPlayingBack = false
         playbackLoops = false
@@ -572,7 +641,7 @@ extension AppViewModel {
     func startArtworkPlayback(restart: Bool = true) {
         guard !glyphHistory.isEmpty, !isPlayingBack else { return }
         playbackLoops = false
-        if restart || ((recordedPlaybackPhase ?? 1) >= 1 && playbackIndex >= glyphHistory.count) {
+        if restart || finishedRecordedPlayback || (recordedPlaybackPhase == nil && playbackIndex >= glyphHistory.count) {
             playbackIndex = 0
             recordedPlaybackPhase = 0
         }
@@ -600,7 +669,9 @@ extension AppViewModel {
     private func runPlaybackLoop() async {
         let clock = ContinuousClock()
         var lastFrame = clock.now
-        var phase = recordedPlaybackPhase ?? playbackTiming.phase(at: Double(playbackIndex) / Double(max(1, glyphHistory.count)))
+        let timing = playbackTiming
+        var phase = recordedPlaybackPhase ?? timing.phase(forGlyphCoverage: Double(playbackIndex) / Double(max(1, glyphHistory.count)))
+        var start = (phase: phase, glyphCount: playbackIndex)
         updateReplayBlend(phase: phase)
         await refreshTimelineDisplay()
         while !Task.isCancelled, isPlayingBack {
@@ -612,16 +683,16 @@ extension AppViewModel {
             guard !Task.isCancelled, isPlayingBack else { return }
             let now = clock.now
             let count = glyphHistory.count
-            let timing = playbackTiming
             if phase >= 1, playbackLoops {
                 phase = 0
+                start = (0, 0)
             } else {
                 phase = min(1, phase + timing.phaseAdvance(elapsed: lastFrame.duration(to: now)))
             }
             lastFrame = now
             recordedPlaybackPhase = phase
             updateReplayBlend(phase: phase)
-            let index = phase >= 1 ? count : Int(timing.progress(at: phase) * Double(count))
+            let index = timing.revealedGlyphCount(at: phase, totalGlyphs: count, startingAt: start)
             if phase >= 1, !playbackLoops { isPlayingBack = false }
             if index != playbackIndex {
                 playbackIndex = index
@@ -663,7 +734,7 @@ extension AppViewModel {
     /// Resumes gallery looping playback after `pauseGalleryLoopPlayback`.
     func resumeGalleryLoopPlayback() {
         guard playbackLoops, !isPlayingBack, !glyphHistory.isEmpty else { return }
-        if (recordedPlaybackPhase ?? 1) >= 1, playbackIndex >= glyphHistory.count {
+        if finishedRecordedPlayback || (recordedPlaybackPhase == nil && playbackIndex >= glyphHistory.count) {
             playbackIndex = 0
             recordedPlaybackPhase = 0
         }
@@ -814,7 +885,7 @@ private extension AppViewModel {
                 (try? ImageProcessing.darkestAmongTopFiveCommonColors(from: src))
                 ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
             if applyStudioPreset {
-                applyStudioPresetFromSettings()
+                applyCanvasDefaults()
             }
             let encMode = encodingComparisonMode
             guard let engine = try? GlyphRenderEngine(
@@ -981,7 +1052,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
                 greedyCandidateCount: max(1, Int(vm.candidateCount.rounded())),
                 geneticConfig: gc,
                 averageFontSize: CGFloat(vm.averageFontSize),
-                iterationsPerSecond: max(1.0, vm.iterationsPerSecond * vm.playbackTiming.speed),
+                iterationsPerSecond: max(1.0, vm.iterationsPerSecond * vm.playbackTiming.glyphRateMultiplier),
                 stampPool: vm.activeStamps
             )
         }
@@ -993,14 +1064,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
         if rateWindow.count > 50 {
             rateWindow.removeFirst()
         }
-        let sumNanos = rateWindow.reduce(0) { $0 + $1.components.attoseconds }
-        let measuredIPS: Double
-        if rateWindow.isEmpty || sumNanos == 0 {
-            measuredIPS = 0
-        } else {
-            let avgSec = Double(sumNanos) / Double(rateWindow.count) / 1e18
-            measuredIPS = avgSec > 0 ? 1.0 / avgSec : 0
-        }
+        let measuredIPS = AppViewModel.measuredIterationRate(from: rateWindow)
 
         let prevPlayback = await MainActor.run { weakViewModel?.playbackIndex ?? 0 }
         let prevCount = await MainActor.run { weakViewModel?.glyphHistory.count ?? 0 }

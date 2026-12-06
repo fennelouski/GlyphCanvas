@@ -715,11 +715,15 @@ enum ImageProcessing {
     /// Uses `CGImageSourceCreateThumbnailAtIndex` with `kCGImageSourceCreateThumbnailWithTransform` so
     /// library/file/URL imports match Photos.
     nonisolated static func decodeCGImage(data: Data) -> CGImage? {
+        decodeCGImage(data: data, maxDimension: nil)
+    }
+
+    nonisolated static func decodeCGImage(data: Data, maxDimension: Int?) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             return nil
         }
         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else {
-            return CGImageSourceCreateImageAtIndex(source, 0, nil)
+            return maxDimension == nil ? CGImageSourceCreateImageAtIndex(source, 0, nil) : nil
         }
         func intDimension(_ key: CFString) -> Int {
             if let v = properties[key] as? Int { return v }
@@ -731,9 +735,9 @@ enum ImageProcessing {
         let width = intDimension(kCGImagePropertyPixelWidth)
         let height = intDimension(kCGImagePropertyPixelHeight)
         guard width > 0, height > 0 else {
-            return CGImageSourceCreateImageAtIndex(source, 0, nil)
+            return maxDimension == nil ? CGImageSourceCreateImageAtIndex(source, 0, nil) : nil
         }
-        let maxSide = max(width, height)
+        let maxSide = min(max(width, height), maxDimension ?? Int.max)
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -742,6 +746,7 @@ enum ImageProcessing {
         if let oriented = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
             return oriented
         }
+        guard maxDimension == nil else { return nil }
         if let orientation = properties[kCGImagePropertyOrientation] as? NSNumber,
            orientation.uint32Value != CGImagePropertyOrientation.up.rawValue {
             return nil

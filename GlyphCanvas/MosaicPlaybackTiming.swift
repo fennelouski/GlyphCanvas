@@ -55,37 +55,50 @@ struct MosaicCoverageCurve: RawRepresentable, Equatable {
 }
 
 struct MosaicPlaybackTiming: Equatable {
-    static let speeds = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0]
+    static let glyphRateMultipliers = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0]
     static let durations = [3.0, 10.0, 30.0, 60.0, 120.0]
-    static let defaultSpeed = 1.0
+    static let defaultGlyphRateMultiplier = 1.0
     static let defaultDuration = 10.0
 
-    var speed = Self.defaultSpeed
+    var glyphRateMultiplier = Self.defaultGlyphRateMultiplier
     var duration = Self.defaultDuration
     var curve = MosaicCoverageCurve.linear
-
-    var revealFraction: Double { min(1, 1 / speed) }
 
     func phaseAdvance(elapsed: Duration) -> Double {
         Self.seconds(elapsed) / duration
     }
 
-    func progress(at phase: Double) -> Double {
-        let time = min(1, max(0, phase))
-        // A fast reveal holds its last frame. A slow start catches up by the end of the same timeline.
-        let paced = speed >= 1 ? min(1, time * speed) : speed * time + (1 - speed) * time * time * time
-        return curve.coverage(at: paced)
+    func revealedGlyphCount(
+        at phase: Double,
+        totalGlyphs: Int,
+        startingAt start: (phase: Double, glyphCount: Int) = (0, 0)
+    ) -> Int {
+        let total = Double(totalGlyphs)
+        let scaledTotal = total * glyphRateMultiplier
+        let startBudget = curve.coverage(at: start.phase) * scaledTotal
+        let newBudget = curve.coverage(at: phase) * scaledTotal
+        if Int(min(total, startBudget)) == start.glyphCount {
+            return Int(min(total, max(startBudget, newBudget)))
+        }
+        // A changed rate applies to the glyphs added after resuming.
+        let addedGlyphs = max(0, newBudget - startBudget)
+        return Int(min(total, Double(start.glyphCount) + addedGlyphs))
+    }
+
+    func glyphsPerSecond(totalGlyphs: Int) -> Double {
+        Double(totalGlyphs) / duration * glyphRateMultiplier
     }
 
     /// Maps the glyph-based Studio scrubber back to a position on the wall-clock timeline.
-    func phase(at progress: Double) -> Double {
-        if progress <= 0 { return 0 }
-        if progress >= 1 { return revealFraction }
+    func phase(forGlyphCoverage coverage: Double) -> Double {
+        if coverage <= 0 { return 0 }
+        let target = min(1, coverage) / glyphRateMultiplier
+        if target >= 1 { return 1 }
         var lower = 0.0
-        var upper = revealFraction
+        var upper = 1.0
         for _ in 0..<20 {
             let middle = (lower + upper) / 2
-            if self.progress(at: middle) < progress {
+            if curve.coverage(at: middle) < target {
                 lower = middle
             } else {
                 upper = middle
@@ -101,7 +114,7 @@ struct MosaicPlaybackTiming: Equatable {
 }
 
 struct MosaicPlaybackPreferences: DynamicProperty {
-    @AppStorage(GlyphCanvasStorageKey.mosaicSpeed) var speed = MosaicPlaybackTiming.defaultSpeed
+    @AppStorage(GlyphCanvasStorageKey.mosaicSpeed) var glyphRateMultiplier = MosaicPlaybackTiming.defaultGlyphRateMultiplier
     @AppStorage(GlyphCanvasStorageKey.mosaicDuration) var duration = MosaicPlaybackTiming.defaultDuration
     @AppStorage(GlyphCanvasStorageKey.mosaicEasing) private var legacyEasing = false
     @AppStorage(GlyphCanvasStorageKey.mosaicCurve) private var savedCurve = ""
@@ -112,7 +125,7 @@ struct MosaicPlaybackPreferences: DynamicProperty {
     }
 
     var timing: MosaicPlaybackTiming {
-        MosaicPlaybackTiming(speed: speed, duration: duration, curve: curve)
+        MosaicPlaybackTiming(glyphRateMultiplier: glyphRateMultiplier, duration: duration, curve: curve)
     }
 }
 

@@ -18,22 +18,33 @@ struct MosaicSpeedMenu: View {
             onPresentation(true)
             isPresented = true
         } label: {
-            Text(verbatim: speedLabel(preferences.speed))
+            Text(verbatim: multiplierLabel(preferences.glyphRateMultiplier))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .fixedSize()
         }
         .buttonStyle(GlyphButtonStyle(surface: .tinted))
-        .accessibilityLabel("Speed")
-        .accessibilityValue(speedLabel(preferences.speed))
-        .help("Speed")
+        .accessibilityLabel("Playback glyphs/s")
+        .accessibilityValue(multiplierLabel(preferences.glyphRateMultiplier))
+        .help("Playback glyphs/s")
         .accessibilityIdentifier("mosaic.speed")
         .sheet(isPresented: $isPresented, onDismiss: finish) {
             NavigationStack {
                 Form {
-                    Picker("Speed", selection: preferences.$speed) {
-                        ForEach(MosaicPlaybackTiming.speeds, id: \.self) { rate in
-                            Text(verbatim: speedLabel(rate)).tag(rate)
+                    Picker(selection: preferences.$glyphRateMultiplier) {
+                        ForEach(MosaicPlaybackTiming.glyphRateMultipliers, id: \.self) { multiplier in
+                            Text(verbatim: multiplierLabel(multiplier)).tag(multiplier)
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Playback glyphs/s")
+                            if glyphCount > 0 {
+                                Text(preferences.timing.glyphsPerSecond(totalGlyphs: glyphCount),
+                                     format: .number.precision(.fractionLength(0...1)))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
                         }
                     }
                     .accessibilityIdentifier("mosaic.speedChoices")
@@ -46,11 +57,8 @@ struct MosaicSpeedMenu: View {
                     }
                     .accessibilityIdentifier("mosaic.durationChoices")
 
-                    MosaicCoverageGraph(
-                        curve: $draftCurve,
-                        speed: preferences.speed
-                    )
-                    .frame(height: 138)
+                    MosaicCoverageGraph(curve: $draftCurve)
+                        .frame(height: 138)
 
                     Toggle("Ease in and out", isOn: Binding(
                         get: { draftCurve != .linear },
@@ -60,11 +68,6 @@ struct MosaicSpeedMenu: View {
 
                     if glyphCount > 0 {
                         let previewSeconds = preferences.duration
-                        LabeledContent("Playback glyphs/s") {
-                            Text(Double(glyphCount) / (previewSeconds * preferences.timing.revealFraction), format: .number.precision(.fractionLength(0...1)))
-                                .monospacedDigit()
-                        }
-
                         Button {
                             wantsPreview = true
                             isPresented = false
@@ -80,7 +83,7 @@ struct MosaicSpeedMenu: View {
                         .accessibilityIdentifier("mosaic.playPreview")
                     }
                 }
-                .navigationTitle("Speed")
+                .navigationTitle("Timeline")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { isPresented = false }
@@ -104,7 +107,7 @@ struct MosaicSpeedMenu: View {
         }
     }
 
-    private func speedLabel(_ rate: Double) -> String {
-        rate.formatted(.number.precision(.fractionLength(0...1))) + "×"
+    private func multiplierLabel(_ multiplier: Double) -> String {
+        multiplier.formatted(.number.precision(.fractionLength(0...1))) + "×"
     }
 }

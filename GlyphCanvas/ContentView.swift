@@ -40,6 +40,9 @@ struct ContentView: View {
     @State private var canvasViewport = StudioCanvasViewport()
     @State private var importAdjustItem: ImportAdjustItem?
     @State private var confirmedImport: ImportAdjustItem?
+    @State private var availableExampleSize = ExampleBrowserSize.narrow
+    @State private var presentedExampleSize: ExampleBrowserSize?
+    @State private var selectedExample: (example: RemoteExample, image: CGImage)?
     @State private var reviewExportAdvancedExpanded = false
     @State private var setupExpanded = false
     @State private var isDropTarget = false
@@ -147,15 +150,18 @@ struct ContentView: View {
     private var studioWithPresetObservers: some View {
         studioFramedWithCharacterObservers
             .onChange(of: storedHighDetailMode) { _, _ in
-                viewModel.applyStudioPresetFromSettings()
+                if !viewModel.isShowingExample { viewModel.applyStudioPresetFromSettings() }
             }
             .onChange(of: storedShowSourceOverlay) { _, newValue in
                 viewModel.showSourceOverlay = newValue
             }
             .onChange(of: storedOptimizationMode) { _, newValue in
-                viewModel.optimizationMode = OptimizationMode(rawValue: newValue) ?? .greedy
+                if !viewModel.isShowingExample {
+                    viewModel.optimizationMode = OptimizationMode(rawValue: newValue) ?? .greedy
+                }
             }
             .onChange(of: storedEncodingComparisonMode) { _, newValue in
+                guard !viewModel.isShowingExample else { return }
                 viewModel.encodingComparisonMode = EncodingComparisonMode(rawValue: newValue) ?? .perceptual
                 viewModel.syncEncodingComparisonModeToEngine()
             }
@@ -172,12 +178,12 @@ struct ContentView: View {
                 }
             }
             .onChange(of: viewModel.optimizationMode) { _, newValue in
-                if newValue.rawValue != storedOptimizationMode {
+                if !viewModel.isShowingExample, newValue.rawValue != storedOptimizationMode {
                     storedOptimizationMode = newValue.rawValue
                 }
             }
             .onChange(of: viewModel.encodingComparisonMode) { _, newValue in
-                if newValue.rawValue != storedEncodingComparisonMode {
+                if !viewModel.isShowingExample, newValue.rawValue != storedEncodingComparisonMode {
                     storedEncodingComparisonMode = newValue.rawValue
                 }
                 viewModel.syncEncodingComparisonModeToEngine()
@@ -189,16 +195,39 @@ struct ContentView: View {
             }
     }
 
+    private var studioWithExamples: some View {
+        studioWithViewModelObservers
+            .onGeometryChange(for: ExampleBrowserSize.self) { geometry in
+                ExampleBrowserSize(availableSize: geometry.size)
+            } action: { size in
+                availableExampleSize = size
+            }
+            .toolbar {
+                if viewModel.hasLoadedImage {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Examples", systemImage: "photo.on.rectangle.angled", action: browseExamples)
+                            .labelStyle(.iconOnly)
+                            .help("Examples")
+                            .disabled(viewModel.isPreparingCanvas)
+                            .accessibilityIdentifier("studio.examples")
+                    }
+                }
+            }
+            .sheet(item: $presentedExampleSize, onDismiss: applySelectedExample) { size in
+                ExampleBrowser(size: size) { example, image in selectedExample = (example, image) }
+            }
+    }
+
     @ViewBuilder
     private var studioRootWithSheets: some View {
         #if os(macOS)
-        studioWithViewModelObservers
+        studioWithExamples
             .sheet(item: $importAdjustItem, onDismiss: applyConfirmedImport) { item in
                 cropEditor(for: item)
                     .frame(minWidth: 560, minHeight: 520)
             }
         #else
-        studioWithViewModelObservers
+        studioWithExamples
             .fullScreenCover(item: $importAdjustItem, onDismiss: applyConfirmedImport) { item in
                 cropEditor(for: item)
             }
@@ -227,6 +256,19 @@ struct ContentView: View {
         Task { await viewModel.loadImage(selection.image, hints: selection.hints, preservingIn: library) }
     }
 
+    private func browseExamples() {
+        presentedExampleSize = availableExampleSize
+    }
+
+    private func applySelectedExample() {
+        guard let selection = selectedExample else { return }
+        selectedExample = nil
+        Task {
+            await viewModel.loadImage(selection.image, preservingIn: library, example: selection.example)
+            if viewModel.imageImportError == nil { canvasViewport = StudioCanvasViewport() }
+        }
+    }
+
     private func applyStorageToViewModelOnAppear() {
         viewModel.baseCharacterSet = storedBaseCharacterSet
         viewModel.stampSourceMode = StampSourceMode(rawValue: storedStampSourceMode) ?? .characters
@@ -235,13 +277,15 @@ struct ContentView: View {
         viewModel.recordCurrentStampSetInRecents()
         persistRecentStampSetsFromViewModel()
         viewModel.showSourceOverlay = storedShowSourceOverlay
-        viewModel.optimizationMode = OptimizationMode(rawValue: storedOptimizationMode) ?? .greedy
-        viewModel.encodingComparisonMode = EncodingComparisonMode(rawValue: storedEncodingComparisonMode) ?? .perceptual
         viewModel.debugOptimizationOverlay = storedDebugOptimizationOverlay
-        viewModel.colorFidelity = max(1.0, min(8.0, storedColorFidelity))
+        if !viewModel.isShowingExample {
+            viewModel.optimizationMode = OptimizationMode(rawValue: storedOptimizationMode) ?? .greedy
+            viewModel.encodingComparisonMode = EncodingComparisonMode(rawValue: storedEncodingComparisonMode) ?? .perceptual
+            viewModel.colorFidelity = max(1.0, min(8.0, storedColorFidelity))
+        }
         if !didApplyInitialPreset {
             didApplyInitialPreset = true
-            viewModel.applyStudioPresetFromSettings()
+            if !viewModel.isShowingExample { viewModel.applyStudioPresetFromSettings() }
         }
     }
 
@@ -273,7 +317,7 @@ struct ContentView: View {
             set: { newValue in
                 let clamped = max(1.0, min(8.0, newValue))
                 viewModel.colorFidelity = clamped
-                storedColorFidelity = clamped
+                if !viewModel.isShowingExample { storedColorFidelity = clamped }
             }
         )
     }
@@ -334,24 +378,27 @@ struct ContentView: View {
         if size.width >= StudioWorkspaceMetrics.minimumSplitWidth,
            size.height >= StudioWorkspaceMetrics.minimumSplitHeight,
            !dynamicTypeSize.isAccessibilitySize {
-            sideBySideWorkspace(width: size.width)
+            expandedWorkspace(size: size)
         } else {
             compactWorkspace(size: size, scrollProxy: scrollProxy)
         }
     }
 
-    private func sideBySideWorkspace(width: CGFloat) -> some View {
-        let workspaceWidth = min(width, StudioWorkspaceMetrics.maximumWorkspaceWidth)
+    private func expandedWorkspace(size: CGSize) -> some View {
+        let stacked = size.height > size.width && size.height >= StudioWorkspaceMetrics.minimumStackHeight
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let workspaceWidth = min(size.width, StudioWorkspaceMetrics.maximumWorkspaceWidth)
         let inspectorWidth = min(
             max(workspaceWidth * 0.4, StudioWorkspaceMetrics.minimumInspectorWidth),
             StudioWorkspaceMetrics.maximumInspectorWidth
         )
-        return HStack(spacing: 0) {
+        return layout {
             dedicatedPreview
+                .frame(height: stacked ? size.height * StudioWorkspaceMetrics.portraitPreviewHeightRatio : nil)
             dedicatedControls
-                .frame(width: inspectorWidth)
+                .frame(width: stacked ? nil : inspectorWidth)
         }
-        .frame(width: workspaceWidth)
+        .frame(width: workspaceWidth, height: size.height)
         .frame(maxWidth: .infinity)
     }
 
@@ -469,6 +516,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 24) {
                 StudioEmptyStateView(
                     onImagePicked: stageImageForStudio,
+                    onBrowseExamples: browseExamples,
                     autoPresentImagePicker: autoPresentImagePicker
                 )
                 if viewModel.isPreparingCanvas {
@@ -701,8 +749,9 @@ struct ContentView: View {
     private var transport: some View {
         let isReviewing = viewModel.isReviewingTimeline
         let isPlaying = isReviewing ? viewModel.isPlayingBack : viewModel.isRunning
+        let resumeTitle: LocalizedStringKey = viewModel.finishedRecordedPlayback ? "Restart animation" : "Resume playback"
         let title: LocalizedStringKey = isReviewing
-            ? (isPlaying ? "Pause playback" : "Resume playback")
+            ? (isPlaying ? "Pause playback" : resumeTitle)
             : (isPlaying ? "Pause encoding" : "Start encoding")
         return HStack(spacing: 6) {
             GlyphIconAction(title: title, symbol: isPlaying ? "pause.fill" : "play.fill", surface: .filled) {

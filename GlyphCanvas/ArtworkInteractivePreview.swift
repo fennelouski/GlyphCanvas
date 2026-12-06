@@ -24,6 +24,7 @@ struct ArtworkInteractivePreview: View {
     @State private var mosaic: CGImage?
     @State private var loadFailed = false
     @State private var progress = 1.0
+    @State private var visibleGlyphCount = 0
     @State private var glyphScale = 1.0
     @State private var compare = false
     @State private var reveal = 0.5
@@ -32,7 +33,7 @@ struct ArtworkInteractivePreview: View {
     private enum Activity: Equatable {
         case idle
         case playing(start: Double, id: UUID = UUID())
-        case frame(position: Double, glyphScale: Double)
+        case frame(index: Int, glyphScale: Double)
 
         var isPlaying: Bool {
             if case .playing = self { return true }
@@ -182,6 +183,7 @@ struct ArtworkInteractivePreview: View {
         reveal = 0.5
         loadFailed = false
         progress = 1
+        visibleGlyphCount = 0
         glyphScale = 1
         do {
             let images = try await renderer.load()
@@ -194,6 +196,7 @@ struct ArtworkInteractivePreview: View {
             guard !Task.isCancelled else { return }
             original = images.original
             mosaic = initialFrame ?? images.mosaic
+            visibleGlyphCount = initialFrame == nil ? manifest.operations.count : 0
             self.renderer = renderer
             loadedRevision = revision
             if initialFrame != nil {
@@ -221,16 +224,26 @@ struct ArtworkInteractivePreview: View {
 
     private func seek(to position: Double) {
         progress = position
-        activity = .frame(position: position, glyphScale: glyphScale)
+        showFrame(index: playbackTiming.revealedGlyphCount(at: position, totalGlyphs: manifest.operations.count))
+    }
+
+    private func showFrame(index: Int) {
+        visibleGlyphCount = index
+        activity = .frame(index: index, glyphScale: glyphScale)
+    }
+
+    private func showCompletedMosaic() {
+        progress = 1
+        showFrame(index: manifest.operations.count)
     }
 
     private func resize(to scale: Double) {
         glyphScale = scale
-        seek(to: 1)
+        showCompletedMosaic()
     }
 
     private func toggleCompare() {
-        if !compare { seek(to: 1) }
+        if !compare { showCompletedMosaic() }
         withAnimation(reduceMotion ? nil : GlyphMotion.change) {
             compare.toggle()
         }
@@ -242,8 +255,7 @@ struct ArtworkInteractivePreview: View {
             switch request {
             case .idle:
                 break
-            case let .frame(position, glyphScale):
-                let index = Int((playbackTiming.progress(at: position) * Double(manifest.operations.count)).rounded())
+            case let .frame(index, glyphScale):
                 let frame = try await renderer.render(index: index, glyphScale: glyphScale)
                 if !Task.isCancelled, activity == request {
                     mosaic = frame
@@ -252,19 +264,20 @@ struct ArtworkInteractivePreview: View {
                 let clock = ContinuousClock()
                 var lastFrame = clock.now
                 let scale = glyphScale
+                let timing = playbackTiming
+                let start = (phase: initial, glyphCount: initial == 0 ? 0 : visibleGlyphCount)
                 var phase = initial
                 var lastIndex: Int?
                 while !Task.isCancelled, activity == request {
                     let now = clock.now
-                    let timing = playbackTiming
                     phase = min(1, phase + timing.phaseAdvance(elapsed: lastFrame.duration(to: now)))
                     lastFrame = now
-                    let position = timing.progress(at: phase)
-                    let index = Int((position * Double(manifest.operations.count)).rounded())
+                    let index = timing.revealedGlyphCount(at: phase, totalGlyphs: manifest.operations.count, startingAt: start)
                     if lastIndex != index {
                         let frame = try await renderer.render(index: index, glyphScale: scale)
                         guard !Task.isCancelled, activity == request else { return }
                         mosaic = frame
+                        visibleGlyphCount = index
                         lastIndex = index
                     }
                     progress = phase

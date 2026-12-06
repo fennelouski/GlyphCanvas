@@ -245,7 +245,11 @@ final class GlyphCanvasUITests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 12))
         XCTAssertTrue(controls.exists)
         XCTAssertTrue(transport.isHittable)
-        XCTAssertLessThanOrEqual(canvas.frame.maxX, controls.frame.minX)
+        if app.frame.height > app.frame.width {
+            XCTAssertLessThanOrEqual(canvas.frame.maxY, controls.frame.minY)
+        } else {
+            XCTAssertLessThanOrEqual(canvas.frame.maxX, controls.frame.minX)
+        }
         let canvasFrame = canvas.frame
 
         let slider = app.sliders["Region size"]

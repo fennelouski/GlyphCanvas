@@ -4,7 +4,7 @@ GlyphCanvas is a print studio for images made of characters. Studio pairs a live
 
 ### Studio on iPhone Duo
 
-![Running Studio in the closed, fully open, laptop and book layouts](Graphics/Design/iphone-duo-studio.jpg)
+![Running Studio fully open in portrait and landscape, closed, and folded in book and laptop postures](Graphics/Design/iphone-duo-studio.jpg)
 
 ### Studio across platforms
 
@@ -58,12 +58,13 @@ Preview, transport and editing controls belong to the same Studio session. The l
 | Use | Preview | Controls |
 | --- | --- | --- |
 | Closed Duo or narrow window | Inline above the transport. Height adapts to the image and available space. A draggable preview appears while editing farther down the page. | Tuning, Stamps & encoding, and Timeline & export follow vertically. Tapping the floating preview returns to the artwork. |
-| Fully open Duo or small iPad | A dedicated leading pane takes about 60% of the workspace and fills its available height. | A trailing inspector takes about 40%. Its width follows the window within a 280 to 400 pt range. |
+| Fully open in portrait | The preview spans the workspace and takes about 54% of the available height. | A fixed transport sits above the scrollable controls. Tuning and disclosures sit side by side when they fit. |
+| Fully open in landscape | A dedicated leading preview takes about 60% of the workspace and fills its available height. | A trailing inspector takes about 40%. Its width follows the window within a 280 to 400 pt range. |
 | Book posture | The leading inner region is a dedicated plate. The fold sits in the space between the panes. | The trailing inner region carries the transport and inspector, near the edge used when closing. |
 | Laptop posture | The upper inner region is a dedicated plate suited to hands-free viewing. | The lower region carries transport and editing. When the lower area fits, tuning sliders form two columns with stamp and timeline disclosures beside them. |
-| macOS or visionOS | The same plate and inspector expand and collapse with the window. The plate receives additional width after the inspector reaches its limit. | Use the same controls and ordering as iPad. Keep system window chrome, pointer help and native focus. |
+| iPadOS, macOS or visionOS | The same layouts adapt to the available window. In side-by-side layouts, the plate receives additional width after the inspector reaches its limit. | Keep system window chrome, pointer help and native focus. |
 
-In spaces without an active division, the split starts at a 600 × 320 pt content proposal at standard Dynamic Type. The workspace caps at 1,440 pt and the single-column reading width caps at 740 pt. The inline preview fits the image within a height cap of 58% of the visible workspace. The cap has a 152 pt floor for short windows. Active Duo folds use the system arrangement along the fold, even when the two regions are smaller than the ordinary split threshold. Accessibility text sizes use a scrollable stack of controls inside the available region. Without a fold, accessibility text sizes use the single-column workspace.
+In spaces without an active division, the split starts at a 600 × 320 pt content proposal at standard Dynamic Type. Proposals taller than they are wide stack the dedicated panes once they reach 680 pt in height. The workspace caps at 1,440 pt and the single-column reading width caps at 740 pt. The inline preview fits the image within a height cap of 58% of the visible workspace. The cap has a 152 pt floor for short windows. Active Duo folds use the system arrangement along the fold, even when the two regions are smaller than the ordinary split threshold. Accessibility text sizes use a scrollable stack of controls inside the available region. Without a fold, accessibility text sizes use the single-column workspace.
 
 The dedicated preview occupies a region of the inner display. The outer display hosts the compact workspace when closed. Apple's simultaneous inner and outer display camera accessory requires an active camera session. [Adaptive layouts](https://developer.apple.com/videos/play/tech-talks/111463/) · [Multiple displays and scenes](https://developer.apple.com/videos/play/tech-talks/111464/)
 
@@ -71,15 +72,17 @@ The dedicated preview occupies a region of the inner display. The outer display 
 
 | Component | Hierarchy and behavior |
 | --- | --- |
-| Navigation | Native tab, sidebar and toolbar placements adapt to the platform and usable edges. Keep the current route and artwork when the window changes size. |
+| Navigation | Native tab, sidebar and toolbar placements adapt to the platform and usable edges. When iOS uses a vertical toolbar, the artwork starts near the top with back and editing actions on the side. Horizontal bars keep the inline Studio title. Keep the current route and artwork when the window changes size. |
 | Welcome and import | Lead with the interactive comparison print and the image picker. Offer URL import beside the picker. Crop and preview a replacement image before applying it to an active mosaic. |
 | Preview | Keep handles and controls within the usable pane. Show Zoom or Fit and Full Screen with named actions. Loading holds the preview's space. Exports use the full artwork bounds. |
-| Transport | Play or pause is the filled primary action. Stop, restart, image replacement and playback speed are secondary. A symbol and short label distinguish encoding, playing, paused and stopped, with a separate glyph count. |
+| Transport | Play or pause is the filled primary action. Stop, restart, image replacement and the glyph-rate multiplier are secondary. A symbol and short label distinguish encoding, playing, paused and stopped, with a separate glyph count. |
 | Tuning | Use a native labeled slider and a tabular value. Keep region size, encoding speed, glyph size and color fidelity together. Place reset and preset below the sliders. |
 | Disclosures | Stamps & encoding and Timeline & export reveal controls in place. Keep the open state through a resize. The timeline shortcut reveals and scrolls to its section in both Studio layouts. |
 | Home and artwork detail | Use fitted artwork tiles in a masonry grid that responds to width and text size. Group replay, comparison and artwork sizing with the piece they affect. Use native menus for artwork actions, sheets for export and destructive confirmation for deletion. |
 | Transitions and Captions | Keep the current preview stable near transport or timeline controls. In spacious windows give the media preview and editing controls distinct space, and stack them in narrow windows. This is the shared composition for future updates to these tools. |
 | Feedback | Place a real progress indicator beside imports, rebuilds, saves and exports. Pair success or failure text with a symbol. Preserve the artwork on recoverable failure and make the relevant action reachable for retry. |
+
+The timeline duration sets the playback clock. The curve shapes how glyphs are added over that time. The glyph-rate multiplier scales the number added, and a replay holds its frame once all available glyphs have appeared.
 
 Artwork, crop, active playback, tuning, expanded sections and the Studio preview's committed zoom and pan belong to the editing session. They survive a layout change. The fullscreen presentation is owned by the session as well. When a viewport changes shape, clamp the rendered image to the visible region while keeping its focus in artwork coordinates.
 
@@ -101,14 +104,14 @@ Keep dragging, scrubbing and live artwork directly coupled to input or rendering
 
 ### Verification record
 
-Internal design reference, December 1, 2026. The boards use running-app captures with the app's deterministic test mosaic. The macOS, visionOS and laptop panels are cropped to the Studio workspace. Captures use Debug builds from Xcode 27.1 (27A9275). Source starts at `46f96dd` with the Studio layout, canvas, controls and UI test changes in this workspace.
+Internal design reference, December 1, 2026. The boards use running-app captures with the app's deterministic test mosaic. The macOS, visionOS and Duo portrait panels are cropped to the Studio workspace. Captures use Debug builds from Xcode 27.1 (27A9275). The orientation and title changes build on `6dbbf0e`.
 
 | Surface | Runtime observation |
 | --- | --- |
-| iPhone Duo, iOS 27.1 | Closed at 1,398 × 2,034 px, open and book at 2,853 × 2,007 px, laptop at 2,007 × 2,853 px. Checked the populated and empty workspace in Print Studio light mode. Confirmed that zoom survives the outer-to-inner transition. |
+| iPhone Duo, iOS 27.1 | Closed at 1,398 × 2,034 px, open landscape and book at 2,853 × 2,007 px, open portrait and laptop at 2,007 × 2,853 px. Checked the populated workspace in Print Studio light mode. The closed preview starts 58 pt higher, and Timeline & export opens from the side rail. Confirmed that zoom and the expanded timeline survive rotation. The prior pass checked the empty state and outer-to-inner zoom continuity. |
 | Duo accessibility and localization | Checked book posture in dark appearance at the largest Dynamic Type size. All four primary transport actions fit. Checked Arabic in standard Dynamic Type. The panes mirrored and the artwork retained its physical orientation. |
 | iPad | Checked the iPad mini on iPadOS 26.4 at 1,488 × 2,266 px and 11-inch iPad Pro at 1,668 × 2,420 px in Print Studio light mode. An iPad UI test adjusted tuning, opened the timeline and checked that the preview frame and transport remained in place. |
 | macOS and visionOS | Observed the shared split in the native 900 × 450 px Mac window and the visionOS simulator's 3,840 × 2,160 px scene, both in dark appearance. |
-| Regression tests | 68 unit tests passed. Studio UI checks passed for the compact floating preview, tuning and saving, and the dedicated preview while editing. |
+| Regression tests | Compact floating preview, tuning and saving, and the iPad dedicated-preview tests passed after this layout update. The original layout pass ran 68 unit tests. |
 
 Before this pass, Studio switched to columns at 850 pt and used one scroll view for the entire editor. The Duo's narrower proposals could keep the stacked layout, and the preview could scroll away even with columns. Studio now has independent preview and editing regions. Physical Duo behavior, VoiceOver traversal, keyboard traversal and the other appearance palettes remain unobserved in this review.

@@ -921,22 +921,41 @@ struct GlyphCanvasTests {
         #expect(items.last?.rawInput == "item2")
     }
 
-    @Test func playbackTimingKeepsDurationWhileSpeedChangesCoverage() {
-        let standard = MosaicPlaybackTiming(speed: 1, duration: 10)
-        let fast = MosaicPlaybackTiming(speed: 128, duration: 10)
-        let slow = MosaicPlaybackTiming(speed: 0.5, duration: 10)
+    @Test func encodingRateIncludesFullSecondsAndHandlesLongSamplingWindows() {
+        let samples = Array(repeating: Duration.milliseconds(250), count: 50)
+        #expect(AppViewModel.measuredIterationRate(from: samples) == 4)
+        #expect(AppViewModel.measuredIterationRate(from: [.milliseconds(500), .milliseconds(1_500)]) == 1)
+        #expect(AppViewModel.measuredIterationRate(from: []) == 0)
+        #expect(AppViewModel.measuredIterationRate(from: [.zero]) == 0)
+    }
+
+    @Test func glyphRateMultiplierScalesCurveOutputAtTheSameTimelinePosition() {
+        let standard = MosaicPlaybackTiming(glyphRateMultiplier: 1, duration: 10)
+        let fast = MosaicPlaybackTiming(glyphRateMultiplier: 128, duration: 10)
+        let slow = MosaicPlaybackTiming(glyphRateMultiplier: 0.5, duration: 10)
         #expect(fast.phaseAdvance(elapsed: .seconds(10)) == 1)
-        #expect(standard.phaseAdvance(elapsed: .seconds(10)) == slow.phaseAdvance(elapsed: .seconds(10)))
-        #expect(fast.progress(at: 0.002) == 0.256)
-        #expect(fast.progress(at: 0.01) == 1)
-        #expect(slow.progress(at: 0.4) < standard.progress(at: 0.4))
-        #expect(slow.progress(at: 1) == 1)
-        let eased = MosaicPlaybackTiming(speed: 1, duration: 30, curve: .eased)
-        #expect(eased.progress(at: 0.1) < 0.1)
-        #expect(eased.progress(at: 0.9) > 0.9)
-        #expect(eased.progress(at: 0.6) - eased.progress(at: 0.4) > 0.2)
+        #expect(standard.phaseAdvance(elapsed: .seconds(4)) == slow.phaseAdvance(elapsed: .seconds(4)))
+        #expect(fast.revealedGlyphCount(at: 0.002, totalGlyphs: 1000) == 256)
+        #expect(fast.revealedGlyphCount(at: 0.01, totalGlyphs: 1000) == 1000)
+        #expect(slow.revealedGlyphCount(at: 0.4, totalGlyphs: 1000) == 200)
+        #expect(slow.revealedGlyphCount(at: 1, totalGlyphs: 1000) == 500)
+        #expect(slow.glyphsPerSecond(totalGlyphs: 1000) == 50)
+        #expect(slow.phase(forGlyphCoverage: 0.75) == 1)
+        #expect(slow.revealedGlyphCount(at: 0.75, totalGlyphs: 1000, startingAt: (0.5, 300)) == 425)
+        #expect(standard.revealedGlyphCount(at: 1, totalGlyphs: 11, startingAt: (0.1, 1)) == 11)
+
+        let eased = MosaicPlaybackTiming(glyphRateMultiplier: 1, duration: 30, curve: .eased)
+        let doubled = MosaicPlaybackTiming(glyphRateMultiplier: 2, duration: 30, curve: .eased)
+        let total = 1_000_000
+        let early = eased.revealedGlyphCount(at: 0.1, totalGlyphs: total)
+        #expect(early < total / 10)
+        // Multiplying the glyph count at 10% is different from evaluating the eased curve at 20%.
+        #expect(abs(doubled.revealedGlyphCount(at: 0.1, totalGlyphs: total) - 2 * early) <= 1)
+        #expect(eased.revealedGlyphCount(at: 0.9, totalGlyphs: total) > 9 * total / 10)
         for marker in [0.01, 0.13, 0.5, 0.8, 0.97] {
-            #expect(abs(eased.progress(at: eased.phase(at: marker)) - marker) < 0.000_05)
+            let phase = eased.phase(forGlyphCoverage: marker)
+            let count = eased.revealedGlyphCount(at: phase, totalGlyphs: total)
+            #expect(abs(Double(count) / Double(total) - marker) < 0.000_05)
         }
         var custom = MosaicCoverageCurve.eased
         custom.move(first: true, to: CGPoint(x: 0.8, y: 0.29))
@@ -1217,6 +1236,34 @@ struct GlyphCanvasTests {
 
         #expect(!model.isPlayingBack)
         #expect(try Data(contentsOf: library.previewURL(for: id)) == preview)
+    }
+
+    @Test @MainActor func studioPlaybackAtHalfRateEndsWithHalfTheGlyphsAndCanRestart() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = ArtworkLibrary(rootURL: root)
+        let source = Self.solidTestCGImage(width: 64, height: 48)
+        let operations = (0..<10).map(Self.makeTestGlyphOperation)
+        let id = try library.saveArtwork(source: source, preview: source, operations: operations)
+        let model = AppViewModel()
+        defer { model.stopTimeline() }
+
+        await model.restoreArtwork(id: id, library: library)
+        model.playbackTiming = MosaicPlaybackTiming(glyphRateMultiplier: 0.5, duration: 0.2)
+        model.startArtworkPlayback()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while model.isPlayingBack, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+
+        #expect(model.finishedRecordedPlayback)
+        #expect(model.playbackIndex == 5)
+        #expect(model.glyphHistory.count == 10)
+        #expect(try library.loadManifest(id: id).operations.count == 10)
+
+        model.startArtworkPlayback(restart: false)
+        #expect(model.isPlayingBack)
+        #expect(model.playbackIndex == 0)
     }
 
     @Test @MainActor func studioDoesNotAutomaticallyRestoreADeletedGalleryItem() async throws {

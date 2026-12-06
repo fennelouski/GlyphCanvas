@@ -146,9 +146,18 @@ enum URLImageImportService {
     }
 
     static func dataWithSizeLimit(from url: URL, maxBytes: Int) async throws -> (Data, HTTPURLResponse) {
-        let (asyncBytes, response) = try await URLSession.shared.bytes(from: url)
+        try await dataWithSizeLimit(for: URLRequest(url: url), maxBytes: maxBytes)
+    }
+
+    static func dataWithSizeLimit(
+        for request: URLRequest, maxBytes: Int, delegate: (any URLSessionTaskDelegate)? = nil
+    ) async throws -> (Data, HTTPURLResponse) {
+        let (asyncBytes, response) = try await URLSession.shared.bytes(for: request, delegate: delegate)
         guard let http = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
+        }
+        if http.expectedContentLength > maxBytes {
+            throw URLImageImportError.bodyTooLarge
         }
         var data = Data()
         data.reserveCapacity(min(maxBytes, 256 * 1024))
