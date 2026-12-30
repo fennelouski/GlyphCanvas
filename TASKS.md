@@ -9,6 +9,15 @@
 - [ ] Verify GIF export on macOS and iOS. Open the saved output and check playback, orientation, transparency, and the file size cap.
 - [ ] Run Studio and Gallery on visionOS. Confirm the intended PNG and GIF export support and make the available actions clear in the app.
 
+## App Review handoff
+
+For the version 1.0 build 6 review, the first-launch workflow was verified on an iPhone simulator. A fresh library opens in Studio. Home becomes available after the first artwork is saved. The iOS review notes were corrected in App Store Connect on December 7, 2026.
+
+- [ ] Record the submitted build on a physical device running the latest OS for each platform. Start with launching GlyphCanvas, open Examples in Studio, select a photo, let the mosaic build, open Timeline & export, and save it to the Gallery. Open Home, choose the saved artwork, and prepare a PNG for export or sharing.
+- [ ] Complete the Mac and Vision Pro review notes with the Studio-first instructions. For a personal image, use Photos or Files on iPhone, iPad, and Mac. Vision Pro supports Photos and URL import. Show the Share action on Vision Pro after preparing the export.
+- [ ] Include instructions for Transitions and Captions using short videos in Photos, the app's purpose and audience, external services, regional and speech availability differences, content rights, and the absence of accounts and in-app purchases.
+- [ ] Reply to each platform's review case with the corresponding physical-device recording and review information. Verify the notes and attachments before resubmission.
+
 ## Video workflows
 
 - [ ] Run Transitions with two real clips. Check timeline editing, preview, cancellation, and exported video and audio in a player.
