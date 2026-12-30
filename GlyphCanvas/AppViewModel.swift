@@ -132,7 +132,6 @@ final class AppViewModel: ObservableObject {
     /// When true, timeline playback wraps from the end back to the start (gallery fullscreen).
     fileprivate var playbackLoops = false
     private var recordedPlaybackPhase: Double?
-    private var sourceBlendStarted = ContinuousClock.now
 
     fileprivate var scoreEMA: Double?
     fileprivate var referenceError: Double?
@@ -264,8 +263,8 @@ extension AppViewModel {
         _ image: CGImage, hints: ImportHints? = nil, preservingIn library: ArtworkLibrary? = nil,
         example: RemoteExample? = nil
     ) async {
-        if example != nil, isPreparingCanvas {
-            // A debounced canvas rebuild can start while the examples sheet is open.
+        if isPreparingCanvas {
+            // A debounced rebuild can start while a picker or crop sheet is open.
             for await preparing in $isPreparingCanvas.values where !preparing {
                 if !isPreparingCanvas { break }
             }
@@ -294,6 +293,20 @@ extension AppViewModel {
                 canvasBackground: background,
                 initialEncodingComparisonMode: nextComparison
             )
+            // Bundled prints start with an editable first pass instead of a blank canvas.
+            // Do not mix a demo alphabet into a custom stamp set.
+            let isStarter = example.flatMap(StarterPrint.localURL(for:)) != nil
+                && baseCharacterSet == GlyphCanvasCharacterSetDefaults.baseString
+                && stampSourceMode == .characters && characterCaseMode == .both
+            let initialOperations: [GlyphOperation]
+            if isStarter {
+                initialOperations = try await Task.detached(priority: .userInitiated) {
+                    try StarterPrint.operations(for: downscaled)
+                }.value
+                newEngine.rebuildCanvas(from: initialOperations, encodingComparisonMode: nextComparison)
+            } else {
+                initialOperations = []
+            }
             let snapshot = try newEngine.snapshot()
 
             await pauseAndAwaitTask()
@@ -304,15 +317,18 @@ extension AppViewModel {
             }
 
             endTimelinePlayback()
-            try await historyStore.reset(width: downscaled.width, height: downscaled.height, canvasBackground: background)
+            try await historyStore.importOperations(initialOperations, width: downscaled.width, height: downscaled.height,
+                                                    canvasBackground: background)
             sourceImageForOverlay = downscaled
-            resetSourceBlend()
+            // Give the first few marks context while the live canvas fills in. The
+            // recorded timeline keeps its own delayed fade and exports stay glyph-only.
+            sourceBlendOpacity = MosaicPhotoBlend.strength
             engine = newEngine
             displayImage = snapshot
             iterationCount = 0
-            glyphCount = 0
-            glyphHistory = []
-            playbackIndex = 0
+            glyphCount = initialOperations.count
+            glyphHistory = initialOperations
+            playbackIndex = initialOperations.count
             isStopped = false
             scoreEMA = nil
             referenceError = nil
@@ -326,7 +342,7 @@ extension AppViewModel {
             sessionIsRestoredArtwork = false
             updateImportTitle(from: hints, exampleTitle: example?.displayTitle(locale: StampAlphabet.currentLocale))
             encodingAutostartSuppressed = false
-            attemptEncodingAutostartIfEligible()
+            start()
         } catch {
             imageImportError = String(localized: "Choose another image and try again.")
         }
@@ -359,6 +375,11 @@ extension AppViewModel {
     func start() {
         guard optimizationTask == nil, engine != nil, playbackIndex == glyphHistory.count else { return }
         recordedPlaybackPhase = nil
+        setSourceBlend(MosaicPhotoBlend.strength)
+        if sessionIsRestoredArtwork {
+            activeArtworkID = nil
+            sessionIsRestoredArtwork = false
+        }
         encodingAutostartSuppressed = false
         isStopped = false
         captureEncodingSessionSnapshot()
@@ -369,8 +390,9 @@ extension AppViewModel {
             )
         }
         isRunning = true
-        optimizationTask = Task.detached(priority: .userInitiated) { [weak self] in
-            await runGlyphOptimizationLoop(weakViewModel: self)
+        let owner = OptimizationOwner(self)
+        optimizationTask = Task.detached(priority: .userInitiated) {
+            await runGlyphOptimizationLoop(owner: owner)
         }
     }
 
@@ -708,16 +730,6 @@ extension AppViewModel {
         setSourceBlend(MosaicPhotoBlend.opacity(elapsed: phase * duration, duration: duration))
     }
 
-    fileprivate func updateLiveBlend(now: ContinuousClock.Instant) {
-        let opacity = MosaicPhotoBlend.opacity(elapsed: MosaicPlaybackTiming.seconds(sourceBlendStarted.duration(to: now)))
-        if opacity > sourceBlendOpacity { setSourceBlend(opacity) }
-    }
-
-    private func resetSourceBlend() {
-        sourceBlendStarted = .now
-        sourceBlendOpacity = 0
-    }
-
     private func setSourceBlend(_ opacity: Double) {
         if abs(sourceBlendOpacity - opacity) >= 0.001 || (opacity == 0 && sourceBlendOpacity != 0) {
             sourceBlendOpacity = opacity
@@ -742,28 +754,30 @@ extension AppViewModel {
         playbackTask = Task { await runPlaybackLoop() }
     }
 
-    /// Truncates history at the current `playbackIndex` and rebuilds the optimizer canvas (timeline fork).
+    /// Branch from the selected frame without overwriting the longer recording.
     func continueGenerationFromCurrentFrame() async {
-        await pause()
-        let k = playbackIndex
-        let engineSnapshot = await MainActor.run { self.engine }
-        guard let eng = engineSnapshot else { return }
+        guard !isPreparingCanvas, let engine else { return }
+        isPreparingCanvas = true
+        defer { isPreparingCanvas = false }
+        let selected = playbackIndex
+        endTimelinePlayback()
+        await pauseAndAwaitTask()
         do {
-            try await historyStore.truncate(keepingFirst: k)
-            let prefix = await historyStore.copyOperations()
-            await MainActor.run {
-                self.glyphHistory = prefix
-                self.glyphCount = prefix.count
-                self.playbackIndex = prefix.count
-                self.isStopped = false
-                self.isPlayingBack = false
-                eng.rebuildCanvas(from: prefix, encodingComparisonMode: self.encodingComparisonMode)
-                self.displayImage = try? eng.snapshot()
+            if selected < glyphHistory.count {
+                if let library = galleryLibrary, !sessionIsRestoredArtwork, !activeArtworkWasDeleted(from: library),
+                   !performPersistArtworkToLibrary(library: library, userInitiated: true) { return }
+                try await historyStore.truncate(keepingFirst: selected)
+                glyphHistory = await historyStore.copyOperations()
+                glyphCount = glyphHistory.count
+                playbackIndex = glyphCount
+                activeArtworkID = nil
+                engine.rebuildCanvas(from: glyphHistory, encodingComparisonMode: encodingComparisonMode)
+                displayImage = try engine.snapshot()
             }
+            exportMessage = nil
+            start()
         } catch {
-            await MainActor.run {
-                self.setExportMessage(String(localized: "Could not update timeline."), isError: true)
-            }
+            setExportMessage(String(localized: "Could not update timeline."), isError: true)
         }
     }
 
@@ -777,7 +791,7 @@ extension AppViewModel {
         }
     }
 
-    private func setExportMessage(_ message: String?, isError: Bool = false) {
+    func setExportMessage(_ message: String?, isError: Bool = false) {
         exportMessageIsError = isError
         exportMessage = message
     }
@@ -904,7 +918,7 @@ private extension AppViewModel {
             }
             self.engine = engine
             displayImage = snap
-            resetSourceBlend()
+            sourceBlendOpacity = MosaicPhotoBlend.strength
             iterationCount = 0
             glyphCount = 0
             glyphHistory = []
@@ -933,7 +947,7 @@ private extension AppViewModel {
 }
 
 /// Encoding-affecting settings captured when a session starts; used to decide replay vs regenerate on restart.
-struct EncodingSessionSnapshot: Equatable {
+nonisolated struct EncodingSessionSnapshot: Equatable {
     let stampFingerprint: String
     let stampSourceMode: StampSourceMode
     let characterCaseMode: CharacterCaseMode
@@ -991,8 +1005,13 @@ struct EncodingSessionSnapshot: Equatable {
     }
 }
 
-/// Runs entirely off the main thread; hops to `MainActor` only for reading settings and publishing UI state.
-fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
+/// Keep only a weak link to the editor between iterations, including while suspended.
+private final class OptimizationOwner {
+    weak var model: AppViewModel?
+    init(_ model: AppViewModel) { self.model = model }
+}
+
+private func runGlyphOptimizationLoop(owner: OptimizationOwner) async {
     var localIterationCounter = 0
     var rateWindow: [ContinuousClock.Duration] = []
     let clock = ContinuousClock()
@@ -1001,15 +1020,15 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
     var lastAutosave = clock.now
 
     while !Task.isCancelled {
-        guard let activeEngine = await MainActor.run(body: { weakViewModel?.engine }) else {
+        guard let activeEngine = await MainActor.run(body: { owner.model?.engine }) else {
             await MainActor.run {
-                weakViewModel?.finishOptimizationLoop()
+                owner.model?.finishOptimizationLoop()
             }
             return
         }
 
         let timelineSuspended = await MainActor.run {
-            guard let vm = weakViewModel else { return true }
+            guard let vm = owner.model else { return true }
             return vm.playbackIndex != vm.glyphHistory.count || vm.isPlayingBack || vm.isConfiguringPlayback
         }
         if timelineSuspended {
@@ -1018,7 +1037,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
         }
 
         let settings = await MainActor.run {
-            guard let vm = weakViewModel else {
+            guard let vm = owner.model else {
                 return (
                     mode: OptimizationMode.greedy,
                     encodingComparisonMode: EncodingComparisonMode.perceptual,
@@ -1066,9 +1085,6 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
         }
         let measuredIPS = AppViewModel.measuredIterationRate(from: rateWindow)
 
-        let prevPlayback = await MainActor.run { weakViewModel?.playbackIndex ?? 0 }
-        let prevCount = await MainActor.run { weakViewModel?.glyphHistory.count ?? 0 }
-
         let metrics = activeEngine.performIteration(
             mode: settings.mode,
             encodingComparisonMode: settings.encodingComparisonMode,
@@ -1080,14 +1096,15 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
             stampPool: settings.stampPool
         )
 
-        if let op = metrics.committedOperation, let vm = weakViewModel {
+        if let op = metrics.committedOperation, let vm = owner.model {
             do {
                 try await vm.appendToHistoryStore(op)
                 let autosaveDue = lastAutosave.duration(to: now) >= .seconds(6)
                 let saved = await MainActor.run {
+                    let atLiveEdge = vm.playbackIndex == vm.glyphHistory.count && !vm.isPlayingBack
                     vm.glyphHistory.append(op)
                     let count = vm.glyphHistory.count
-                    if prevPlayback == prevCount {
+                    if atLiveEdge {
                         vm.playbackIndex = vm.glyphHistory.count
                     }
                     if count == 300 || (count % 300 == 0 && autosaveDue) {
@@ -1108,7 +1125,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
         let nowRefresh = clock.now
         if nowRefresh - lastUIRefresh >= minFrame {
             await MainActor.run {
-                guard let vm = weakViewModel else { return }
+                guard let vm = owner.model else { return }
                 vm.glyphCount = vm.glyphHistory.count
                 if vm.referenceError == nil {
                     vm.referenceError = max(metrics.bestScore, 1e-6)
@@ -1135,16 +1152,15 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
             }
 
             let useLiveSnapshot = await MainActor.run {
-                guard let vm = weakViewModel else { return false }
+                guard let vm = owner.model else { return false }
                 return vm.playbackIndex == vm.glyphHistory.count && !vm.isPlayingBack && !vm.suppressLiveDisplayUpdates
             }
             if useLiveSnapshot {
                 if let image = try? activeEngine.snapshot() {
                     lastUIRefresh = nowRefresh
                     await MainActor.run {
-                        guard let vm = weakViewModel else { return }
+                        guard let vm = owner.model else { return }
                         vm.displayImage = image
-                        vm.updateLiveBlend(now: nowRefresh)
                         vm.iterationCount += localIterationCounter
                     }
                     localIterationCounter = 0
@@ -1152,7 +1168,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
             } else {
                 lastUIRefresh = nowRefresh
                 await MainActor.run {
-                    guard let vm = weakViewModel else { return }
+                    guard let vm = owner.model else { return }
                     vm.iterationCount += localIterationCounter
                 }
                 localIterationCounter = 0
@@ -1165,18 +1181,18 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
 
     if localIterationCounter > 0 {
         let skipSnapshot = await MainActor.run {
-            guard let vm = weakViewModel else { return true }
+            guard let vm = owner.model else { return true }
             return vm.suppressLiveDisplayUpdates || vm.playbackIndex != vm.glyphHistory.count || vm.isPlayingBack
         }
-        let eng = await MainActor.run { weakViewModel?.engine }
+        let eng = await MainActor.run { owner.model?.engine }
         if skipSnapshot {
             await MainActor.run {
-                guard let vm = weakViewModel else { return }
+                guard let vm = owner.model else { return }
                 vm.iterationCount += localIterationCounter
             }
         } else if let eng, let image = try? eng.snapshot() {
             await MainActor.run {
-                guard let vm = weakViewModel else { return }
+                guard let vm = owner.model else { return }
                 if vm.playbackIndex == vm.glyphHistory.count, !vm.isPlayingBack {
                     vm.displayImage = image
                 }
@@ -1186,7 +1202,7 @@ fileprivate func runGlyphOptimizationLoop(weakViewModel: AppViewModel?) async {
     }
 
     await MainActor.run {
-        weakViewModel?.finishOptimizationLoop()
+        owner.model?.finishOptimizationLoop()
     }
 }
 
@@ -1467,7 +1483,7 @@ final class GlyphRenderEngine: @unchecked Sendable {
     }
 
     /// Updates per-cell residual error from the live canvas and increments stamp density for overlapped cells.
-    private func updateCellErrorsAndStampDensity(forCommittedRegion region: PixelRegion) {
+    private func updateCellErrorsAndStampDensity(forCommittedRegion region: PixelRegion, deferScoring: Bool = false) {
         let x0 = max(0, region.x / cellSize)
         let y0 = max(0, region.y / cellSize)
         let x1 = min(gridWidth - 1, (region.x + region.width - 1) / cellSize)
@@ -1475,6 +1491,8 @@ final class GlyphRenderEngine: @unchecked Sendable {
         for cy in y0...y1 {
             for cx in x0...x1 {
                 let i = cy * gridWidth + cx
+                cellStampDensity[i] += 1
+                if deferScoring { continue }
                 let pr = pixelRegionForCell(cx: cx, cy: cy)
                 guard pr.width > 0, pr.height > 0 else { continue }
                 cellError[i] = Float(ImageProcessing.regionEncodingLossAligned(
@@ -1485,7 +1503,6 @@ final class GlyphRenderEngine: @unchecked Sendable {
                     region: pr,
                     canvasBackground: canvasBackground
                 ))
-                cellStampDensity[i] += 1
             }
         }
     }
@@ -1960,19 +1977,19 @@ final class GlyphRenderEngine: @unchecked Sendable {
         cellStampDensity = [Float](repeating: 0, count: gridWidth * gridHeight)
         nextSequenceIndex = 0
 
-        refreshAllCellErrors()
-
         for op in operations {
             let best = op.makeCandidate()
             let region = op.region
             let primaryCell = cellIndex(px: region.x + region.width / 2, py: region.y + region.height / 2)
             ImageProcessing.drawGlyph(best, in: canvasContext)
-            updateCellErrorsAndStampDensity(forCommittedRegion: region)
+            updateCellErrorsAndStampDensity(forCommittedRegion: region, deferScoring: true)
             let qd = ImageProcessing.quantizedRotationDegrees(best.rotationRadians)
             let st = best.character.isEmpty ? "?" : best.character
             cellLastGlyph[primaryCell] = LastCellGlyph(stamp: st, fontSize: best.fontSize, rotationDegrees: qd)
             nextSequenceIndex += 1
         }
+        // Only the final canvas is scored during restoration.
+        refreshAllCellErrors()
     }
 
     func snapshot() throws -> CGImage {

@@ -259,14 +259,14 @@ nonisolated enum CaptionLayout {
 
 // MARK: - Per-frame compositing
 
-/// Caches one overlay image per caption line; called from AVFoundation's render threads.
+/// Keep just the current and adjacent line for out-of-order AVFoundation frame requests.
+/// An individual transparent 4K overlay can already occupy about 32 MB.
 nonisolated final class CaptionRenderer: @unchecked Sendable {
     let lines: [CaptionLine]
     /// Fill words with the (boosted) video underneath instead of white.
     let videoInk: Bool
     private let lock = NSLock()
-    private var cache: [Int: CIImage] = [:]
-    private var cacheSize: CGSize = .zero
+    private var recent: [(index: Int, size: CGSize, image: CIImage)] = []
 
     init(lines: [CaptionLine], videoInk: Bool = false) {
         self.lines = lines.sorted { $0.start < $1.start }
@@ -276,14 +276,15 @@ nonisolated final class CaptionRenderer: @unchecked Sendable {
     func overlay(at t: Double, size: CGSize) -> CIImage? {
         guard let i = CaptionLayout.activeIndex(in: lines, at: t) else { return nil }
         let image: CIImage? = lock.withLock {
-            if cacheSize != size {
-                cache = [:]
-                cacheSize = size
+            if let match = recent.firstIndex(where: { $0.index == i && $0.size == size }) {
+                if match != 0 { recent.swapAt(0, match) }
+                return recent[0].image
             }
-            if let hit = cache[i] { return hit }
+            if recent.count == 2 { recent.removeLast() }
             let placements = CaptionLayout.placements(text: lines[i].text, size: size, seed: UInt64(i))
-            let image = CaptionLayout.render(placements, size: size).map { CIImage(cgImage: $0) }
-            cache[i] = image
+            guard let bitmap = CaptionLayout.render(placements, size: size) else { return nil }
+            let image = CIImage(cgImage: bitmap)
+            recent.insert((i, size, image), at: 0)
             return image
         }
         let alpha = CaptionLayout.opacity(of: lines[i], at: t)

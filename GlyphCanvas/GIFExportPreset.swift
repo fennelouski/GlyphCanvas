@@ -22,7 +22,7 @@ enum GIFExportAspect: String, CaseIterable, Identifiable, Sendable, Codable, Has
     }
 
     /// Fixed width:height ratio, or `nil` to follow the source artwork's aspect ratio.
-    var ratio: (w: Int, h: Int)? {
+    nonisolated var ratio: (w: Int, h: Int)? {
         switch self {
         case .source: return nil
         case .portrait9x16: return (9, 16)

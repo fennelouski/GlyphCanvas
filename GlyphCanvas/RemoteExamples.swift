@@ -160,6 +160,15 @@ struct RemoteExampleCatalog {
     }
 
     static func image(for example: RemoteExample, thumbnail: Bool) async throws -> CGImage {
+        if let localURL = StarterPrint.localURL(for: example) {
+            return try await Task.detached(priority: .userInitiated) {
+                let data = try Data(contentsOf: localURL)
+                guard let image = ImageProcessing.decodeCGImage(data: data, maxDimension: thumbnail ? 384 : 512) else {
+                    throw URLImageImportError.notImageAndNotHTML
+                }
+                return image
+            }.value
+        }
         let thumbnailURL = thumbnail ? example.thumbnailURL : nil
         let byteLimit = thumbnailURL == nil ? URLImageImportService.maxDownloadBytes : 1024 * 1024
         let data = try await download(thumbnailURL ?? example.imageURL, byteLimit: byteLimit)

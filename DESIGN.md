@@ -33,14 +33,14 @@ Default palette contrast is 14.3:1 and 16.6:1 for primary ink on paper, 6.0:1 an
 
 | Type role | SwiftUI style | Application |
 | --- | --- | --- |
-| Display | Scaled 58 pt regular system serif | Welcome and import entry points |
+| Display | Scaled 42 pt regular system serif, 52 pt in wide windows | Welcome and import entry points |
 | Page heading | System serif Large Title | Gallery heading |
 | Section heading | System Headline | Tuning, stamps, timeline and other groups |
 | Control label | System Subheadline Medium or Body | Sliders, forms and actions |
 | Metadata | System Caption | Activity, glyph count and secondary detail |
 | Glyphs and numbers | Monospaced stamps, tabular numerals | Artwork, timing and measurements |
 
-Use system fonts and semibold SF Symbols. Let labels wrap, mirror interface direction for right-to-left locales, and keep the source image and glyph geometry in their original coordinate system. The original comparison print is generated locally in SwiftUI Canvas from one authored color field rendered as both filled shapes and glyph stamps. Imported and saved artwork supply all other visual texture.
+Use system fonts and semibold SF Symbols. Let labels wrap, mirror interface direction for right-to-left locales, and keep the source image and glyph geometry in their original coordinate system. The welcome comparison uses the first bundled photograph and the same glyph operations that open in Studio. Drag the divider to compare, or activate it to see the whole print.
 
 | Measure | Use |
 | --- | --- |
@@ -73,13 +73,13 @@ The dedicated preview occupies a region of the inner display. The outer display 
 | Component | Hierarchy and behavior |
 | --- | --- |
 | Navigation | Native tab, sidebar and toolbar placements adapt to the platform and usable edges. When iOS uses a vertical toolbar, the artwork starts near the top with back and editing actions on the side. Horizontal bars keep the inline Studio title. Keep the current route and artwork when the window changes size. |
-| Welcome and import | Lead with the interactive comparison print and the image picker. Offer URL import beside the picker. Crop and preview a replacement image before applying it to an active mosaic. |
+| Welcome and import | Lead with the interactive comparison and the image picker. Offer URL import beside the picker. Four thumbnails open editable examples offline. The Examples heading opens the full catalog. Show the photo faintly from the first live frame when the source overlay is enabled. |
 | Preview | Keep handles and controls within the usable pane. Show Zoom or Fit and Full Screen with named actions. Loading holds the preview's space. Exports use the full artwork bounds. |
 | Transport | Play or pause is the filled primary action. Stop, restart, image replacement and the glyph-rate multiplier are secondary. A symbol and short label distinguish encoding, playing, paused and stopped, with a separate glyph count. |
 | Tuning | Use a native labeled slider and a tabular value. Keep region size, encoding speed, glyph size and color fidelity together. Place reset and preset below the sliders. |
 | Disclosures | Stamps & encoding and Timeline & export reveal controls in place. Keep the open state through a resize. The timeline shortcut reveals and scrolls to its section in both Studio layouts. |
-| Home and artwork detail | Use fitted artwork tiles in a masonry grid that responds to width and text size. Group replay, comparison and artwork sizing with the piece they affect. Use native menus for artwork actions, sheets for export and destructive confirmation for deletion. |
-| Transitions and Captions | Keep the current preview stable near transport or timeline controls. In spacious windows give the media preview and editing controls distinct space, and stack them in narrow windows. This is the shared composition for future updates to these tools. |
+| Home and artwork detail | Show the latest piece once, with Continue editing beside it. Use the full row on compact screens. Keep replay and the menu on the artwork. Use sheets for export and destructive confirmation for deletion. |
+| Transitions and Captions | Show a playable three-second example before import. Keep the preview near transport or timeline controls. Give the preview and controls distinct space in wide windows and stack them in narrow windows. |
 | Feedback | Place a real progress indicator beside imports, rebuilds, saves and exports. Pair success or failure text with a symbol. Preserve the artwork on recoverable failure and make the relevant action reachable for retry. |
 
 The timeline duration sets the playback clock. The curve shapes how glyphs are added over that time. The glyph-rate multiplier scales the number added, and a replay holds its frame once all available glyphs have appeared.
@@ -115,3 +115,19 @@ Internal design reference, December 1, 2026. The boards use running-app captures
 | Regression tests | Compact floating preview, tuning and saving, and the iPad dedicated-preview tests passed after this layout update. The original layout pass ran 68 unit tests. |
 
 Before this pass, Studio switched to columns at 850 pt and used one scroll view for the entire editor. The Duo's narrower proposals could keep the stacked layout, and the preview could scroll away even with columns. Studio now has independent preview and editing regions. Physical Duo behavior, VoiceOver traversal, keyboard traversal and the other appearance palettes remain unobserved in this review.
+
+### First use and export review · December 30, 2026
+
+Reviewed the local changes over `9bd8b93` against app design principles 1.0.1. Codex implemented the changes and a second reviewer checked the welcome and gallery captures. The SHA-256 digest of the sorted app Swift and StarterPrints file checksums is `9321ecca325bc98bc29c601d5cd7469e2d1d4a210879183b9c0837f3cd539514`.
+
+These are native SwiftUI view captures from an isolated macOS 26.6.2 host using the Debug app module built with Xcode 27.3 (27C47). The host supplied window dimensions and a temporary library. It omitted the outer app window and tab bar. Captures in `/tmp/GlyphPolish/GlyphVisualReview/` use Print Studio at standard text size. The sample photo is the bundled lion. The video samples are drawn demonstrations.
+
+| Priority and issue | Change and observed result |
+| --- | --- |
+| P1 · Requiring a download to try an example | Studio opens the four examples locally. The comparison, picker and examples fit at 340 × 600 and 402 × 676 in light appearance and 900 × 495 in dark appearance. The 402 × 710 Arabic view mirrors the actions and preserves photo orientation. See `narrow.png`, `studio.png`, `wide.png` and `rtl.png`. |
+| P1 · Little visual feedback during the first seconds of a new import | The guide is visible with the first few glyphs in `fresh.png` at 390 × 695. The bundled example opens with an editable first pass in `live.png` at 402 × 712. Both use light appearance. |
+| P1 · Opaque GIF export replaced the canvas with white | Reopened the 512 × 341 PNG and the 24-frame GIF from the same operations. The face and dark background remain visible in both. |
+| P2 · Latest artwork appeared twice | The 402 × 712 light gallery shows a single saved print with replay, menu and Continue editing in `saved.png`. |
+| P2 · Two introductory video paragraphs | Playable examples replace both paragraphs. Checked `transitions.png` in light appearance and `captions.png` in dark appearance at 450 × 680. |
+
+The reviewed macOS layouts passed with limits. Touch, assistive technology, system pickers and spoken-video transcription still need live checks. This internal review makes no submission or release determination.

@@ -31,13 +31,24 @@ final class CaptionVideoSession {
     @ObservationIgnored private var transcribeTask: Task<Void, Never>?
 
     func load(_ item: PhotosPickerItem) async {
+        guard !loading, exportProgress == nil else { return }
         loading = true
         defer { loading = false }
         do {
-            guard let movie = try await item.loadTransferable(type: PickedMovie.self) else { return }
-            let source = try await TransitionSource.load(movie.url)
+            let source = try await PickedMovie.source(from: item)
+            guard source.audio != nil else {
+                try? FileManager.default.removeItem(at: source.url)
+                errorMessage = String(localized: "That video has no audio to caption.")
+                return
+            }
+            // Show the new movie immediately, including while permission is pending
+            // and if transcription produces no lines. Start each replacement at zero.
+            player.pause()
+            player.replaceCurrentItem(with: AVPlayerItem(asset: source.asset))
+            if let previous = self.source { try? FileManager.default.removeItem(at: previous.url) }
             self.source = source
             lines = []
+            refreshTask?.cancel()
             transcribe()
         } catch {
             errorMessage = error.localizedDescription
@@ -52,7 +63,8 @@ final class CaptionVideoSession {
             do {
                 let lines = try await CaptionTranscriber.transcribe(source) { p in
                     Task { @MainActor in
-                        if self?.transcribeProgress != nil { self?.transcribeProgress = p }
+                        guard self?.source?.url == source.url, self?.transcribeProgress != nil else { return }
+                        self?.transcribeProgress = p
                     }
                 }
                 guard let self, !Task.isCancelled else { return }
@@ -78,18 +90,20 @@ final class CaptionVideoSession {
                 let item = AVPlayerItem(asset: source.asset)
                 item.videoComposition = composition
                 let resumeAt = self.player.currentTime()
-                let wasPlaying = self.player.timeControlStatus == .playing
+                let wasPlaying = self.player.rate > 0
                 self.player.replaceCurrentItem(with: item)
-                await self.player.seek(to: resumeAt, toleranceBefore: .zero, toleranceAfter: .zero)
-                if wasPlaying { self.player.play() }
+                let didSeek = await self.player.seek(to: resumeAt.isNumeric ? resumeAt : .zero,
+                                                     toleranceBefore: .zero, toleranceAfter: .zero)
+                if didSeek, wasPlaying, !Task.isCancelled, self.exportProgress == nil { self.player.play() }
             } catch {
+                guard !Task.isCancelled else { return }
                 self.errorMessage = error.localizedDescription
             }
         }
     }
 
     func export() async {
-        guard let source else { return }
+        guard let source, !loading, exportProgress == nil, transcribeProgress == nil, !lines.isEmpty else { return }
         player.pause()
         exportProgress = 0
         defer { exportProgress = nil }
@@ -100,12 +114,15 @@ final class CaptionVideoSession {
             }
             exported = ExportedVideo(url: url)
         } catch {
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
         }
     }
 
-    func seek(to seconds: Double) {
-        player.seek(to: TransitionComposer.cm(seconds), toleranceBefore: .zero, toleranceAfter: .zero)
+    func seek(to line: CaptionLine) {
+        // At the exact timestamp the caption is still transparent.
+        let time = min(line.start + CaptionLayout.fade, (line.start + line.end) / 2)
+        player.seek(to: TransitionComposer.cm(time), toleranceBefore: .zero, toleranceAfter: .zero)
     }
 }
 
@@ -118,11 +135,12 @@ struct CaptionVideoView: View {
         NavigationStack {
             Group {
                 if session.source != nil {
-                    editor
+                    editor.disabled(session.exportProgress != nil)
                 } else {
                     picker
                 }
             }
+            .background(theme.screenBackground.ignoresSafeArea())
             .navigationTitle("Captions")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -131,8 +149,10 @@ struct CaptionVideoView: View {
         }
         .onChange(of: pick) { _, item in
             guard let item else { return }
+            pick = nil
             Task { await session.load(item) }
         }
+        .onDisappear { session.player.pause() }
         .sheet(item: $session.exported) { video in
             ExportedVideoSheet(video: video, title: "Your captioned video")
         }
@@ -147,39 +167,16 @@ struct CaptionVideoView: View {
     }
 
     private var picker: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Text("Pick a video with someone talking. What they say becomes a pile of words along the bottom of the frame, changing line by line, so the captions are part of the video.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                PhotosPicker(selection: $pick, matching: .videos, preferredItemEncoding: .current) {
-                    HStack(spacing: 14) {
-                        Image(systemName: "captions.bubble.fill")
-                            .font(.title)
-                            .foregroundStyle(theme.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Video").font(.headline)
-                            Text("Choose from Photos")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if session.loading { ProgressView() }
-                    }
-                    .padding(18)
-                    .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(20)
-            .frame(maxWidth: 520)
-            .frame(maxWidth: .infinity)
+        VideoWelcome(mode: .captions, title: "Your captioned video") {
+            VideoSourceButton(title: "Choose from Photos", symbol: "video.badge.plus",
+                              selection: $pick, loading: session.loading)
+                .disabled(session.loading)
+                .accessibilityIdentifier("captions.chooseVideo")
         }
     }
 
     private var editor: some View {
-        VStack(spacing: 10) {
+        VideoEditorLayout {
             VideoPlayer(player: session.player)
                 .aspectRatio(session.source.map { $0.displaySize.width / max(1, $0.displaySize.height) } ?? 16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -195,47 +192,59 @@ struct CaptionVideoView: View {
                             .padding(24)
                     }
                 }
-            Toggle("Colour words from the video", isOn: $session.videoInk)
-                .padding(.horizontal, 16)
-            List($session.lines) { $line in
-                HStack(alignment: .firstTextBaseline) {
-                    Button(VideoTransitionView.time(line.start)) { session.seek(to: line.start) }
-                        .font(.caption.monospacedDigit())
+        } controls: {
+            List {
+                Toggle("Colour words from the video", isOn: $session.videoInk)
+                    .listRowBackground(theme.cardSurface)
+                ForEach($session.lines) { $line in
+                    HStack(alignment: .firstTextBaseline) {
+                        Button { session.seek(to: line) } label: {
+                            Text(verbatim: VideoTransitionView.time(line.start))
+                                .font(.caption.monospacedDigit())
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Jump to this line")
-                    TextField("Caption", text: $line.text, axis: .vertical)
+                        .accessibilityValue(Text(verbatim: VideoTransitionView.time(line.start)))
+                        TextField("Caption", text: $line.text, axis: .vertical)
+                    }
+                    .listRowBackground(theme.cardSurface)
+                }
+                if session.lines.isEmpty, session.transcribeProgress == nil {
+                    VStack(spacing: 8) {
+                        Text("No captions yet.").foregroundStyle(GalleryTheme.bodyMuted)
+                        Button("Try again", systemImage: "arrow.clockwise") { session.transcribe() }
+                            .buttonStyle(GlyphButtonStyle(surface: .tinted))
+                            .disabled(session.loading)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
                 }
             }
             .listStyle(.plain)
-            .frame(maxHeight: 260)
-            .overlay {
-                if session.lines.isEmpty, session.transcribeProgress == nil {
-                    Text("No captions yet.").foregroundStyle(.secondary)
-                }
-            }
+            .scrollContentBackground(.hidden)
+            #if os(iOS)
+            .scrollDismissesKeyboard(.interactively)
+            #endif
         }
-        .padding(.vertical, 8)
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if session.source != nil {
             ToolbarItem(placement: .navigation) {
-                PhotosPicker(selection: $pick, matching: .videos, preferredItemEncoding: .current) {
-                    Label("Replace video", systemImage: "film")
+                if session.loading {
+                    ProgressView()
+                } else {
+                    PhotosPicker(selection: $pick, matching: .videos, preferredItemEncoding: .current) {
+                        Label("Replace video", systemImage: "film")
+                    }
+                    .disabled(session.exportProgress != nil)
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                if let p = session.exportProgress {
-                    ProgressView(value: p)
-                        .frame(width: 80)
-                        .accessibilityLabel("Exporting")
-                } else {
-                    Button("Export", systemImage: "square.and.arrow.up") {
-                        Task { await session.export() }
-                    }
-                    .disabled(session.transcribeProgress != nil || session.lines.isEmpty)
-                }
+                VideoExportButton(progress: session.exportProgress, export: session.export)
+                    .disabled(session.loading || session.transcribeProgress != nil || session.lines.isEmpty)
             }
         }
     }

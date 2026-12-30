@@ -23,6 +23,7 @@ final class ArtworkLibrary: ObservableObject {
     @Published private(set) var folders: [ArtworkFolder] = []
     private var imageRevisions: [UUID: UUID] = [:]
     private var reloadRevision = UUID()
+    private var hasLoadedIndex = false
 
     private let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -41,11 +42,7 @@ final class ArtworkLibrary: ObservableObject {
 
     init(rootURL: URL? = nil) {
         self.rootURL = rootURL ?? Self.artworksRootURL
-        do {
-            try reloadFromDisk()
-        } catch {
-            entries = []
-        }
+        try? reloadFromDisk()
     }
 
     private static var artworksRootURL: URL {
@@ -90,12 +87,13 @@ final class ArtworkLibrary: ObservableObject {
     func reloadFromDisk() throws {
         try FileManager.default.createDirectory(at: rootURL, withIntermediateDirectories: true)
         let loaded: ArtworkIndexFile
-        if FileManager.default.fileExists(atPath: indexURL.path) {
+        do {
             let data = try Data(contentsOf: indexURL)
             loaded = try decoder.decode(ArtworkIndexFile.self, from: data)
-        } else {
+        } catch let error as NSError where error.domain == NSCocoaErrorDomain && error.code == NSFileReadNoSuchFileError {
             loaded = ArtworkIndexFile(entries: [])
         }
+        hasLoadedIndex = true
         imageRevisions.removeAll()
         reloadRevision = UUID()
         folders = loaded.folders ?? []
@@ -128,6 +126,8 @@ final class ArtworkLibrary: ObservableObject {
         bumpCreatedAt: Bool = false,
         titlePrefix: String? = nil
     ) throws -> UUID {
+        // An unreadable gallery at launch must never be overwritten with an empty index.
+        if !hasLoadedIndex { try reloadFromDisk() }
         try FileManager.default.createDirectory(at: rootURL, withIntermediateDirectories: true)
 
         let w = source.width
@@ -137,14 +137,8 @@ final class ArtworkLibrary: ObservableObject {
         }
 
         let id = existingArtworkID ?? UUID()
-        let manifestFileURL = manifestURL(for: id)
-        let existingManifest: ArtworkManifest? = {
-            guard FileManager.default.fileExists(atPath: manifestFileURL.path),
-                  let data = try? Data(contentsOf: manifestFileURL),
-                  let m = try? decoder.decode(ArtworkManifest.self, from: data),
-                  m.id == id else { return nil }
-            return m
-        }()
+        let dir = directoryURL(for: id)
+        let existingManifest = FileManager.default.fileExists(atPath: dir.path) ? try loadManifest(id: id) : nil
         let createdAt: Date
         if bumpCreatedAt {
             createdAt = Date()
@@ -164,20 +158,6 @@ final class ArtworkLibrary: ObservableObject {
             operations: operations,
             titlePrefix: mergedTitlePrefix
         )
-        let dir = directoryURL(for: id)
-        let fileManager = FileManager.default
-        let staging = rootURL.appendingPathComponent(".save-\(UUID().uuidString)", isDirectory: true)
-        try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
-        var discardStaging = true
-        defer { if discardStaging { try? fileManager.removeItem(at: staging) } }
-
-        try encoder.encode(manifest).write(to: staging.appendingPathComponent(Self.manifestFilename))
-        let thumbImage = try ImageProcessing.downscaledImage(preview, maxDimension: Self.thumbnailMaxDimension)
-        for (image, filename) in [(source, Self.sourcePNG), (preview, Self.previewPNG), (thumbImage, Self.thumbPNG)] {
-            guard let data = PNGExport.data(from: image) else { throw ArtworkLibraryError.encodeFailure }
-            try data.write(to: staging.appendingPathComponent(filename))
-        }
-
         var next = entries.filter { $0.id != id }
         var row = ArtworkIndexEntry(from: manifest)
         if let previous = entries.first(where: { $0.id == id }) {
@@ -188,30 +168,53 @@ final class ArtworkLibrary: ObservableObject {
         }
         next.append(row)
         let sorted = Self.sortedGalleryEntries(next)
-        let replacesExisting = fileManager.fileExists(atPath: dir.path)
-        if replacesExisting {
-            try Self.swapArtworkDirectories(dir, staging)
-        } else {
-            try fileManager.moveItem(at: staging, to: dir)
-        }
-        do {
-            try persistIndex(sorted)
-        } catch {
-            if replacesExisting {
-                discardStaging = false
-                try Self.swapArtworkDirectories(dir, staging)
-                discardStaging = true
-            } else {
-                try fileManager.removeItem(at: dir)
+        try commitArchiveChange(at: dir, entries: sorted) { staging in
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
+            try encoder.encode(manifest).write(to: staging.appendingPathComponent(Self.manifestFilename))
+            let thumbImage = try ImageProcessing.downscaledImage(preview, maxDimension: Self.thumbnailMaxDimension)
+            for (image, filename) in [(source, Self.sourcePNG), (preview, Self.previewPNG), (thumbImage, Self.thumbPNG)] {
+                guard let data = PNGExport.data(from: image) else { throw ArtworkLibraryError.encodeFailure }
+                try data.write(to: staging.appendingPathComponent(filename))
             }
-            throw error
         }
         imageRevisions[id] = UUID()
         entries = sorted
         return id
     }
 
-    private static func swapArtworkDirectories(_ first: URL, _ second: URL) throws {
+    /// Stage a whole artwork or just its manifest. Keep the old item until the index write succeeds.
+    private func commitArchiveChange(
+        at destination: URL,
+        entries updated: [ArtworkIndexEntry],
+        stage: (URL) throws -> Void
+    ) throws {
+        let fileManager = FileManager.default
+        let staging = rootURL.appendingPathComponent(".save-\(UUID().uuidString)", isDirectory: destination.hasDirectoryPath)
+        var discardStaging = true
+        defer { if discardStaging { try? fileManager.removeItem(at: staging) } }
+        try stage(staging)
+        let replacesExisting = fileManager.fileExists(atPath: destination.path)
+        if replacesExisting {
+            try Self.swapItems(destination, staging)
+        } else {
+            try fileManager.moveItem(at: staging, to: destination)
+        }
+        do {
+            try persistIndex(updated)
+        } catch {
+            if replacesExisting {
+                // If even rollback fails, leave the previous copy in staging for recovery.
+                discardStaging = false
+                try Self.swapItems(destination, staging)
+                discardStaging = true
+            } else {
+                try fileManager.removeItem(at: destination)
+            }
+            throw error
+        }
+    }
+
+    private static func swapItems(_ first: URL, _ second: URL) throws {
         let result = first.withUnsafeFileSystemRepresentation { firstPath in
             second.withUnsafeFileSystemRepresentation { secondPath in
                 renameatx_np(AT_FDCWD, firstPath, AT_FDCWD, secondPath, UInt32(RENAME_SWAP))
@@ -257,18 +260,15 @@ final class ArtworkLibrary: ObservableObject {
 
     /// Updates the human title prefix (e.g. after async reverse geocoding) and refreshes the gallery index.
     func updateTitlePrefix(id: UUID, titlePrefix: String) throws {
+        guard let idx = entries.firstIndex(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }
         var manifest = try loadManifest(id: id)
         manifest.titlePrefix = titlePrefix
-        let manifestData = try encoder.encode(manifest)
-        try manifestData.write(to: manifestURL(for: id), options: [.atomic])
         var next = entries
-        guard let idx = next.firstIndex(where: { $0.id == id }) else {
-            try reloadFromDisk()
-            return
-        }
         next[idx].titlePrefix = titlePrefix
-        entries = Self.sortedGalleryEntries(next)
-        try persistIndex()
+        try commitArchiveChange(at: manifestURL(for: id), entries: next) { staging in
+            try encoder.encode(manifest).write(to: staging)
+        }
+        entries = next
     }
 
     func loadSourceImage(id: UUID) throws -> CGImage {

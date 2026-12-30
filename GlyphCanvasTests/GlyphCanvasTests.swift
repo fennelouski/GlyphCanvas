@@ -964,6 +964,35 @@ struct GlyphCanvasTests {
         #expect(custom.coverage(at: 0.35) != eased.curve.coverage(at: 0.35))
     }
 
+    @Test @MainActor func gifHonorsTheCanvasAndTransparency() async throws {
+        let manifest = ArtworkManifest(canvasWidth: 96, canvasHeight: 96, operations: [Self.makeTestGlyphOperation(sequenceIndex: 0)])
+        var config = GIFExportConfig.default()
+        config.resolution = 96
+        config.frameCount = 6
+        let ink = RGBAColor(r: 48, g: 16, b: 80, a: 255)
+        // Compare the two rendered images in the same color space. Core Graphics
+        // converts ink components when drawing into the device bitmap.
+        let empty = ArtworkManifest(canvasWidth: 96, canvasHeight: 96, operations: [])
+        let still = try ArtworkExporter.renderImage(manifest: empty, resolution: .original, background: ink)
+        let expected = try ImageProcessing.makePixelBuffer(from: still)
+        for transparent in [false, true] {
+            config.transparentBackground = transparent
+            let frames = try await GIFExporter.renderFrames(manifest: manifest, config: config, background: ink)
+            let bytes = try #require(GIFExporter.encodeGIF(frames: frames, fps: config.fps,
+                                                           transparent: transparent, capBytes: config.fileSizeCapBytes))
+            let source = try #require(CGImageSourceCreateWithData(bytes as CFData, nil))
+            #expect(CGImageSourceGetCount(source) == config.frameCount)
+            let first = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+            let buffer = try ImageProcessing.makePixelBuffer(from: first)
+            #expect(buffer.data[3] == (transparent ? 0 : 255))
+            if !transparent {
+                for channel in 0..<3 {
+                    #expect(abs(Int(buffer.data[channel]) - Int(expected.data[channel])) < 5)
+                }
+            }
+        }
+    }
+
     @Test func photoBlendStartsLateAndStillFinishesOnShortReplays() {
         #expect(MosaicPhotoBlend.opacity(elapsed: 7) == 0)
         #expect(MosaicPhotoBlend.opacity(elapsed: 7.7) > 0)
@@ -1264,6 +1293,52 @@ struct GlyphCanvasTests {
         model.startArtworkPlayback(restart: false)
         #expect(model.isPlayingBack)
         #expect(model.playbackIndex == 0)
+    }
+
+    @Test @MainActor func continuingFromAScrubbedFrameStartsANewRecording() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = ArtworkLibrary(rootURL: root)
+        let source = Self.solidTestCGImage(width: 64, height: 48)
+        let operations = (0..<10).map(Self.makeTestGlyphOperation)
+        let id = try library.saveArtwork(source: source, preview: source, operations: operations)
+        let model = AppViewModel()
+        model.galleryLibrary = library
+        await model.restoreArtwork(id: id, library: library)
+        model.setTimelinePlaybackIndex(4)
+        await model.continueGenerationFromCurrentFrame()
+
+        #expect(model.isRunning)
+        #expect(!model.isReviewingTimeline)
+        await model.pause()
+        #expect(model.glyphHistory.starts(with: operations.prefix(4)))
+        #expect(model.activeArtworkID != id)
+        #expect(library.entries.count == 2)
+        #expect(try library.loadManifest(id: id).operations == operations)
+    }
+
+    @Test @MainActor func photoGuideIsImmediateInStudioAndDelayedOnReplay() async throws {
+        let model = AppViewModel()
+        await model.loadImage(try Self.makeGradientImage(side: 96))
+        #expect(model.sourceBlendOpacity == MosaicPhotoBlend.strength)
+        try await Self.waitUntil { model.glyphCount > 0 }
+        await model.pause()
+        model.setTimelinePlaybackIndex(0)
+        #expect(model.sourceBlendOpacity == 0)
+        model.setTimelinePlaybackIndex(model.glyphHistory.count)
+        #expect(model.sourceBlendOpacity == MosaicPhotoBlend.strength)
+    }
+
+    @Test @MainActor func closingAnEditorReleasesItsEncoder() async throws {
+        weak var closedEditor: AppViewModel?
+        do {
+            let model = AppViewModel()
+            closedEditor = model
+            await model.loadImage(try Self.makeGradientImage(side: 96))
+            try await Self.waitUntil { model.glyphCount > 0 }
+        }
+        try await Self.waitUntil { closedEditor == nil }
+        #expect(closedEditor == nil)
     }
 
     @Test @MainActor func studioDoesNotAutomaticallyRestoreADeletedGalleryItem() async throws {

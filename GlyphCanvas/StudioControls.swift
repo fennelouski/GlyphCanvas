@@ -81,7 +81,7 @@ struct GlyphDisclosure<Content: View>: View {
 }
 
 struct StudioTransportLayout: Layout {
-    var spacing: CGFloat = 12
+    var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let controls = subviews[0].sizeThatFits(.unspecified)

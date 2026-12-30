@@ -16,10 +16,10 @@
 
 ## Archive reliability
 
-- [ ] Preserve the last complete Gallery archive if a save fails midway through writing its manifest, images, or index. Add a regression test that injects a partial write failure and verifies that the saved artwork still opens.
+- [x] Preserve the last complete Gallery archive on a failed save. Regression tests cover index write failure, reopening the saved artwork, unreadable indexes and newer document versions.
 
 ## Localization
 
 - [ ] Review the new in-app strings across supported locales and check for clipping with longer labels. Check the final localized marketing copy and rendered assets against the app marketing copy rule before publishing.
 
-The integrated build passed 54 macOS tests, compiled the iOS Simulator test targets, and built for visionOS.
+The December 30, 2026 Debug build passed 89 macOS tests, compiled the iOS Simulator test targets and built for the visionOS Simulator. The localization audit passed for all 61 locales. The macOS export check reopened a 512 × 341 PNG and a 24-frame GIF from the same bundled example. Device checks above remain open.

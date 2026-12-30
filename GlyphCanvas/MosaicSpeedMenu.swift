@@ -22,6 +22,7 @@ struct MosaicSpeedMenu: View {
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .fixedSize()
+                .frame(minWidth: 20)
         }
         .buttonStyle(GlyphButtonStyle(surface: .tinted))
         .accessibilityLabel("Playback glyphs/s")

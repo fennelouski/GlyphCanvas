@@ -4,13 +4,14 @@ GlyphCanvas is a SwiftUI app for turning source images into evolving glyph-based
 
 ## Features
 
-- Import images from files or URLs
-- Open curated examples with their own rendering presets
+- Import photos from the photo library, files or URLs
+- Compare a photo with its glyph print and try four examples offline
 - Evolve artwork using glyph-based optimization
 - Tune generation controls (speed, region size, candidate count, fidelity)
 - Scrub and play back glyph timeline history
 - Save and manage artworks in the built-in Gallery
-- Export rendered results and related assets
+- Export a PNG or animated GIF from Studio or the Gallery
+- Create glyph transitions between clips or turn speech into video captions
 
 ## Project Structure
 
@@ -41,6 +42,8 @@ HTML pages open `GlyphCanvasWebImagePagePicker`, a thin wrapper around `WebImage
 **UI tests:** Query WebImagePicker controls by accessibility label (e.g. `Cancel`, `Done`, `Load page` in English) or by identifier where exposed (`webimage.imageMetadataSearch`, etc.). See `GlyphCanvasUITests/WebImagePickerUIQueries.swift`. Do not match on visible toolbar text.
 
 ### Updating the Studio examples
+
+The four photos in `GlyphCanvas/StarterPrints/` open directly from the welcome screen. Their titles and presets come from the bundled subset of the website catalog in `StarterPrints.json`. Keep each local photo identical to the catalog image at that versioned URL. Studio uses the first picture for the comparison and generates an editable first pass for each example with the default stamp set. Run `StarterPrintTests` when changing this selection.
 
 The app reads the live catalog when someone opens **Studio → Examples**. It draws up to 8, 12, or 40 distinct photos for the available Studio space and keeps that selection in place until the picker closes. On the first visit in each app locale, the matching featured photo leads the selection. The app records the visit when it displays the featured thumbnail or imports the full photo. [Live example catalog](https://glyphcanvas.nathanfennel.com/examples/manifest.json)
 

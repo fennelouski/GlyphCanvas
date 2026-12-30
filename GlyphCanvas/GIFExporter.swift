@@ -44,6 +44,7 @@ enum GIFExporter {
     static func renderFrames(
         manifest: ArtworkManifest,
         config: GIFExportConfig,
+        background: RGBAColor? = nil,
         progress: (@Sendable (Int, Int) -> Void)? = nil
     ) async throws -> [CGImage] {
         let geo = GIFExportConstraintSolver.renderGeometry(config: config, manifest: manifest)
@@ -66,7 +67,7 @@ enum GIFExporter {
         let store = GlyphHistoryStore()
         let bg: RGBAColor = config.transparentBackground
             ? RGBAColor(r: 0, g: 0, b: 0, a: 0)
-            : RGBAColor(r: 255, g: 255, b: 255, a: 255)
+            : background ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
         try await store.importOperations(ops, width: tw, height: th, canvasBackground: bg)
 
         var images: [CGImage] = []
@@ -104,7 +105,10 @@ enum GIFExporter {
 
     nonisolated private static func downsampleEveryOther(_ frames: [CGImage]) -> [CGImage] {
         guard frames.count > 1 else { return frames }
-        return stride(from: 0, to: frames.count, by: 2).map { frames[$0] }
+        // An even number of frames would otherwise drop the finished artwork.
+        let count = (frames.count + 1) / 2
+        if count == 1 { return [frames[frames.count - 1]] }
+        return sampleIndices(totalOps: frames.count - 1, frameCount: count, endPercent: 1).map { frames[$0] }
     }
 
     nonisolated private static func encodeGIFSubset(_ frames: [CGImage], totalDuration: Double) -> Data? {

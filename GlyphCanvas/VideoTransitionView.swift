@@ -23,11 +23,12 @@ struct VideoTransitionView: View {
         NavigationStack {
             Group {
                 if session.edit != nil {
-                    editor
+                    editor.disabled(session.exportProgress != nil)
                 } else {
                     picker
                 }
             }
+            .background(theme.screenBackground.ignoresSafeArea())
             .navigationTitle("Transitions")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -36,12 +37,15 @@ struct VideoTransitionView: View {
         }
         .onChange(of: pick1) { _, item in
             guard let item else { return }
+            pick1 = nil
             Task { await session.load(item, slot: 1) }
         }
         .onChange(of: pick2) { _, item in
             guard let item else { return }
+            pick2 = nil
             Task { await session.load(item, slot: 2) }
         }
+        .onDisappear { session.player.pause() }
         .onChange(of: storedStyle) { _, _ in session.rebuildPreview() }
         .sheet(item: $session.exported) { video in
             ExportedVideoSheet(video: video)
@@ -59,66 +63,47 @@ struct VideoTransitionView: View {
     // MARK: Empty state
 
     private var picker: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Text("Pick a background clip and an incoming clip. The incoming clip's first frame builds itself out of glyphs on top of the background, then starts playing.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                clipCard(slot: 1, title: "Background clip", systemImage: "1.circle.fill", loaded: session.clip1 != nil, selection: $pick1)
-                clipCard(slot: 2, title: "Incoming clip", systemImage: "2.circle.fill", loaded: session.clip2 != nil, selection: $pick2)
+        VideoWelcome(mode: .transition, title: "Glyph transition") {
+            VStack(spacing: 10) {
+                VideoSourceButton(title: "Background clip", symbol: "1.circle", selection: $pick1,
+                                  loading: session.loadingClip == 1, loaded: session.clip1 != nil,
+                                  prominent: session.clip1 == nil, thumbnail: session.media1?.thumbnails.first)
+                    .accessibilityIdentifier("transitions.background")
+                VideoSourceButton(title: "Incoming clip", symbol: "2.circle", selection: $pick2,
+                                  loading: session.loadingClip == 2, loaded: session.clip2 != nil,
+                                  prominent: session.clip1 != nil, thumbnail: session.media2?.thumbnails.first)
+                    .accessibilityIdentifier("transitions.incoming")
             }
-            .padding(20)
-            .frame(maxWidth: 520)
-            .frame(maxWidth: .infinity)
+            .disabled(session.loadingClip != nil)
         }
-    }
-
-    private func clipCard(slot: Int, title: LocalizedStringKey, systemImage: String, loaded: Bool, selection: Binding<PhotosPickerItem?>) -> some View {
-        PhotosPicker(selection: selection, matching: .videos, preferredItemEncoding: .current) {
-            HStack(spacing: 14) {
-                Image(systemName: loaded ? "checkmark.circle.fill" : systemImage)
-                    .font(.title)
-                    .foregroundStyle(loaded ? .green : theme.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline)
-                    Text(loaded ? "Ready, tap to replace" : "Choose from Photos")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if session.loadingClip == slot { ProgressView() }
-            }
-            .padding(18)
-            .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: Editor
 
     private var editor: some View {
-        VStack(spacing: 10) {
+        VideoEditorLayout {
             preview
-            transport
-            if let editBinding {
-                TransitionTimelineView(
-                    edit: editBinding,
-                    currentTime: session.currentTime,
-                    media1: session.media1,
-                    media2: session.media2,
-                    styleIcon: style.systemImage,
-                    onScrub: { session.scrub(to: $0) },
-                    onScrubbingChanged: { session.isScrubbing = $0 }
-                )
-                ScrollView {
-                    TransitionInspector(edit: editBinding, planProgress: session.planProgress)
-                        .padding(.horizontal, 16)
+        } controls: {
+            ScrollView {
+                VStack(spacing: 16) {
+                    transport
+                    if let editBinding {
+                        TransitionTimelineView(
+                            edit: editBinding,
+                            currentTime: session.currentTime,
+                            media1: session.media1,
+                            media2: session.media2,
+                            styleIcon: style.systemImage,
+                            onScrub: { session.scrub(to: $0) },
+                            onScrubbingChanged: { session.isScrubbing = $0 }
+                        )
+                        TransitionInspector(edit: editBinding)
+                            .padding(.horizontal, 16)
+                    }
                 }
-                .frame(maxHeight: 260)
             }
+            .glyphScrollEdges()
         }
-        .padding(.vertical, 8)
     }
 
     private var editBinding: Binding<TransitionEdit>? {
@@ -143,6 +128,10 @@ struct VideoTransitionView: View {
                         .padding(.vertical, 6)
                         .background(.ultraThinMaterial, in: Capsule())
                         .padding(24)
+                } else if session.planFailed {
+                    Button("Try again", systemImage: "arrow.clockwise") { session.startPlanning() }
+                        .buttonStyle(GlyphButtonStyle(surface: .artwork))
+                        .padding(24)
                 }
             }
     }
@@ -153,9 +142,9 @@ struct VideoTransitionView: View {
                 session.togglePlay()
             } label: {
                 Image(systemName: session.isPlaying ? "pause.fill" : "play.fill")
-                    .frame(width: 22, height: 22)
+                    .frame(width: 22)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(GlyphButtonStyle(surface: .filled))
             .keyboardShortcut(.space, modifiers: [])
             .accessibilityLabel(session.isPlaying ? "Pause" : "Play")
 
@@ -177,24 +166,64 @@ struct VideoTransitionView: View {
     private var toolbar: some ToolbarContent {
         if session.edit != nil {
             ToolbarItem(placement: .navigation) {
-                Menu {
-                    PhotosPicker("Replace background clip", selection: $pick1, matching: .videos, preferredItemEncoding: .current)
-                    PhotosPicker("Replace incoming clip", selection: $pick2, matching: .videos, preferredItemEncoding: .current)
-                } label: {
-                    Label("Clips", systemImage: "film")
+                if session.loadingClip != nil {
+                    ProgressView()
+                } else {
+                    Menu {
+                        PhotosPicker("Replace background clip", selection: $pick1, matching: .videos, preferredItemEncoding: .current)
+                        PhotosPicker("Replace incoming clip", selection: $pick2, matching: .videos, preferredItemEncoding: .current)
+                    } label: {
+                        Label("Clips", systemImage: "film")
+                    }
+                    .disabled(session.exportProgress != nil)
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                if let p = session.exportProgress {
-                    ProgressView(value: p)
-                        .frame(width: 80)
-                        .accessibilityLabel("Exporting")
-                } else {
-                    Button("Export", systemImage: "square.and.arrow.up") {
-                        Task { await session.export() }
-                    }
-                    .disabled(session.planProgress != nil)
-                }
+                VideoExportButton(progress: session.exportProgress, export: session.export)
+                    .disabled(session.loadingClip != nil || session.planProgress != nil || session.planFailed)
+            }
+        }
+    }
+}
+
+/// Keep the player visible while the timeline or caption list scrolls independently.
+struct VideoEditorLayout<Preview: View, Controls: View>: View {
+    @ViewBuilder let preview: Preview
+    @ViewBuilder let controls: Controls
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let split = size.width >= 600 && size.width > size.height
+            let layout = split ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 12))
+            layout {
+                preview
+                controls.frame(width: split ? min(500, size.width * 0.5) : nil,
+                               height: split ? nil : min(490, size.height * 0.58))
+            }
+        }
+        .padding(.vertical, 8)
+    }
+}
+
+struct VideoExportButton: View {
+    let progress: Double?
+    let export: () async -> Void
+    @State private var task: Task<Void, Never>?
+
+    var body: some View {
+        if let progress {
+            HStack(spacing: 8) {
+                ProgressView(value: progress)
+                    .frame(width: 64)
+                    .accessibilityLabel("Exporting")
+                Button("Cancel", systemImage: "xmark.circle") { task?.cancel() }
+                    .labelStyle(.iconOnly)
+                    .help("Cancel")
+            }
+        } else {
+            Button("Export", systemImage: "square.and.arrow.up") {
+                task = Task { await export() }
             }
         }
     }
@@ -204,27 +233,32 @@ struct VideoTransitionView: View {
 
 private struct TransitionInspector: View {
     @Binding var edit: TransitionEdit
-    let planProgress: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             row("Glyph coverage", value: "\(Int(edit.coverage * 100))%") {
                 Slider(value: $edit.coverage, in: 0.3...1)
+                    .accessibilityLabel("Glyph coverage")
+                    .accessibilityValue(edit.coverage.formatted(.percent.precision(.fractionLength(0))))
             }
             volumeRow("Background volume", volume: $edit.clip1Volume)
             volumeRow("Incoming volume", volume: $edit.clip2Volume)
             row("Audio crossfade", value: Measurement(value: edit.audioFade, unit: UnitDuration.seconds)
                 .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))) {
                 Slider(value: $edit.audioFade, in: 0...3, step: 0.1)
+                    .accessibilityLabel("Audio crossfade")
+                    .accessibilityValue(Measurement(value: edit.audioFade, unit: UnitDuration.seconds).formatted())
             }
             if edit.clip1AudioTail < edit.audioFade - 0.05 {
                 Text("The background clip ends \(edit.clip1AudioTail, specifier: "%.1f")s after the cut, so its audio fades out early. Trim it to start earlier, or move the cut back, for a longer crossfade.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Text("Drag the white handles to trim. Long-press the incoming clip and drag to move the cut. Pinch the timeline to zoom.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            DisclosureGroup("Timeline") {
+                Text("Drag the white handles to trim. Long-press the incoming clip and drag to move the cut. Pinch the timeline to zoom.")
+                    .font(.callout)
+                    .foregroundStyle(GalleryTheme.bodyMuted)
+            }
         }
     }
 
@@ -246,11 +280,13 @@ private struct TransitionInspector: View {
                     volume.wrappedValue = volume.wrappedValue > 0 ? 0 : 1
                 } label: {
                     Image(systemName: volume.wrappedValue > 0 ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                        .frame(width: 22)
+                        .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(volume.wrappedValue > 0 ? "Mute" : "Unmute")
                 Slider(value: volume, in: 0...2)
+                    .accessibilityLabel(Text(title))
+                    .accessibilityValue(volume.wrappedValue.formatted(.percent.precision(.fractionLength(0))))
             }
         }
     }

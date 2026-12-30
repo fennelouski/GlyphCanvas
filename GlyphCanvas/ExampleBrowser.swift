@@ -86,41 +86,54 @@ struct ExampleBrowser: View {
         }
     }
 
-    @ViewBuilder
     private var content: some View {
-        switch catalog {
-        case .loading:
-            ProgressView()
-                .accessibilityLabel("Examples")
-        case .loaded(let examples, _) where examples.isEmpty:
-            ContentUnavailableView("No examples available", systemImage: "photo.on.rectangle.angled")
-        case .loaded(let examples, _):
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
-                    ForEach(examples) { example in
-                        Button {
-                            selectedExample = example
-                        } label: {
-                            ExampleCard(example: example, isSelected: selectedExample?.id == example.id) {
-                                recordFeaturedAppearance(example)
-                            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                switch catalog {
+                case .loading:
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel("Examples")
+                case .loaded(let examples, _) where !examples.isEmpty:
+                    grid(examples)
+                case .failed, .loaded:
+                    if case .failed = catalog {
+                        HStack {
+                            Label("Could not load", systemImage: "exclamationmark.circle")
+                                .foregroundStyle(GalleryTheme.bodyMuted)
+                            Spacer()
+                            Button("Try again") { reloadID += 1 }
+                                .buttonStyle(GlyphButtonStyle(surface: .tinted))
                         }
-                        .buttonStyle(GlyphButtonStyle())
-                        .accessibilityIdentifier("studio.example.\(example.id)")
+                    }
+                    if !StarterPrint.examples.isEmpty {
+                        GlyphSectionHeading(title: "On this device", symbol: "internaldrive")
+                        grid(StarterPrint.examples)
+                    } else {
+                        ContentUnavailableView("No examples available", systemImage: "photo.on.rectangle.angled")
                     }
                 }
-                .frame(maxWidth: 850)
-                .padding(16)
-                .frame(maxWidth: .infinity)
             }
-            .disabled(selectedExample != nil)
-            .glyphScrollEdges()
-        case .failed:
-            ContentUnavailableView {
-                Label("Could not load", systemImage: "exclamationmark.circle")
-            } actions: {
-                Button("Try again") { reloadID += 1 }
-                    .buttonStyle(GlyphButtonStyle(surface: .filled))
+            .frame(maxWidth: 850)
+            .padding(16)
+            .frame(maxWidth: .infinity)
+        }
+        .disabled(selectedExample != nil)
+        .glyphScrollEdges()
+    }
+
+    private func grid(_ examples: [RemoteExample]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
+            ForEach(examples) { example in
+                Button {
+                    selectedExample = example
+                } label: {
+                    ExampleCard(example: example, isSelected: selectedExample?.id == example.id) {
+                        recordFeaturedAppearance(example)
+                    }
+                }
+                .buttonStyle(GlyphButtonStyle())
+                .accessibilityIdentifier("studio.example.\(example.id)")
             }
         }
     }

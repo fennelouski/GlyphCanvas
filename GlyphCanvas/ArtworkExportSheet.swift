@@ -29,6 +29,7 @@ private enum ExportFormatTab: String, CaseIterable, Identifiable, Hashable {
 struct ArtworkExportSheet: View {
     @Environment(\.appTheme) private var theme
     let manifest: ArtworkManifest
+    var studioSource: CGImage?
     let onFinish: (_ message: String, _ failed: Bool) -> Void
 
     @EnvironmentObject private var library: ArtworkLibrary
@@ -180,18 +181,23 @@ struct ArtworkExportSheet: View {
         return "\(Text(preset.presetTitle)) — \(w) × \(h) px"
     }
 
+    private nonisolated static func canvasBackground(studioSource: CGImage?, sourceURL: URL) -> RGBAColor? {
+        let source = studioSource ?? (try? Data(contentsOf: sourceURL)).flatMap(ImageProcessing.decodeCGImage(data:))
+        return source.flatMap { try? ImageProcessing.darkestAmongTopFiveCommonColors(from: $0) }
+    }
+
     private func exportArtwork(resolution: ArtworkExportResolution) async {
         let manifest = manifest
+        let studioSource = studioSource
         let previewURL = library.previewURL(for: manifest.id)
         let sourceURL = library.sourceURL(for: manifest.id)
         do {
             sharedFile = try await Task.detached {
                 let data: Data
-                if resolution == .original, manifest.canUseSavedPreview, let preview = try? Data(contentsOf: previewURL) {
+                if studioSource == nil, resolution == .original, manifest.canUseSavedPreview, let preview = try? Data(contentsOf: previewURL) {
                     data = preview
                 } else {
-                    let source = (try? Data(contentsOf: sourceURL)).flatMap(ImageProcessing.decodeCGImage(data:))
-                    let background = source.flatMap { try? ImageProcessing.darkestAmongTopFiveCommonColors(from: $0) }
+                    let background = Self.canvasBackground(studioSource: studioSource, sourceURL: sourceURL)
                     let image = try ArtworkExporter.renderImage(manifest: manifest, resolution: resolution, background: background)
                     guard let png = ArtworkExporter.encodePNG(image) else { throw ArtworkExporter.ShareError.pngEncoding }
                     data = png
@@ -205,6 +211,8 @@ struct ArtworkExportSheet: View {
 
     private func exportGIF(config: GIFExportConfig) async {
         let manifest = manifest
+        let studioSource = studioSource
+        let sourceURL = library.sourceURL(for: manifest.id)
         do {
             sharedFile = try await Task.detached {
                 let data: Data
@@ -212,7 +220,9 @@ struct ArtworkExportSheet: View {
                    let cachedData = try? Data(contentsOf: cachedURL), cachedData.count <= config.fileSizeCapBytes {
                     data = cachedData
                 } else {
-                    let frames = try await GIFExporter.renderFrames(manifest: manifest, config: config)
+                    let background = config.transparentBackground ? nil
+                        : Self.canvasBackground(studioSource: studioSource, sourceURL: sourceURL)
+                    let frames = try await GIFExporter.renderFrames(manifest: manifest, config: config, background: background)
                     guard let encoded = GIFExporter.encodeGIF(
                         frames: frames,
                         fps: config.fps,

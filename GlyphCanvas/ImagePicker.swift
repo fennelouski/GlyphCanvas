@@ -94,6 +94,10 @@ struct PlatformImagePicker: View {
                     .frame(minWidth: 20)
             } else {
                 Label(title, systemImage: "photo.badge.plus")
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 54)
             }
         }
         .buttonStyle(GlyphButtonStyle(surface: iconOnly ? .tinted : .filled))

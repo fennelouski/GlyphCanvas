@@ -6,12 +6,12 @@ struct LandingEmptyStateView: View {
 
     var body: some View {
         ScrollView {
-            GlyphWelcome(title: "Pictures into glyphs", subtitle: "Turn an image into a mosaic of characters.") {
+            GlyphWelcome(title: "Pictures into glyphs", wide: false) {
                 Button {
                     studioAutoPresentImagePicker = true
                     mainTab = .studio
                 } label: {
-                    Label("New mosaic", systemImage: "photo.badge.plus")
+                    Label("New mosaic", systemImage: "photo.badge.plus").frame(maxWidth: .infinity, minHeight: 54)
                 }
                 .buttonStyle(GlyphButtonStyle(surface: .filled))
                 .accessibilityIdentifier("gallery.newMosaic")
@@ -25,47 +25,11 @@ struct LandingEmptyStateView: View {
     }
 }
 
-struct GlyphWelcome<Actions: View>: View {
-    let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey?
-    @ViewBuilder let actions: Actions
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 58
-
-    var body: some View {
-        GlyphWelcomeLayout(allowsColumns: !dynamicTypeSize.isAccessibilitySize) {
-            GlyphPrintPreview()
-            introduction
-        }
-    }
-
-    private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.system(size: displaySize, weight: .regular, design: .serif))
-                .tracking(-1.8)
-                .foregroundStyle(GalleryTheme.headline)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.body)
-                    .foregroundStyle(GalleryTheme.bodyMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            actions
-                .padding(.top, 7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct GlyphWelcomeLayout: Layout {
+struct GlyphWelcomeLayout: Layout {
     let allowsColumns: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 690
+        let width = max(0, proposal.width ?? 690)
         let dimensions = measure(width: width, subviews: subviews)
         let height = dimensions.inColumns
             ? max(dimensions.art.height, dimensions.intro.height)
@@ -87,7 +51,7 @@ private struct GlyphWelcomeLayout: Layout {
 
     private func measure(width: CGFloat, subviews: Subviews) -> (art: CGSize, intro: CGSize, inColumns: Bool) {
         let inColumns = allowsColumns && width >= 680
-        let artWidth = inColumns ? width * 0.56 : width
+        let artWidth = inColumns ? width * 0.54 : width
         let introWidth = inColumns ? width - artWidth - 40 : width
         return (
             subviews[0].sizeThatFits(ProposedViewSize(width: artWidth, height: nil)),
@@ -97,156 +61,144 @@ private struct GlyphWelcomeLayout: Layout {
     }
 }
 
-private struct GlyphPrintPreview: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var showComparison = true
-    private let split: CGFloat = 0.34
+struct GlyphWelcome<Actions: View>: View {
+    let title: LocalizedStringKey
+    let wide: Bool
+    @ViewBuilder let actions: Actions
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var displaySize: CGFloat = 42
 
     var body: some View {
-        GlyphPrint(glyphs: true)
-            .aspectRatio(1.29, contentMode: .fit)
-            .overlay(alignment: .leading) {
-                GeometryReader { geometry in
-                    let seam = showComparison ? geometry.size.width * split : 0
-                    let feather = min(seam, 14)
-                    GlyphPrint(glyphs: false)
-                        .mask(alignment: .leading) {
-                            HStack(spacing: 0) {
-                                Rectangle().frame(width: seam - feather)
-                                GlyphDirectionalGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-                                    .frame(width: feather)
-                            }
-                        }
-                }
-                .animation(reduceMotion ? nil : GlyphMotion.reveal, value: showComparison)
-                .allowsHitTesting(false)
+        GlyphWelcomeLayout(allowsColumns: !dynamicTypeSize.isAccessibilitySize) {
+            GlyphPrintPreview()
+            VStack(alignment: .leading, spacing: 20) {
+                Text(title)
+                    .font(.system(size: wide ? displaySize * 1.24 : displaySize, design: .serif))
+                    .tracking(-1.25)
+                    .foregroundStyle(GalleryTheme.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                actions
             }
-            .accessibilityHidden(true)
-            .overlay(alignment: .bottom) {
-                HStack {
-                    Image(systemName: "photo")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(.black.opacity(0.72), in: Circle())
-                        .opacity(showComparison ? 1 : 0)
-                        .accessibilityHidden(true)
-                    Spacer()
-                    Button {
-                        showComparison.toggle()
-                    } label: {
-                        Image(systemName: showComparison ? "textformat" : "rectangle.split.2x1")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
-                            .frame(width: 44, height: 44)
-                            .background(.black.opacity(0.72), in: Circle())
-                    }
-                    .buttonStyle(GlyphButtonStyle())
-                    .accessibilityLabel(showComparison ? "Show glyph sample" : "Compare with source")
-                    .accessibilityIdentifier("glyphPreview.compare")
-                }
-                .padding(12)
-                .animation(reduceMotion ? GlyphMotion.fade : GlyphMotion.change, value: showComparison)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
-/// An original print rendered from the same color field as a solid image and as stamped type.
-private struct GlyphPrint: View {
-    let glyphs: Bool
-
-    private static let inks: [Color] = [
-        Color(red: 0.21, green: 0.13, blue: 0.31),
-        Color(red: 0.46, green: 0.31, blue: 0.69),
-        Color(red: 0.74, green: 0.57, blue: 0.97),
-        Color(red: 0.88, green: 0.81, blue: 0.96),
-        Color(red: 0.65, green: 0.33, blue: 0.74),
-        Color(red: 1.00, green: 0.59, blue: 0.41),
-        Color(red: 1.00, green: 0.77, blue: 0.52),
-        Color(red: 0.77, green: 0.87, blue: 0.57)
-    ]
-    private static let stamps = ["·", "+", "∷", "x", "%", "∗", ":", "#"]
+/// The picture stays in image coordinates, including in right-to-left interfaces.
+private struct GlyphPrintPreview: View {
+    // The comparison is identical in every window. Reuse the rendered plate on return.
+    private static var cachedPrint: CGImage?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var source: CGImage?
+    @State private var printImage: CGImage?
+    @State private var fraction: CGFloat = 0.50
+    @State private var failed = false
 
     var body: some View {
-        Canvas(opaque: true) { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(GalleryTheme.plate))
-            if glyphs {
-                drawStamps(in: context, size: size)
-            } else {
-                drawSource(in: context, size: size)
+        Color.clear
+            .aspectRatio(1.18, contentMode: .fit)
+            .overlay {
+                GeometryReader { geometry in
+                    let size = geometry.size
+                    let divider = size.width * fraction
+                    if let source {
+                        if let printImage {
+                            photo(printImage, size: size)
+                                .overlay { photo(source, size: size).opacity(MosaicPhotoBlend.strength) }
+                            photo(source, size: size)
+                                .mask(alignment: .leading) { Rectangle().frame(width: divider) }
+                            handle(x: divider, size: size)
+                        } else {
+                            photo(source, size: size)
+                        }
+                    } else if failed {
+                        HeroMosaicBackground()
+                    } else {
+                        ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
             }
-        }
+            .background(GalleryTheme.plate)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .shadow(color: GalleryTheme.plate.opacity(0.14), radius: 9, y: 5)
+            .task {
+                guard printImage == nil else { return }
+                guard let example = StarterPrint.examples.first else {
+                    failed = true
+                    return
+                }
+                do {
+                    let image = try await RemoteExampleCatalog.image(for: example, thumbnail: false)
+                    try Task.checkCancellation()
+                    source = image
+                    if let cached = Self.cachedPrint {
+                        printImage = cached
+                        return
+                    }
+                    let result = try await Task.detached(priority: .userInitiated) {
+                        try StarterPrint.preview(for: image)
+                    }.value
+                    Self.cachedPrint = result
+                    try Task.checkCancellation()
+                    printImage = result
+                } catch {
+                    if !Task.isCancelled { failed = true }
+                }
+            }
     }
 
-    private func drawStamps(in context: GraphicsContext, size: CGSize) {
-        let columns = 52
-        let rows = 36
-        let width = size.width / CGFloat(columns)
-        let height = size.height / CGFloat(rows)
-        let font = Font.system(size: min(width, height) * 1.15, weight: .bold, design: .monospaced)
-        let type = Self.inks.map { ink in
-            Self.stamps.map { context.resolve(Text($0).font(font).foregroundStyle(ink)) }
-        }
-
-        for row in 0..<rows {
-            for column in 0..<columns {
-                let u = (CGFloat(column) + 0.5) / CGFloat(columns)
-                let v = (CGFloat(row) + 0.5) / CGFloat(rows)
-                let ink = Self.sample(u, v)
-                let letter = (column * 13 + row * 7 + column * row) % Self.stamps.count
-                let index = ink == 0 ? letter % 2 : letter
-                context.draw(type[ink][index], at: CGPoint(x: u * size.width, y: v * size.height))
-            }
-        }
+    private func photo(_ image: CGImage, size: CGSize) -> some View {
+        Image(decorative: image, scale: 1)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size.width, height: size.height, alignment: .leading)
+            .clipped()
+            .allowsHitTesting(false)
     }
 
-    private func drawSource(in context: GraphicsContext, size: CGSize) {
-        let columns = 140
-        let rows = 96
-        let width = size.width / CGFloat(columns)
-        let height = size.height / CGFloat(rows)
-        var plates = Self.inks.map { _ in Path() }
-        for row in 0..<rows {
-            var runStart = 0
-            var ink = Self.sample(0.5 / CGFloat(columns), (CGFloat(row) + 0.5) / CGFloat(rows))
-            for column in 1...columns {
-                let next = Self.sample((CGFloat(column) + 0.5) / CGFloat(columns), (CGFloat(row) + 0.5) / CGFloat(rows))
-                guard column == columns || next != ink else { continue }
-                plates[ink].addRect(CGRect(x: CGFloat(runStart) * width, y: CGFloat(row) * height,
-                                           width: CGFloat(column - runStart) * width + 0.5, height: height + 0.5))
-                runStart = column
-                ink = next
+    private func handle(x: CGFloat, size: CGSize) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : GlyphMotion.reveal) {
+                fraction = fraction > 0 ? 0 : 0.50
+            }
+        } label: {
+            ZStack {
+                Rectangle()
+                    .fill(.white)
+                    .frame(width: 1.5)
+                    .shadow(color: .black.opacity(0.5), radius: 1)
+                    .position(x: x, y: size.height / 2)
+                Image(systemName: "arrow.left.and.right")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(GalleryTheme.plate)
+                    .frame(width: 38, height: 38)
+                    .background(.white, in: Circle())
+                    .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
+                    .position(x: max(26, min(size.width - 26, x)), y: size.height * 0.79)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 16)
+                .onChanged { drag in
+                    guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                    fraction = min(1, max(0, drag.location.x / max(1, size.width)))
+                }
+        )
+        .accessibilityLabel(fraction > 0 ? "Show glyph sample" : "Compare with source")
+        .accessibilityValue(Text(Double(fraction), format: .percent.precision(.fractionLength(0))))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: fraction = min(1, fraction + 0.1)
+            case .decrement: fraction = max(0, fraction - 0.1)
+            @unknown default: break
             }
         }
-        for (path, ink) in zip(plates, Self.inks) {
-            context.fill(path, with: .color(ink))
-        }
-    }
-
-    private static func sample(_ x: CGFloat, _ y: CGFloat) -> Int {
-        let ridge = 0.54 + sin(x * 11 + 0.2) * 0.13 + sin(x * 23) * 0.035
-        let slope = 0.71 + cos(x * 7.1 + y * 2.1) * 0.12
-        if y > slope {
-            let contour = sin(x * 18 + y * 11) + cos(y * 26 - x * 9)
-            if contour > 1.45 { return 7 }
-            return contour > 0.3 ? 4 : 1
-        }
-        if y > ridge {
-            let contour = sin(x * 18 + y * 27) + sin(x * 25 - y * 6)
-            if contour > 1.1 { return 3 }
-            return contour > -0.2 ? 2 : 4
-        }
-
-        let moon = hypot((x - 0.40) * 1.29, y - 0.36)
-        if moon < 0.205 {
-            return y + sin(x * 22) * 0.024 < 0.36 ? 6 : 5
-        }
-        if abs(hypot((x - 0.42) * 1.29, (y - 0.42) * 1.6 + (x - 0.42) * 0.7) - 0.39) < 0.009 {
-            return 7
-        }
-        if sin(x * 190 + y * 90) * cos(y * 143 - x * 108) > 0.987 { return 3 }
-        return 0
+        .accessibilityIdentifier("glyphPreview.compare")
+        .help("Compare with source")
     }
 }

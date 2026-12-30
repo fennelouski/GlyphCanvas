@@ -10,7 +10,7 @@ enum MarketingDemo {
         guard library.entries.isEmpty else { return }
         for index in 0..<3 {
             let artwork = try makeArtwork(index)
-            try library.saveArtwork(
+            _ = try library.saveArtwork(
                 source: artwork.source, preview: artwork.preview, operations: artwork.operations
             )
         }

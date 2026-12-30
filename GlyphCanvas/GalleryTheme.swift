@@ -87,7 +87,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         var darkAccent: Color, lightAccent: Color
     }
 
-    private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color {
+    nonisolated private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color {
         Color(red: r / 255, green: g / 255, blue: b / 255)
     }
 

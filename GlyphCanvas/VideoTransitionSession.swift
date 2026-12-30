@@ -22,6 +22,23 @@ nonisolated struct PickedMovie: Transferable {
             return Self(url: dest)
         }
     }
+
+    static func source(from item: PhotosPickerItem) async throws -> TransitionSource {
+        guard let movie = try await item.loadTransferable(type: Self.self) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        do {
+            let source = try await TransitionSource.load(movie.url)
+            guard source.duration.isFinite, source.duration > 0,
+                  source.displaySize.width > 0, source.displaySize.height > 0 else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            return source
+        } catch {
+            try? FileManager.default.removeItem(at: movie.url)
+            throw error
+        }
+    }
 }
 
 struct ExportedVideo: Identifiable {
@@ -30,6 +47,7 @@ struct ExportedVideo: Identifiable {
 
     /// Writes `asset` with its video composition to a tmp .mp4.
     static func export(_ asset: AVAsset, videoComposition: AVVideoComposition, audioMix: AVAudioMix? = nil, name: String, progress: @escaping (Double) -> Void) async throws -> URL {
+        try Task.checkCancellation()
         guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
             throw NSError(domain: "GlyphTransition", code: 4, userInfo: [NSLocalizedDescriptionKey: String(localized: "Export isn't available on this device.")])
         }
@@ -38,12 +56,19 @@ struct ExportedVideo: Identifiable {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(name)-\(UUID().uuidString.prefix(8)).mp4")
         let progressTask = Task {
             for await state in session.states(updateInterval: 0.1) {
+                guard !Task.isCancelled else { return }
                 if case .exporting(let p) = state { progress(p.fractionCompleted) }
             }
         }
         defer { progressTask.cancel() }
-        try await session.export(to: url, as: .mp4)
-        return url
+        do {
+            try await session.export(to: url, as: .mp4)
+            try Task.checkCancellation()
+            return url
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
     }
 }
 
@@ -68,7 +93,8 @@ final class VideoTransitionSession {
     private(set) var exportProgress: Double?
     var exported: ExportedVideo?
     var errorMessage: String?
-    var loadingClip: Int?
+    private(set) var loadingClip: Int?
+    private(set) var planFailed = false
 
     let player = AVPlayer()
     private(set) var currentTime: Double = 0
@@ -85,7 +111,7 @@ final class VideoTransitionSession {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.isPlaying = self.player.timeControlStatus == .playing
-                if !self.isScrubbing { self.currentTime = time.seconds }
+                if !self.isScrubbing, time.isNumeric { self.currentTime = time.seconds }
             }
         }
     }
@@ -97,11 +123,12 @@ final class VideoTransitionSession {
     // MARK: Clips
 
     func load(_ item: PhotosPickerItem, slot: Int) async {
+        guard loadingClip == nil, exportProgress == nil else { return }
         loadingClip = slot
-        defer { loadingClip = nil }
         do {
-            guard let movie = try await item.loadTransferable(type: PickedMovie.self) else { return }
-            let source = try await TransitionSource.load(movie.url)
+            let source = try await PickedMovie.source(from: item)
+            loadingClip = nil
+            let previous = slot == 1 ? clip1 : clip2
             if slot == 1 {
                 clip1 = source
                 media1 = nil
@@ -117,26 +144,37 @@ final class VideoTransitionSession {
                     fresh.audioFade = old.audioFade
                     fresh.coverage = old.coverage
                 }
-                plan = .empty
+                player.pause()
+                isPlaying = false
+                currentTime = 0
                 edit = fresh
-                scheduleRefresh(replan: true)
+                // Replacing a clip can leave all edit values unchanged.
+                refreshTask?.cancel()
+                startPlanning()
+                rebuildPreview()
             }
+            if let previous { try? FileManager.default.removeItem(at: previous.url) }
+            // Picking another clip doesn't need to wait for the filmstrip or waveform.
             let media = await ClipMedia.load(source)
-            if slot == 1 { media1 = media } else { media2 = media }
+            if slot == 1, clip1?.url == source.url { media1 = media }
+            if slot == 2, clip2?.url == source.url { media2 = media }
         } catch {
+            loadingClip = nil
             errorMessage = error.localizedDescription
         }
     }
 
     // MARK: Preview
 
-    func scheduleRefresh(replan: Bool) {
+    private func scheduleRefresh(replan: Bool) {
+        // Debounce plan inputs independently so a subsequent volume edit can't
+        // accidentally cancel the only pending request for a new glyph frame.
+        if replan { startPlanning() }
         refreshTask?.cancel()
         refreshTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(150))
             guard let self, !Task.isCancelled else { return }
             self.rebuildPreview()
-            if replan { self.startPlanning() }
         }
     }
 
@@ -148,7 +186,7 @@ final class VideoTransitionSession {
             item.videoComposition = built.videoComposition
             item.audioMix = built.audioMix
             let resumeAt = min(currentTime, edit.outputDuration)
-            let wasPlaying = isPlaying
+            let wasPlaying = player.rate > 0
             player.replaceCurrentItem(with: item)
             seek(to: resumeAt)
             if wasPlaying { player.play() }
@@ -157,13 +195,17 @@ final class VideoTransitionSession {
         }
     }
 
-    private func startPlanning() {
+    func startPlanning() {
         planTask?.cancel()
         guard let clip1, let clip2, let edit else { return }
+        plan = .empty
+        planFailed = false
         planProgress = 0
         planTask = Task { [weak self] in
             do {
+                try await Task.sleep(for: .milliseconds(150))
                 let frame = try await TransitionComposer.planningFrame(of: clip2, at: edit.clip2In, renderSize: clip1.renderSize)
+                try Task.checkCancellation()
                 let plan = try await TransitionComposer.makePlan(frame: frame, coverage: edit.coverage) { p in
                     self?.planProgress = p
                 }
@@ -171,9 +213,10 @@ final class VideoTransitionSession {
                 self.plan = plan
                 self.planProgress = nil
                 self.rebuildPreview()
-            } catch is CancellationError {
             } catch {
+                guard !Task.isCancelled else { return }
                 self?.planProgress = nil
+                self?.planFailed = true
                 self?.errorMessage = error.localizedDescription
             }
         }
@@ -203,14 +246,12 @@ final class VideoTransitionSession {
     // MARK: Export
 
     func export() async {
-        guard let clip1, let clip2, let edit else { return }
+        guard let clip1, let clip2, let edit,
+              loadingClip == nil, exportProgress == nil, planProgress == nil, !planFailed else { return }
         player.pause()
+        isPlaying = false
         exportProgress = 0
         defer { exportProgress = nil }
-        // Wait for a pending plan so the export matches what the user tuned.
-        while planProgress != nil, !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(100))
-        }
         do {
             let built = try TransitionComposer.build(edit: edit, clip1: clip1, clip2: clip2, style: style, plan: plan)
             let url = try await ExportedVideo.export(built.composition, videoComposition: built.videoComposition, audioMix: built.audioMix, name: "GlyphTransition") { [weak self] in
@@ -218,6 +259,7 @@ final class VideoTransitionSession {
             }
             exported = ExportedVideo(url: url)
         } catch {
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
         }
     }

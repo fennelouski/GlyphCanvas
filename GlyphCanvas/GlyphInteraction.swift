@@ -38,7 +38,7 @@ struct GlyphButtonStyle: ButtonStyle {
             configuration.label
                 .fontWeight(surface == .bare ? nil : .semibold)
                 .foregroundStyle(foreground)
-                .padding(.horizontal, surface == .bare ? 0 : 14)
+                .padding(.horizontal, surface == .bare ? 0 : 12)
                 .frame(minHeight: surface == .bare ? nil : 44)
                 .background(background, in: RoundedRectangle(cornerRadius: 12))
                 .contentShape(Rectangle())

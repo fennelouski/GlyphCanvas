@@ -76,6 +76,38 @@ final class GlyphCanvasUITests: XCTestCase {
     }
 
     @MainActor
+    func testFirstPrintComparisonAndOfflineStarter() {
+        let app = XCUIApplication()
+        let library = UUID().uuidString
+        app.launchArguments = ["-AppleLanguages", "(en-US)", "-debugArtworkLibrary", library]
+        app.launch()
+
+        let preview = app.buttons["glyphPreview.compare"]
+        let lion = app.buttons["studio.starter.lion"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 15))
+        XCTAssertTrue(lion.isHittable)
+        let comparison = preview.value as? String
+        preview.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.79))
+            .press(forDuration: 0.1, thenDragTo: preview.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.79)))
+        XCTAssertNotEqual(preview.value as? String, comparison)
+        XCTAssertFalse(app.tabBars.buttons["Home"].exists)
+        lion.tap()
+
+        let transport = app.buttons["studio.transport"]
+        XCTAssertTrue(transport.waitForExistence(timeout: 15))
+        XCTAssertEqual(transport.label, "Pause encoding")
+        transport.tap()
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Home"].tap()
+        let latest = app.buttons["gallery.continueEditing"]
+        XCTAssertTrue(latest.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "gallery.artwork.")).count, 1)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(latest.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testStudioTuneAndSave() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-debugTab", "studio", "-debugLoadImagePath", try Self.writeSampleImage(),

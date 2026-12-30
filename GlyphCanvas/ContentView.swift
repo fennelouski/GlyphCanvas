@@ -14,6 +14,13 @@ private struct ImportAdjustItem: Identifiable {
     let hints: ImportHints?
 }
 
+/// A value snapshot keeps the selected timeline stable while Studio keeps drawing.
+private struct StudioExport: Identifiable {
+    let manifest: ArtworkManifest
+    let source: CGImage
+    var id: UUID { manifest.id }
+}
+
 struct ContentView: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -47,6 +54,7 @@ struct ContentView: View {
     @State private var setupExpanded = false
     @State private var isDropTarget = false
     @State private var isSaving = false
+    @State private var exportSnapshot: StudioExport?
     @State private var importError: String?
     @State private var showsFloatingPreview = false
     @State private var floatingPreviewCorner = StudioFloatingPreview.Corner.topTrailing
@@ -204,13 +212,28 @@ struct ContentView: View {
             }
             .toolbar {
                 if viewModel.hasLoadedImage {
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItemGroup(placement: .primaryAction) {
                         Button("Examples", systemImage: "photo.on.rectangle.angled", action: browseExamples)
                             .labelStyle(.iconOnly)
                             .help("Examples")
                             .disabled(viewModel.isPreparingCanvas)
                             .accessibilityIdentifier("studio.examples")
+                        Button("Export", systemImage: "square.and.arrow.up") {
+                            guard let source = viewModel.sourceImageForOverlay else { return }
+                            let manifest = ArtworkManifest(canvasWidth: source.width, canvasHeight: source.height,
+                                                           operations: viewModel.glyphHistory)
+                            exportSnapshot = StudioExport(manifest: manifest, source: source)
+                        }
+                        .labelStyle(.iconOnly)
+                        .help("Export")
+                        .accessibilityIdentifier("studio.export")
+                        .disabled(viewModel.isPreparingCanvas || viewModel.glyphHistory.isEmpty)
                     }
+                }
+            }
+            .sheet(item: $exportSnapshot) { snapshot in
+                ArtworkExportSheet(manifest: snapshot.manifest, studioSource: snapshot.source) { message, failed in
+                    viewModel.setExportMessage(message, isError: failed)
                 }
             }
             .sheet(item: $presentedExampleSize, onDismiss: applySelectedExample) { size in
@@ -334,7 +357,7 @@ struct ContentView: View {
                     studioWorkspace(in: geometry, scrollProxy: proxy)
                         .disabled(viewModel.isPreparingCanvas)
                 } else {
-                    emptyStudio
+                    emptyStudio(size: geometry.size)
                 }
             }
             .onChange(of: jumpToReviewSection.wrappedValue) { _, shouldJump in
@@ -511,37 +534,40 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var emptyStudio: some View {
+    private func emptyStudio(size: CGSize) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 16) {
                 StudioEmptyStateView(
+                    wide: size.width >= 760,
                     onImagePicked: stageImageForStudio,
+                    onExamplePicked: { example, image in
+                        Task { await viewModel.loadImage(image, preservingIn: library, example: example) }
+                    },
                     onBrowseExamples: browseExamples,
                     autoPresentImagePicker: autoPresentImagePicker
                 )
-                if viewModel.isPreparingCanvas {
-                    ProgressView("Preparing canvas…")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
                 if let message = viewModel.exportMessage {
                     GlyphResultMessage(message: message, isError: viewModel.exportMessageIsError)
                 }
-                studioSetupPanel
             }
-            .padding(8)
+            .padding(22)
+            .frame(maxWidth: 1120, minHeight: size.height)
+            .frame(maxWidth: .infinity)
             .disabled(viewModel.isPreparingCanvas)
-            .overlay {
+        }
+        .glyphScrollEdges()
+        .overlay {
+            if viewModel.isPreparingCanvas {
+                ProgressView("Preparing canvas…")
+                    .padding(20)
+                    .background(theme.cardSurface, in: RoundedRectangle(cornerRadius: 16))
+            }
+            if isDropTarget {
                 RoundedRectangle(cornerRadius: StudioWorkspaceMetrics.panelRadius)
                     .strokeBorder(theme.accent, lineWidth: 2)
-                    .opacity(isDropTarget ? 1 : 0)
                     .allowsHitTesting(false)
             }
         }
-        .contentMargins(.horizontal, StudioWorkspaceMetrics.compactInset, for: .scrollContent)
-        .contentMargins(.vertical, StudioWorkspaceMetrics.compactSpacing, for: .scrollContent)
-        .glyphScrollEdges()
-        .frame(maxWidth: StudioWorkspaceMetrics.maximumWorkspaceWidth)
-        .frame(maxWidth: .infinity)
     }
 
     private var studioSetupPanel: some View {
@@ -596,6 +622,8 @@ struct ContentView: View {
                         Label("Match by", systemImage: "scope")
                     }
                     .glyphHaptic(.selection, trigger: viewModel.encodingComparisonMode)
+
+                    encodingControls
                 }
             }
         }
@@ -724,7 +752,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 10) {
             StudioTransportLayout {
                 transport
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     MosaicSpeedMenu(glyphCount: viewModel.glyphCount, onPresentation: { presented in
                         viewModel.isConfiguringPlayback = presented
                         if presented { viewModel.pauseGalleryLoopPlayback() }
@@ -733,6 +761,7 @@ struct ContentView: View {
                         Task { await viewModel.previewArtworkPlayback() }
                     }
                     canvasStatus
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
             if !reviewExportAdvancedExpanded, let message = viewModel.exportMessage {
@@ -790,10 +819,21 @@ struct ContentView: View {
         let running = viewModel.isRunning
         let playing = viewModel.isPlayingBack
         return VStack(alignment: .leading, spacing: 4) {
-            Label {
-                Text(playing ? "Playing" : running ? "Encoding" : viewModel.isStopped ? "Stopped" : "Paused")
-            } icon: {
-                Image(systemName: playing ? "play.rectangle" : running ? "waveform" : "pause.circle")
+            // Reserve the longest localized state so a pause never moves the controls to another row.
+            ZStack(alignment: .leading) {
+                Group {
+                    Label("Playing", systemImage: "play.rectangle")
+                    Label("Encoding", systemImage: "waveform")
+                    Label("Stopped", systemImage: "pause.circle")
+                    Label("Paused", systemImage: "pause.circle")
+                }
+                .hidden()
+                .accessibilityHidden(true)
+                Label {
+                    Text(playing ? "Playing" : running ? "Encoding" : viewModel.isStopped ? "Stopped" : "Paused")
+                } icon: {
+                    Image(systemName: playing ? "play.rectangle" : running ? "waveform" : "pause.circle")
+                }
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(running || playing ? GalleryTheme.success : GalleryTheme.bodyMuted)
@@ -905,6 +945,30 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
+            Toggle(isOn: $viewModel.showSourceOverlay) {
+                Label("Source overlay", systemImage: "square.on.square")
+            }
+            .glyphHaptic(.selection, trigger: viewModel.showSourceOverlay)
+
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var encodingControls: some View {
+        if viewModel.optimizationMode == .greedy {
+            SliderRow(title: "Candidates (greedy)", value: $viewModel.candidateCount, range: 2...12, step: 1)
+        } else {
+            SliderRow(title: "GA population", value: $viewModel.geneticPopulation, range: 12...24, step: 1)
+            SliderRow(title: "GA generations", value: $viewModel.geneticGenerations, range: 5...15, step: 1)
+            SliderRow(title: "Max evals / region", value: $viewModel.geneticMaxEvaluations, range: 32...256, step: 8)
+        }
+        Toggle(isOn: $viewModel.debugOptimizationOverlay) {
+            Label("Optimization debug", systemImage: "ladybug")
+        }
+        .glyphHaptic(.selection, trigger: viewModel.debugOptimizationOverlay)
+
+        if viewModel.debugOptimizationOverlay {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 14) { encodingMetrics }
                 VStack(alignment: .leading, spacing: 5) { encodingMetrics }
@@ -912,49 +976,8 @@ struct ContentView: View {
             .font(.caption.monospacedDigit())
             .foregroundStyle(GalleryTheme.bodyMuted)
 
-            Toggle(isOn: $viewModel.showSourceOverlay) {
-                Label("Source overlay", systemImage: "square.on.square")
-            }
-            .glyphHaptic(.selection, trigger: viewModel.showSourceOverlay)
-
-            Toggle(isOn: $viewModel.debugOptimizationOverlay) {
-                Label("Optimization debug", systemImage: "ladybug")
-            }
-            .glyphHaptic(.selection, trigger: viewModel.debugOptimizationOverlay)
-
-            if viewModel.debugOptimizationOverlay, viewModel.hasLoadedImage {
-                OptimizationDebugPanel(viewModel: viewModel)
-            }
-
-            SliderRow(
-                title: "Candidates (greedy)",
-                value: $viewModel.candidateCount,
-                range: 2...12,
-                step: 1
-            )
-
-            if viewModel.optimizationMode == .genetic {
-                SliderRow(
-                    title: "GA population",
-                    value: $viewModel.geneticPopulation,
-                    range: 12...24,
-                    step: 1
-                )
-                SliderRow(
-                    title: "GA generations",
-                    value: $viewModel.geneticGenerations,
-                    range: 5...15,
-                    step: 1
-                )
-                SliderRow(
-                    title: "Max evals / region",
-                    value: $viewModel.geneticMaxEvaluations,
-                    range: 32...256,
-                    step: 8
-                )
-            }
+            OptimizationDebugPanel(viewModel: viewModel)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
