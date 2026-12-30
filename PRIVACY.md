@@ -1,6 +1,6 @@
 # GlyphCanvas privacy and release notes
 
-The [public privacy policy](https://glyphcanvas.nathanfennel.com/privacy) is served from [Website/privacy.html](Website/privacy.html). This document records the data flows reviewed against the signed iOS 1.0 build 3 and build 4 archives. The build 4 archive adds the required app-manifest reasons for file timestamps. Both builds use the same public privacy URL.
+The [public privacy policy](https://glyphcanvas.nathanfennel.com/privacy) is served from [Website/privacy.html](Website/privacy.html). This document records the data flows reviewed for GlyphCanvas 1.0. Build 4 added the required app-manifest reasons for file timestamps. Build 6 updated the collected-data declarations and was submitted to Apple for iPhone and iPad, Mac, and Vision Pro on December 7, 2026.
 
 | Feature | Release behavior |
 | --- | --- |
@@ -13,5 +13,7 @@ The [public privacy policy](https://glyphcanvas.nathanfennel.com/privacy) is ser
 | Retention and deletion | The app’s Delete all data action removes the local Gallery and app preferences. The exporter attempts to clean share directories older than one day when another export runs. Copies, backups, support email, and provider request records have lifecycles outside that command. [Deletion](GlyphCanvas/ProfileView.swift) · [Share staging](GlyphCanvas/ArtworkExport.swift) |
 
 The native app has no account, ad SDK, or analytics SDK. The website, example host, third-party pages, and Apple services have separate request handling. Determine hosting, email, and any integration retention and access before publishing App Store privacy answers. Apple explains how it treats data it collects through its frameworks separately from collection by the developer and other partners. [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)
+
+The App Store disclosure published on December 7, 2026 declares Coarse Location, Product Interaction, and Other Diagnostic Data for App Functionality. The disclosure classifies these data as linked to the user because Vercel can associate catalog requests with IP addresses and browser information. Tracking is disabled in the disclosure and the manifest. Bundled starter prints provide local examples, and the optional hosted catalog continues to make HTTPS requests. [Vercel runtime logs](https://vercel.com/docs/logs/runtime) · [App manifest](GlyphCanvas/PrivacyInfo.xcprivacy)
 
 The app manifest uses reason `3B52.1` for timestamps from user-selected files and `C617.1` for temporary files in the app container. The build 4 archive includes both reasons. The App Store privacy label and Content Rights declaration require their own evidence, including the scope of web imports and rights to the public example images and promotional artwork. [App manifest](GlyphCanvas/PrivacyInfo.xcprivacy) · [Apple required-reason APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api) · [Apple Content Rights](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information/)
