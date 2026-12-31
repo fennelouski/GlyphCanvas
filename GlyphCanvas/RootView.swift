@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @StateObject private var library = Self.makeLibrary()
+    @EnvironmentObject private var library: ArtworkLibrary
     @StateObject private var navigationHistory = MacNavigationHistory()
     @State private var studioAutoPresentImagePicker = false
     @State private var scheduledGIFCachePrune = false
@@ -15,31 +15,10 @@ struct RootView: View {
 
     private var theme: AppTheme { AppTheme(rawValue: storedTheme) ?? .printStudio }
 
-    private static func makeLibrary() -> ArtworkLibrary {
-        #if DEBUG
-        let libraryID = UserDefaults.standard.string(forKey: "debugArtworkLibrary").flatMap(UUID.init(uuidString:))
-        if let scene = UserDefaults.standard.string(forKey: "debugMarketingScene") {
-            if scene == "welcome" {
-                return ArtworkLibrary(rootURL: FileManager.default.temporaryDirectory.appendingPathComponent("GlyphCanvas-Marketing-Welcome", isDirectory: true))
-            }
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent((libraryID ?? MarketingDemo.libraryID).uuidString, isDirectory: true)
-            let library = ArtworkLibrary(rootURL: directory)
-            do { try MarketingDemo.seed(library) } catch { assertionFailure(error.localizedDescription) }
-            return library
-        }
-        if let libraryID {
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(libraryID.uuidString, isDirectory: true)
-            return ArtworkLibrary(rootURL: directory)
-        }
-        #endif
-        return ArtworkLibrary()
-    }
-
     var body: some View {
         tabContainer
             .glyphHaptic(.selection, trigger: navigationHistory.selectedTab)
             .environment(\.glyphHapticsEnabled, hapticsEnabled)
-            .environmentObject(library)
             .environmentObject(navigationHistory)
             .environment(\.appTheme, theme)
             // On macOS the system language and a window’s app language can differ.

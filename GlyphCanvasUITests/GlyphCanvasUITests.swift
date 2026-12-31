@@ -38,6 +38,27 @@ final class GlyphCanvasUITests: XCTestCase {
 
     #if os(macOS)
     @MainActor
+    func testWindowsShareTheGalleryWhileKeepingSeparateStudios() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en-US)", "-debugArtworkLibrary", UUID().uuidString]
+        app.launch()
+        XCTAssertTrue(app.buttons["gallery.newMosaic"].waitForExistence(timeout: 10))
+        app.typeKey("n", modifierFlags: .command)
+        let bothEmpty = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == 2"),
+                                                  object: app.buttons.matching(identifier: "gallery.newMosaic"))
+        XCTAssertEqual(XCTWaiter.wait(for: [bothEmpty], timeout: 10), .completed)
+        let lion = app.windows.firstMatch.buttons["studio.starter.lion"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true AND enabled == true"),
+                                             object: lion)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+        lion.click()
+        XCTAssertTrue(app.buttons["studio.transport"].waitForExistence(timeout: 15))
+        // The other window still has an empty canvas but now sees the populated Gallery.
+        XCTAssertTrue(app.buttons["studio.chooseImage"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["gallery.newMosaic"].exists)
+    }
+
+    @MainActor
     func testClosingLastWindowQuitsApp() {
         let app = XCUIApplication()
         app.launch()
