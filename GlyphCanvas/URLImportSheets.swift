@@ -25,10 +25,10 @@ enum URLImportFlow {
 
     static func load(urlText: String) async -> Step {
         guard let parsed = URLImageImportHelpers.normalizedHTTPURL(from: urlText) else {
-            return .failed(URLImageImportError.invalidURL.errorDescription ?? "Invalid URL.")
+            return .failed(URLImageImportError.invalidURL.localizedDescription)
         }
         guard URLImageImportHelpers.isAllowedHTTPURL(parsed) else {
-            return .failed(URLImageImportError.notHTTPOrHTTPS.errorDescription ?? "Only http and https URLs are supported.")
+            return .failed(URLImageImportError.notHTTPOrHTTPS.localizedDescription)
         }
 
         let outcome = await URLImageImportService.fetchOutcome(from: parsed)

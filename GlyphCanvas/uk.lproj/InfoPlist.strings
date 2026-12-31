@@ -3,4 +3,4 @@
 "NSCameraUsageDescription" = "GlyphCanvas використовує камеру, коли ви вирішуєте зробити нову фотографію як вихідне зображення.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas може зберігати експортовані зображення у вашій бібліотеці фотографій, коли ви вибираєте «Експорт».";
 "NSPhotoLibraryUsageDescription" = "GlyphCanvas потребує доступу до вашої фотобібліотеки, щоб ви могли вибрати джерело зображення.";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas перераховує відео, яке ви вибрали, щоб перетворити те, що сказано, на гліфні уявлення.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas розпізнає мовлення у вибраному відео та створює субтитри.";

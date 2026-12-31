@@ -1,6 +1,6 @@
 /* GlyphCanvas permission prompts. */
 
-"NSCameraUsageDescription" = "GlyphCanvas ক্যামেরা ব্যবহার করে যখন আপনি একটি নতুন ছবি ফল ছবি হিসাবে ফল ছবি ফেলতে সিদ্ধান্ত নিতে।";
-"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas আপনার ছবি লাইব্রেরিতে exported ছবি সংরক্ষণ করতে পারেন যখন আপনি Export নির্বাচন করেন।";
-"NSPhotoLibraryUsageDescription" = "GlyphCanvas আপনার ফটো লাইব্রেরি অ্যাক্সেস প্রয়োজন যাতে আপনি একটি উৎস ছবি নির্বাচন করতে পারেন।";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas একটি ভিডিও তালিকা করে যা আপনি যা বলেছিলেন গ্লিফ ক্যাপশনগুলিতে পরিণত করতে নির্বাচন করেন।";
+"NSCameraUsageDescription" = "নতুন ছবি তুলে মোজাইক বানাতে চাইলে GlyphCanvas ক্যামেরা ব্যবহার করে।";
+"NSPhotoLibraryAddUsageDescription" = "আপনি চাইলে GlyphCanvas রপ্তানি করা ছবি আপনার ফটো লাইব্রেরিতে সেভ করে।";
+"NSPhotoLibraryUsageDescription" = "মোজাইকের জন্য ছবি বেছে নিতে GlyphCanvas আপনার ফটো লাইব্রেরি ব্যবহার করে।";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas আপনার বেছে নেওয়া ভিডিওর কথাগুলো শনাক্ত করে সাবটাইটেল তৈরি করে।";

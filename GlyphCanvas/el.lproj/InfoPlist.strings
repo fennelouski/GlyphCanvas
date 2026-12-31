@@ -3,4 +3,4 @@
 "NSCameraUsageDescription" = "Το GlyphCanvas χρησιμοποιεί την κάμερα όταν επιλέγετε να λάβετε μια νέα φωτογραφία ως πηγή εικόνας.";
 "NSPhotoLibraryAddUsageDescription" = "Το GlyphCanvas μπορεί να αποθηκεύσει τις εξαγωγικές εικόνες στη βιβλιοθήκη φωτογραφιών σας όταν επιλέγετε Εξαγωγή.";
 "NSPhotoLibraryUsageDescription" = "Το GlyphCanvas χρειάζεται πρόσβαση στη βιβλιοθήκη φωτογραφιών σας, ώστε να μπορείτε να επιλέξετε μια πηγή εικόνας.";
-"NSSpeechRecognitionUsageDescription" = "Το GlyphCanvas αναφέρει ένα βίντεο που επιλέγετε για να μετατρέψετε αυτό που λέγεται σε γκλιφ αποτύπωση.";
+"NSSpeechRecognitionUsageDescription" = "Το GlyphCanvas αναγνωρίζει την ομιλία στο βίντεο που επιλέγετε για να δημιουργήσει υπότιτλους.";

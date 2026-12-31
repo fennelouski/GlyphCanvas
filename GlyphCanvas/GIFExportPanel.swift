@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct GIFExportPanel: View {
+    @Environment(\.locale) private var locale
     let manifest: ArtworkManifest
     @Binding var config: GIFExportConfig
 
@@ -125,7 +126,7 @@ struct GIFExportPanel: View {
                     step: 1
                 )
                 .accessibilityLabel("Frame count")
-                Text("Frames: \(config.frameCount) · ~\(config.duration.formatted(.number.precision(.fractionLength(2)))) s")
+                Text("Frames: \(config.frameCount) · ~\(MediaDuration.seconds(config.duration, precision: 2, locale: locale))")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
 
@@ -148,7 +149,7 @@ struct GIFExportPanel: View {
                     in: minDur...maxDur,
                     step: 0.5
                 ) {
-                    Text("Length: \(config.duration.formatted(.number.precision(.fractionLength(1)))) s")
+                    Text("Length: \(MediaDuration.seconds(config.duration, locale: locale))")
                         .font(.caption.monospacedDigit())
                 }
             } header: {

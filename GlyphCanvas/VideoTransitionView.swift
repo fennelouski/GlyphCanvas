@@ -232,11 +232,12 @@ struct VideoExportButton: View {
 // MARK: - Inspector
 
 private struct TransitionInspector: View {
+    @Environment(\.locale) private var locale
     @Binding var edit: TransitionEdit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            row("Glyph coverage", value: "\(Int(edit.coverage * 100))%") {
+            row("Glyph coverage", value: edit.coverage.formatted(.percent.precision(.fractionLength(0)).locale(locale))) {
                 Slider(value: $edit.coverage, in: 0.3...1)
                     .accessibilityLabel("Glyph coverage")
                     .accessibilityValue(edit.coverage.formatted(.percent.precision(.fractionLength(0))))
@@ -250,7 +251,7 @@ private struct TransitionInspector: View {
                     .accessibilityValue(Measurement(value: edit.audioFade, unit: UnitDuration.seconds).formatted())
             }
             if edit.clip1AudioTail < edit.audioFade - 0.05 {
-                Text("The background clip ends \(edit.clip1AudioTail, specifier: "%.1f")s after the cut, so its audio fades out early. Trim it to start earlier, or move the cut back, for a longer crossfade.")
+                Text("The background clip ends \(MediaDuration.seconds(edit.clip1AudioTail, locale: locale)) after the cut. For a longer crossfade, start the clip earlier or move the cut back.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

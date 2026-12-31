@@ -143,7 +143,7 @@
 "Frame count" = "Frame count";
 "Frame rate" = "Frame rate";
 "Frames & duration" = "Frames & duration";
-"Frames: %lld · ~%@ s" = "Frames: %lld · ~%@ s";
+"Frames: %lld · ~%@" = "Frames: %lld · ~%@";
 "Full screen" = "Full screen";
 "GA generations" = "GA generations";
 "GA population" = "GA population";
@@ -185,7 +185,7 @@
 "Jelly" = "Jelly";
 "Jump to this line" = "Jump to this line";
 "Legal" = "Legal";
-"Length: %@ s" = "Length: %@ s";
+"Length: %@" = "Length: %@";
 "Letters and characters" = "Letters and characters";
 "Listening %lld%%" = "Listening %lld%%";
 "Load" = "Load";
@@ -325,8 +325,8 @@
 "Stamps & encoding" = "Stamps & encoding";
 "Start a mosaic" = "Start a mosaic";
 "Start encoding" = "Start encoding";
-"Starts %.1f seconds into the clip" = "Starts %.1f seconds into the clip";
-"Starts at %.1f seconds" = "Starts at %.1f seconds";
+"Starts %@ into the clip" = "Starts %@ into the clip";
+"Starts at %@" = "Starts at %@";
 "STATIC" = "STATIC";
 "Stop" = "Stop";
 "Stop playback" = "Stop playback";
@@ -344,7 +344,7 @@
 "That video has no audio to caption." = "That video has no audio to caption.";
 "The artwork file is incomplete or damaged." = "The artwork file is incomplete or damaged.";
 "The artwork’s canvas dimensions do not match." = "The artwork’s canvas dimensions do not match.";
-"The background clip ends %.1fs after the cut, so its audio fades out early. Trim it to start earlier, or move the cut back, for a longer crossfade." = "The background clip ends %.1fs after the cut, so its audio fades out early. Trim it to start earlier, or move the cut back, for a longer crossfade.";
+"The background clip ends %@ after the cut. For a longer crossfade, start the clip earlier or move the cut back." = "The background clip ends %@ after the cut. For a longer crossfade, start the clip earlier or move the cut back.";
 "The current mosaic couldn’t be saved. It’s still open in Studio." = "The current mosaic couldn’t be saved. It’s still open in Studio.";
 "The download is too large." = "The download is too large.";
 "The network connection was lost. Try again." = "The network connection was lost. Try again.";

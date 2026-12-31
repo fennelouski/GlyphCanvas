@@ -143,7 +143,7 @@
 "Frame count" = "عدد الإطارات";
 "Frame rate" = "معدل الإطارات";
 "Frames & duration" = "الإطارات والمدة";
-"Frames: %lld · ~%@ s" = "الإطارات: %lld · نحو %@ ث";
+"Frames: %lld · ~%@" = "الإطارات: %lld · نحو %@";
 "Full screen" = "ملء الشاشة";
 "GA generations" = "عدد الأجيال الجينية";
 "GA population" = "حجم المجموعة الجينية";
@@ -185,7 +185,7 @@
 "Jelly" = "هلام";
 "Jump to this line" = "الانتقال إلى هذا السطر";
 "Legal" = "معلومات قانونية";
-"Length: %@ s" = "المدة: %@ ث";
+"Length: %@" = "المدة: %@";
 "Letters and characters" = "أحرف ورموز";
 "Listening %lld%%" = "جارٍ الاستماع: %lld%%";
 "Load" = "تحميل";
@@ -325,8 +325,8 @@
 "Stamps & encoding" = "الأختام والترميز";
 "Start a mosaic" = "ابدأ فسيفساء";
 "Start encoding" = "بدء الترميز";
-"Starts %.1f seconds into the clip" = "يبدأ بعد %.1f ثانية من بداية المقطع";
-"Starts at %.1f seconds" = "يبدأ عند %.1f ثانية";
+"Starts %@ into the clip" = "يبدأ بعد %@ من بداية المقطع";
+"Starts at %@" = "يبدأ عند %@";
 "STATIC" = "تشويش";
 "Stop" = "إيقاف";
 "Stop playback" = "إيقاف التشغيل";
@@ -344,7 +344,7 @@
 "That video has no audio to caption." = "لا يحتوي الفيديو على صوت يمكن تحويله إلى تسميات.";
 "The artwork file is incomplete or damaged." = "ملف العمل الفني ناقص أو تالف.";
 "The artwork’s canvas dimensions do not match." = "أبعاد لوحة العمل الفني غير متطابقة.";
-"The background clip ends %.1fs after the cut, so its audio fades out early. Trim it to start earlier, or move the cut back, for a longer crossfade." = "ينتهي مقطع الخلفية بعد %.1f ثانية من موضع القطع، لذا يتلاشى صوته مبكرًا. اجعل المقطع يبدأ قبل ذلك أو قدّم موضع القطع لإطالة تداخل الصوت.";
+"The background clip ends %@ after the cut. For a longer crossfade, start the clip earlier or move the cut back." = "ينتهي مقطع الخلفية بعد %@ من القطع. لإطالة التلاشي المتداخل، قدّم بداية المقطع أو نقطة القطع.";
 "The current mosaic couldn’t be saved. It’s still open in Studio." = "تعذّر حفظ الفسيفساء الحالية. لا تزال مفتوحة في الاستوديو.";
 "The download is too large." = "حجم التنزيل أكبر من الحد المسموح.";
 "The network connection was lost. Try again." = "انقطع اتصال الشبكة. حاول مجددًا.";

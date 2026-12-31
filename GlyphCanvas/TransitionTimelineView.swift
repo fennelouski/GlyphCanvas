@@ -17,6 +17,7 @@ struct TransitionTimelineView: View {
     var onScrub: (Double) -> Void
     var onScrubbingChanged: (Bool) -> Void
 
+    @Environment(\.locale) private var locale
     @Environment(\.appTheme) private var theme
 
     /// Points per second of output time.
@@ -107,7 +108,7 @@ struct TransitionTimelineView: View {
             .offset(x: edit.transitionStart * pps, y: transitionY)
             .accessibilityElement()
             .accessibilityLabel("Glyph transition")
-            .accessibilityValue("Starts at \(edit.transitionStart, specifier: "%.1f") seconds")
+            .accessibilityValue("Starts at \(MediaDuration.seconds(edit.transitionStart, spoken: true, locale: locale))")
             .accessibilityAdjustableAction { direction in
                 adjust(direction) { e, d in e.transitionStart += d }
             }
@@ -129,7 +130,7 @@ struct TransitionTimelineView: View {
                 .offset(y: clip1Y)
                 .accessibilityElement()
                 .accessibilityLabel("Background clip")
-                .accessibilityValue("Starts \(edit.clip1In, specifier: "%.1f") seconds into the clip")
+                .accessibilityValue("Starts \(MediaDuration.seconds(edit.clip1In, spoken: true, locale: locale)) into the clip")
                 .accessibilityAdjustableAction { direction in
                     adjust(direction) { e, d in e.clip1In += d }
                 }
@@ -152,7 +153,7 @@ struct TransitionTimelineView: View {
                 .offset(x: edit.cut * pps, y: clip2Y)
                 .accessibilityElement()
                 .accessibilityLabel("Incoming clip")
-                .accessibilityValue("Starts at \(edit.cut, specifier: "%.1f") seconds")
+                .accessibilityValue("Starts at \(MediaDuration.seconds(edit.cut, spoken: true, locale: locale))")
                 .accessibilityAdjustableAction { direction in
                     adjust(direction) { e, d in e.cut += d }
                 }

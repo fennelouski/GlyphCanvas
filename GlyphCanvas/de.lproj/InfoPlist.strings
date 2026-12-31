@@ -3,4 +3,4 @@
 "NSCameraUsageDescription" = "GlyphCanvas verwendet die Kamera, wenn du ein neues Foto als Quellbild aufnimmst.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas kann exportierte Bilder in deiner Mediathek speichern, wenn du Exportieren wählst.";
 "NSPhotoLibraryUsageDescription" = "GlyphCanvas benötigt Zugriff auf deine Mediathek, damit du ein Quellbild auswählen kannst.";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas wird auf ein Video aufgeführt, das Sie wählen, um das zu Glyph-Fragungen zu konvertieren.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas erkennt gesprochene Wörter im ausgewählten Video und erstellt daraus Untertitel.";

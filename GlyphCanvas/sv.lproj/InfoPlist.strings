@@ -3,4 +3,4 @@
 "NSCameraUsageDescription" = "GlyphCanvas använder kameran när du väljer att ta ett nytt foto som källbild.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas kan spara exporterade bilder till din fotobibliotek när du väljer Exportera.";
 "NSPhotoLibraryUsageDescription" = "GlyphCanvas behöver tillgång till ditt fotobibliotek så att du kan välja en källbild.";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas listar till en video du väljer för att omvandla vad som sägs till glyph-fakturer.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas känner igen tal i videon du väljer för att skapa undertexter.";

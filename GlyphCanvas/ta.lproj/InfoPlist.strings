@@ -1,6 +1,6 @@
 /* GlyphCanvas permission prompts. */
 
-"NSCameraUsageDescription" = "GlyphCanvas நீங்கள் புதிய புகைப்படம் எடுக்க தேர்வு செய்யும் போது கேமரா பயன்படுத்துகிறது.";
-"NSPhotoLibraryAddUsageDescription" = "GlyphCanvas உங்கள் புகைப்படம் நூலகத்திற்கு வெளியிடப்பட்ட படங்களை சேமிக்க முடியும்.";
-"NSPhotoLibraryUsageDescription" = "GlyphCanvas உங்கள் புகைப்படம் நூலகம் அணுக வேண்டும், எனவே நீங்கள் ஒரு ஆதார புகைப்படம் தேர்வு செய்ய முடியும்.";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas நீங்கள் தேர்ந்தெடுக்கப்பட்ட ஒரு வீடியோவை glyph captions இல் சொல்லப்பட்டதை மாற்றவும்.";
+"NSCameraUsageDescription" = "மொசைக்கிற்குப் புதிய புகைப்படம் எடுக்க நீங்கள் தேர்ந்தெடுக்கும்போது GlyphCanvas கேமராவைப் பயன்படுத்துகிறது.";
+"NSPhotoLibraryAddUsageDescription" = "நீங்கள் விரும்பினால் ஏற்றுமதி செய்த படங்களை GlyphCanvas உங்கள் புகைப்படத் தொகுப்பில் சேமிக்கும்.";
+"NSPhotoLibraryUsageDescription" = "மொசைக்கிற்குப் படம் தேர்ந்தெடுக்க GlyphCanvas உங்கள் புகைப்படத் தொகுப்பை அணுக வேண்டும்.";
+"NSSpeechRecognitionUsageDescription" = "நீங்கள் தேர்ந்தெடுத்த காணொளியில் உள்ள பேச்சை அடையாளம் கண்டு GlyphCanvas வசனங்களை உருவாக்குகிறது.";

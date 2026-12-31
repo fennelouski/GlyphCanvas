@@ -3,4 +3,4 @@
 "NSCameraUsageDescription" = "GlyphCanvas uporablja fotoaparat, ko se odločite, da boste v izvorni sliki fotografirali novo fotografijo.";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas lahko shrani izvožene slike v knjižnico fotografij, ko izberete Izvoz.";
 "NSPhotoLibraryUsageDescription" = "GlyphCanvas potrebuje dostop do knjižnice fotografij, da lahko izberete izvorno sliko.";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas se nanaša na video, ki ga izberete, da bi pretvorili tisto, kar je rečeno v glif captions.";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas prepozna govor v izbranem videoposnetku in iz njega ustvari podnapise.";

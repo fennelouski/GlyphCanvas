@@ -3,4 +3,4 @@
 "NSCameraUsageDescription" = "GlyphCanvas 在你选择拍摄新照片作为源图像时会使用相机。";
 "NSPhotoLibraryAddUsageDescription" = "GlyphCanvas 在你选择导出时可将导出的图像保存到照片图库。";
 "NSPhotoLibraryUsageDescription" = "GlyphCanvas 需要访问你的照片图库以便选择源图像。";
-"NSSpeechRecognitionUsageDescription" = "GlyphCanvas列出你选择的视频,将所说的话转化为Glyph捕捉。";
+"NSSpeechRecognitionUsageDescription" = "GlyphCanvas 会识别你所选视频中的语音，以生成字幕。";
