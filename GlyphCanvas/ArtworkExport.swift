@@ -5,6 +5,8 @@
 
 import CoreGraphics
 import Foundation
+import ImageIO
+import UniformTypeIdentifiers
 
 /// Resolution preset for re-rendering a saved manifest to PNG.
 enum ArtworkExportResolution: String, CaseIterable, Sendable {
@@ -71,9 +73,12 @@ enum ArtworkExporter {
         }
     }
 
-    nonisolated static func prepareShareFile(_ data: Data, artworkID: UUID, extension suffix: String) throws -> URL {
+    nonisolated static func prepareShareFile(
+        _ data: Data, artworkID: UUID, extension suffix: String,
+        temporaryDirectory: URL = FileManager.default.temporaryDirectory
+    ) throws -> URL {
         let fileManager = FileManager.default
-        let root = fileManager.temporaryDirectory.appendingPathComponent("GlyphCanvas-Exports", isDirectory: true)
+        let root = temporaryDirectory.appendingPathComponent("GlyphCanvas-Exports", isDirectory: true)
         try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
 
         // A share extension can read the file after the export sheet has closed.
@@ -91,6 +96,29 @@ enum ArtworkExporter {
         let file = directory.appendingPathComponent("GlyphCanvas-\(artworkID.uuidString.prefix(8)).\(suffix)")
         try data.write(to: file, options: .atomic)
         return file
+    }
+
+    /// Reuse the saved pixels for Original, never the original file container.
+    /// Damaged or mismatched previews fall back to the artwork's glyph timeline.
+    nonisolated static func pngData(
+        manifest: ArtworkManifest, resolution: ArtworkExportResolution, previewURL: URL?,
+        background: @autoclosure () -> RGBAColor?
+    ) throws -> Data {
+        let image: CGImage
+        if resolution == .original, manifest.canUseSavedPreview, let previewURL,
+           let data = try? Data(contentsOf: previewURL),
+           let source = CGImageSourceCreateWithData(data as CFData, nil),
+           CGImageSourceGetType(source) as String? == UTType.png.identifier,
+           CGImageSourceGetCount(source) == 1, CGImageSourceGetStatus(source) == .statusComplete,
+           let preview = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary),
+           CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete,
+           preview.width == manifest.canvasWidth, preview.height == manifest.canvasHeight {
+            image = preview
+        } else {
+            image = try renderImage(manifest: manifest, resolution: resolution, background: background())
+        }
+        guard let png = encodePNG(image) else { throw ShareError.pngEncoding }
+        return png
     }
 
     /// Re-renders all operations at the requested resolution (vector text, scaled layout).

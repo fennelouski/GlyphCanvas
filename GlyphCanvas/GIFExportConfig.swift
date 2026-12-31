@@ -8,7 +8,7 @@ import Foundation
 
 /// User-tunable GIF export parameters. `presetID` is nil or `.custom` when the user has diverged from a named preset.
 struct GIFExportConfig: Sendable, Hashable, Codable {
-    nonisolated static let encoderFormatVersion = 3
+    nonisolated static let encoderFormatVersion = 4
 
     /// Long-edge pixel target (after aspect-preserving scale).
     var resolution: Int
@@ -42,30 +42,36 @@ struct GIFExportConfig: Sendable, Hashable, Codable {
             presetID: .webEmbed
         )
     }
+}
 
-    /// Stable manifest fingerprint for cache invalidation when operations change.
-    nonisolated func manifestFingerprint(_ manifest: ArtworkManifest) -> String {
-        let lastSeq = manifest.operations.last.map { String($0.sequenceIndex) } ?? ""
-        return "\(manifest.id.uuidString)|\(manifest.canvasWidth)|\(manifest.canvasHeight)|\(manifest.operations.count)|\(lastSeq)"
-    }
+/// Derive once per export. A title change has no visual effect, but a replacement
+/// glyph or a different source background can change every frame.
+struct GIFExportKey: Sendable, Equatable {
+    let manifestID: UUID
+    let hash: String
 
-    /// SHA-256 hex used as the on-disk cache file basename (plus `.gif` / `.json`).
-    nonisolated func cacheKeyHash(manifest: ArtworkManifest) -> String {
-        let presetRaw = presetID?.rawValue ?? "custom"
-        let payload = [
-            "\(Self.encoderFormatVersion)",
-            manifestFingerprint(manifest),
-            "\(resolution)",
-            "\(fps)",
-            "\(frameCount)",
-            "\(fileSizeCapBytes)",
-            String(format: "%.6f", endPercent),
-            transparentBackground ? "1" : "0",
-            aspect.rawValue,
-            presetRaw,
+    nonisolated init(manifest: ArtworkManifest, config: GIFExportConfig, background: RGBAColor?) throws {
+        manifestID = manifest.id
+        let header = [
+            String(GIFExportConfig.encoderFormatVersion), manifest.id.uuidString,
+            String(manifest.canvasWidth), String(manifest.canvasHeight),
+            String(config.resolution), String(config.fps), String(config.frameCount),
+            String(config.fileSizeCapBytes), String(config.endPercent.bitPattern),
+            config.transparentBackground ? "transparent" : "opaque", config.aspect.rawValue
         ].joined(separator: "|")
-
-        let digest = SHA256.hash(data: Data(payload.utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
+        var digest = SHA256()
+        digest.update(data: Data(header.utf8))
+        if !config.transparentBackground {
+            let ink = background ?? RGBAColor(r: 255, g: 255, b: 255, a: 255)
+            digest.update(data: Data([ink.r, ink.g, ink.b, ink.a]))
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        // Bound transient allocations on long timelines.
+        for start in stride(from: 0, to: manifest.operations.count, by: 512) {
+            let end = min(start + 512, manifest.operations.count)
+            digest.update(data: try encoder.encode(Array(manifest.operations[start..<end])))
+        }
+        hash = digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }

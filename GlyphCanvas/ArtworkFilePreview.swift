@@ -20,7 +20,10 @@ struct ArtworkFilePreview<Content: View>: View {
                 let result = await Task.detached(priority: .utility) {
                     Result {
                         let data = try Data(contentsOf: location)
-                        guard let image = ImageProcessing.decodeCGImage(data: data) else {
+                        let decoded = location.pathExtension.lowercased() == "gif"
+                            ? GIFExporter.poster(data: data)
+                            : ImageProcessing.decodeCGImage(data: data)
+                        guard let image = decoded else {
                             throw ArtworkLibraryError.decodeFailure
                         }
                         return image

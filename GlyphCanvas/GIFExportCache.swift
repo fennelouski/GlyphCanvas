@@ -9,7 +9,7 @@ import Foundation
 private struct GIFExportCacheEntry: Sendable {
     var createdAt: Date
     var manifestId: UUID
-    /// Same value as `GIFExportConfig.cacheKeyHash(manifest:)` used for the file basename.
+    /// Same value as the file basename.
     var cacheKeyHash: String
 }
 
@@ -67,14 +67,14 @@ actor GIFExportCache {
     }
 
     /// Returns file URL if a valid cached GIF exists for this manifest + config.
-    func lookup(manifest: ArtworkManifest, config: GIFExportConfig) -> URL? {
-        let hash = config.cacheKeyHash(manifest: manifest)
+    func lookup(key: GIFExportKey) -> URL? {
+        let hash = key.hash
         let gif = gifURL(hash: hash)
         let side = jsonURL(hash: hash)
         guard FileManager.default.fileExists(atPath: gif.path) else { return nil }
         guard let data = try? Data(contentsOf: side),
               let entry = try? GIFExportCacheCodec.decode(data),
-              entry.manifestId == manifest.id,
+              entry.manifestId == key.manifestID,
               entry.cacheKeyHash == hash
         else {
             return nil
@@ -83,11 +83,11 @@ actor GIFExportCache {
     }
 
     /// Writes GIF bytes and sidecar; returns URL of the GIF.
-    func store(data: Data, manifest: ArtworkManifest, config: GIFExportConfig) throws -> URL {
-        let hash = config.cacheKeyHash(manifest: manifest)
+    func store(data: Data, key: GIFExportKey) throws -> URL {
+        let hash = key.hash
         let gif = gifURL(hash: hash)
         let side = jsonURL(hash: hash)
-        let entry = GIFExportCacheEntry(createdAt: Date(), manifestId: manifest.id, cacheKeyHash: hash)
+        let entry = GIFExportCacheEntry(createdAt: Date(), manifestId: key.manifestID, cacheKeyHash: hash)
         let meta = try GIFExportCacheCodec.encode(entry)
         try data.write(to: gif, options: .atomic)
         try meta.write(to: side, options: .atomic)

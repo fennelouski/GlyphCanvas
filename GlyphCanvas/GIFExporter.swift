@@ -25,6 +25,8 @@ enum GIFExporter {
             let idx = Int((frac * Double(cap)).rounded())
             out.append(min(cap, max(0, idx)))
         }
+        // A nonempty timeline should still draw a mark at a short range (e.g. 1% of 10).
+        if cap > 0 { out[frameCount - 1] = max(1, out[frameCount - 1]) }
         return out
     }
 
@@ -93,22 +95,27 @@ enum GIFExporter {
         _ = transparent
         guard !frames.isEmpty, fps > 0 else { return nil }
         let totalDuration = Double(frames.count) / Double(fps)
+        let minimum = max(1, minFrameCount)
         var subset = frames
-        for _ in 0..<32 {
+        while true {
             guard let data = encodeGIFSubset(subset, totalDuration: totalDuration) else { return nil }
             if data.count <= capBytes { return data }
-            if subset.count <= minFrameCount { return nil }
-            subset = downsampleEveryOther(subset)
+            guard subset.count > minimum else { return nil }
+            // Always resample from the originals, including the selected final frame.
+            let count = max(minimum, (subset.count + 1) / 2)
+            subset = count == 1 ? [frames[frames.count - 1]]
+                : sampleIndices(totalOps: frames.count - 1, frameCount: count, endPercent: 1).map { frames[$0] }
         }
-        return nil
     }
 
-    nonisolated private static func downsampleEveryOther(_ frames: [CGImage]) -> [CGImage] {
-        guard frames.count > 1 else { return frames }
-        // An even number of frames would otherwise drop the finished artwork.
-        let count = (frames.count + 1) / 2
-        if count == 1 { return [frames[frames.count - 1]] }
-        return sampleIndices(totalOps: frames.count - 1, frameCount: count, endPercent: 1).map { frames[$0] }
+    /// A still poster of the actual exported range. The opening frame is intentionally blank.
+    nonisolated static func poster(data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              CGImageSourceGetType(source) as String? == UTType.gif.identifier,
+              CGImageSourceGetStatus(source) == .statusComplete else { return nil }
+        let count = CGImageSourceGetCount(source)
+        guard count > 0 else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, count - 1, nil)
     }
 
     nonisolated private static func encodeGIFSubset(_ frames: [CGImage], totalDuration: Double) -> Data? {

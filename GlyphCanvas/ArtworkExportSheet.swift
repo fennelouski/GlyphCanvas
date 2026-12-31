@@ -193,15 +193,11 @@ struct ArtworkExportSheet: View {
         let sourceURL = library.sourceURL(for: manifest.id)
         do {
             sharedFile = try await Task.detached {
-                let data: Data
-                if studioSource == nil, resolution == .original, manifest.canUseSavedPreview, let preview = try? Data(contentsOf: previewURL) {
-                    data = preview
-                } else {
-                    let background = Self.canvasBackground(studioSource: studioSource, sourceURL: sourceURL)
-                    let image = try ArtworkExporter.renderImage(manifest: manifest, resolution: resolution, background: background)
-                    guard let png = ArtworkExporter.encodePNG(image) else { throw ArtworkExporter.ShareError.pngEncoding }
-                    data = png
-                }
+                let data = try ArtworkExporter.pngData(
+                    manifest: manifest, resolution: resolution,
+                    previewURL: studioSource == nil ? previewURL : nil,
+                    background: Self.canvasBackground(studioSource: studioSource, sourceURL: sourceURL)
+                )
                 return try ArtworkExporter.prepareShareFile(data, artworkID: manifest.id, extension: "png")
             }.value
         } catch {
@@ -216,12 +212,16 @@ struct ArtworkExportSheet: View {
         do {
             sharedFile = try await Task.detached {
                 let data: Data
-                if let cachedURL = await GIFExportCache.shared.lookup(manifest: manifest, config: config),
-                   let cachedData = try? Data(contentsOf: cachedURL), cachedData.count <= config.fileSizeCapBytes {
+                let background = config.transparentBackground ? nil
+                    : Self.canvasBackground(studioSource: studioSource, sourceURL: sourceURL)
+                // Studio snapshots get a new ID every time, so only cache saved artwork.
+                let key = studioSource == nil
+                    ? try? GIFExportKey(manifest: manifest, config: config, background: background) : nil
+                if let key, let cachedURL = await GIFExportCache.shared.lookup(key: key),
+                   let cachedData = try? Data(contentsOf: cachedURL), cachedData.count <= config.fileSizeCapBytes,
+                   GIFExporter.poster(data: cachedData) != nil {
                     data = cachedData
                 } else {
-                    let background = config.transparentBackground ? nil
-                        : Self.canvasBackground(studioSource: studioSource, sourceURL: sourceURL)
                     let frames = try await GIFExporter.renderFrames(manifest: manifest, config: config, background: background)
                     guard let encoded = GIFExporter.encodeGIF(
                         frames: frames,
@@ -232,7 +232,7 @@ struct ArtworkExportSheet: View {
                         throw ArtworkExporter.ShareError.gifEncoding
                     }
                     data = encoded
-                    _ = try? await GIFExportCache.shared.store(data: data, manifest: manifest, config: config)
+                    if let key { _ = try? await GIFExportCache.shared.store(data: data, key: key) }
                 }
                 return try ArtworkExporter.prepareShareFile(data, artworkID: manifest.id, extension: "gif")
             }.value
