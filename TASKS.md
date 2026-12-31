@@ -29,6 +29,7 @@ For the version 1.0 build 6 review, the first-launch workflow was verified on an
 
 ## Localization
 
-- [ ] Review the new in-app strings across supported locales and check for clipping with longer labels. Check the final localized marketing copy and rendered assets against the app marketing copy rule before publishing.
+- [x] Validate the 61 app language resources, four permission prompts, localized example titles and all 50 store listings across the three app platforms. See [the offline checks](Localization/README.md).
+- [ ] Review wording and clipping with longer labels in the running app on each device family. Check final copy and newly rendered assets against the marketing copy rule before publishing.
 
 The December 30, 2026 Debug build passed 89 macOS tests, compiled the iOS Simulator test targets and built for the visionOS Simulator. The localization audit passed for all 61 locales. The macOS export check reopened a 512 × 341 PNG and a 24-frame GIF from the same bundled example. Device checks above remain open.

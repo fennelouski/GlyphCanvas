@@ -129,6 +129,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 806BF6342F91461E002930E6 /* Build configuration list for PBXNativeTarget "GlyphCanvas" */;
 			buildPhases = (
+				DACC411378325FAA0C7D3C3F /* Validate localizations */,
 				806BF60C2F91461D002930E6 /* Sources */,
 				806BF60D2F91461D002930E6 /* Frameworks */,
 				806BF60E2F91461D002930E6 /* Resources */,
@@ -324,6 +325,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		DACC411378325FAA0C7D3C3F /* Validate localizations */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/GlyphCanvas",
+				"$(SRCROOT)/GlyphCanvas.xcodeproj/project.pbxproj",
+				"$(SRCROOT)/Localization",
+				"$(SRCROOT)/Scripts",
+				"$(SRCROOT)/Website/examples/manifest.json",
+			);
+			name = "Validate localizations";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec /usr/bin/python3 -EsB \"$SRCROOT/Scripts/localization_audit.py\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		806BF60C2F91461D002930E6 /* Sources */ = {

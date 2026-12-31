@@ -1,0 +1,182 @@
+{
+  "ar": [
+    "الإعدادات",
+    "إعدادات",
+    "التفضيلات"
+  ],
+  "bg": [
+    "Настройки"
+  ],
+  "bn": [
+    "সেটিংস",
+    "সেটিং",
+    "পছন্দসমূহ"
+  ],
+  "ca": [
+    "configuració",
+    "configuracions",
+    "preferències"
+  ],
+  "cs": [
+    "nastavení",
+    "předvolby"
+  ],
+  "da": [
+    "indstillinger"
+  ],
+  "de": [
+    "Einstellungen"
+  ],
+  "el": [
+    "ρυθμίσεις"
+  ],
+  "en": [
+    "settings",
+    "preferences"
+  ],
+  "es": [
+    "ajustes",
+    "configuración",
+    "preferencias"
+  ],
+  "fi": [
+    "asetukset"
+  ],
+  "fr": [
+    "réglages",
+    "paramètres",
+    "préférences"
+  ],
+  "gu": [
+    "સેટિંગ્સ",
+    "સેટિંગ"
+  ],
+  "he": [
+    "הגדרות",
+    "העדפות"
+  ],
+  "hi": [
+    "सेटिंग्स",
+    "सेटिंग",
+    "समायोजन"
+  ],
+  "hr": [
+    "postavke"
+  ],
+  "hu": [
+    "beállítások"
+  ],
+  "id": [
+    "pengaturan",
+    "setelan"
+  ],
+  "it": [
+    "impostazioni",
+    "preferenze"
+  ],
+  "ja": [
+    "設定",
+    "環境設定"
+  ],
+  "kk": [
+    "Баптаулар"
+  ],
+  "kn": [
+    "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    "ಸೆಟ್ಟಿಂಗ್ಗಳು"
+  ],
+  "ko": [
+    "설정"
+  ],
+  "lt": [
+    "Nustatymai"
+  ],
+  "ml": [
+    "ക്രമീകരണങ്ങൾ",
+    "സെറ്റിംഗ്സ്"
+  ],
+  "mr": [
+    "सेटिंग्ज",
+    "सेटिंग्स"
+  ],
+  "ms": [
+    "tetapan"
+  ],
+  "nb": [
+    "Innstillinger"
+  ],
+  "nl": [
+    "instellingen",
+    "voorkeuren"
+  ],
+  "no": [
+    "innstillinger"
+  ],
+  "or": [
+    "ସେଟିଂସ୍",
+    "ସେଟିଂ"
+  ],
+  "pa": [
+    "ਸੈਟਿੰਗਾਂ"
+  ],
+  "pl": [
+    "ustawienia"
+  ],
+  "pt": [
+    "ajustes",
+    "configurações",
+    "definições",
+    "preferências"
+  ],
+  "ro": [
+    "configurări",
+    "setări"
+  ],
+  "ru": [
+    "настройки",
+    "настройках",
+    "настроек"
+  ],
+  "sk": [
+    "nastavenia"
+  ],
+  "sl": [
+    "nastavitve"
+  ],
+  "sv": [
+    "inställningar"
+  ],
+  "ta": [
+    "அமைப்புகள்"
+  ],
+  "te": [
+    "సెట్టింగ్‌లు",
+    "సెట్టింగులు"
+  ],
+  "th": [
+    "การตั้งค่า",
+    "ตั้งค่า"
+  ],
+  "tr": [
+    "ayarlar"
+  ],
+  "uk": [
+    "параметри",
+    "налаштування"
+  ],
+  "ur": [
+    "ترتیبات",
+    "سیٹنگز"
+  ],
+  "vi": [
+    "cài đặt",
+    "thiết lập"
+  ],
+  "zh": [
+    "设置",
+    "設定",
+    "設置",
+    "偏好設定",
+    "偏好设置"
+  ]
+}

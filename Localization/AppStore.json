@@ -1,0 +1,809 @@
+{
+  "platforms": [
+    "iOS",
+    "macOS",
+    "visionOS"
+  ],
+  "localizations": {
+    "ar-SA": {
+      "name": "GlyphCanvas",
+      "subtitle": "حوّل الصور إلى رموز",
+      "description": "حوّل صورة إلى فسيفساء من الحروف والرموز.\n\nاختر صورة • عدّلها مباشرةً • احفظ أو شارك\n\nPNG · GIF",
+      "keywords": "فسيفساء,فن الحروف,صور,رموز,فن رقمي",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "شاهد كيف تتشكّل فسيفساؤك حرفًا تلو الآخر.",
+      "captions": {
+        "welcome": "حوّل الصور إلى رموز",
+        "studio": "ضبط الفسيفساء",
+        "detail": "احفظ أو شارك",
+        "gallery": "المعرض"
+      }
+    },
+    "bn-BD": {
+      "name": "GlyphCanvas",
+      "subtitle": "ছবি থেকে অক্ষরশিল্প",
+      "description": "অক্ষর আর প্রতীক দিয়ে ছবিকে মোজাইকে বদলে দিন।\n\nছবি বেছে নিন • তৈরির সময়ই বদলান • সংরক্ষণ বা শেয়ার করুন\n\nPNG · GIF",
+      "keywords": "মোজাইক,ছবি,অক্ষরশিল্প,প্রতীক",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "দেখুন কীভাবে একেকটি অক্ষরে গড়ে ওঠে আপনার মোজাইক।",
+      "captions": {
+        "welcome": "ছবি থেকে অক্ষরশিল্প",
+        "studio": "মোজাইক সামঞ্জস্য করুন",
+        "detail": "সংরক্ষণ বা শেয়ার করুন",
+        "gallery": "গ্যালারি"
+      }
+    },
+    "ca": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotos fetes de caràcters",
+      "description": "Converteix una foto en un mosaic de lletres i símbols.\n\nTria una foto • Dona-hi forma en directe • Desa o comparteix\n\nPNG · GIF",
+      "keywords": "mosaic,fotos,art amb lletres,símbols,animació",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Mira com es forma el teu mosaic, caràcter a caràcter.",
+      "captions": {
+        "welcome": "Fotos fetes de caràcters",
+        "studio": "Ajusta el mosaic",
+        "detail": "Desa o comparteix",
+        "gallery": "Galeria"
+      }
+    },
+    "cs": {
+      "name": "GlyphCanvas",
+      "subtitle": "Snímky ze znaků",
+      "description": "Proměňte fotku v mozaiku z písmen a symbolů.\n\nVyberte fotku • Upravujte v reálném čase • Uložte nebo sdílejte\n\nPNG · GIF",
+      "keywords": "mozaika,fotky,písmena,znaky,animace",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Sledujte, jak vaše mozaika vzniká znak po znaku.",
+      "captions": {
+        "welcome": "Snímky ze znaků",
+        "studio": "Doladit mozaiku",
+        "detail": "Uložte nebo sdílejte",
+        "gallery": "Galerie"
+      }
+    },
+    "da": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotos bygget af tegn",
+      "description": "Lav et foto om til en mosaik af bogstaver og symboler.\n\nVælg et foto • Tilpas det undervejs • Gem eller del\n\nPNG · GIF",
+      "keywords": "mosaik,foto,tekstkunst,bogstaver,animation",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Se din mosaik tage form, tegn for tegn.",
+      "captions": {
+        "welcome": "Fotos bygget af tegn",
+        "studio": "Finjustér mosaikken",
+        "detail": "Gem eller del",
+        "gallery": "Galleri"
+      }
+    },
+    "de-DE": {
+      "name": "GlyphCanvas",
+      "subtitle": "Bilder aus Zeichen",
+      "description": "Verwandle ein Foto in ein Mosaik aus Buchstaben und Symbolen.\n\nWähle ein Foto • Bearbeite es live • Speichere oder teile es\n\nPNG · GIF",
+      "keywords": "Fotomosaik,Zeichenkunst,Buchstaben,Symbole,animiertes GIF",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Sieh zu, wie dein Mosaik Zeichen für Zeichen entsteht.",
+      "captions": {
+        "welcome": "Bilder aus Zeichen",
+        "studio": "Mosaik abstimmen",
+        "detail": "Speichern oder teilen",
+        "gallery": "Galerie"
+      }
+    },
+    "el": {
+      "name": "GlyphCanvas",
+      "subtitle": "Εικόνες από χαρακτήρες",
+      "description": "Μετατρέψτε μια φωτογραφία σε μωσαϊκό από γράμματα και σύμβολα.\n\nΕπιλέξτε φωτογραφία • Διαμορφώστε τη ζωντανά • Αποθηκεύστε ή μοιραστείτε\n\nPNG · GIF",
+      "keywords": "μωσαϊκό,φωτογραφία,γράμματα,σύμβολα",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Δείτε το μωσαϊκό σας να σχηματίζεται χαρακτήρα προς χαρακτήρα.",
+      "captions": {
+        "welcome": "Εικόνες από χαρακτήρες",
+        "studio": "Δουλέψτε το μωσαϊκό",
+        "detail": "Αποθηκεύστε ή μοιραστείτε",
+        "gallery": "Συλλογή"
+      }
+    },
+    "en-AU": {
+      "name": "GlyphCanvas",
+      "subtitle": "Pictures into glyphs",
+      "description": "Turn a photo into a mosaic of letters and symbols.\n\nPick a photo • Shape it live • Save or share\n\nPNG · GIF",
+      "keywords": "photo mosaic,character art,text art,animated GIF,glyph art",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Watch your mosaic take shape, one character at a time.",
+      "captions": {
+        "welcome": "Pictures into glyphs",
+        "studio": "Tune the mosaic",
+        "detail": "Save or share",
+        "gallery": "Gallery"
+      }
+    },
+    "en-CA": {
+      "name": "GlyphCanvas",
+      "subtitle": "Pictures into glyphs",
+      "description": "Turn a photo into a mosaic of letters and symbols.\n\nPick a photo • Shape it live • Save or share\n\nPNG · GIF",
+      "keywords": "photo mosaic,character art,text art,animated GIF,glyph art",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Watch your mosaic take shape, one character at a time.",
+      "captions": {
+        "welcome": "Pictures into glyphs",
+        "studio": "Tune the mosaic",
+        "detail": "Save or share",
+        "gallery": "Gallery"
+      }
+    },
+    "en-GB": {
+      "name": "GlyphCanvas",
+      "subtitle": "Pictures into glyphs",
+      "description": "Turn a photo into a mosaic of letters and symbols.\n\nPick a photo • Shape it live • Save or share\n\nPNG · GIF",
+      "keywords": "photo mosaic,character art,text art,animated GIF,glyph art",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Watch your mosaic take shape, one character at a time.",
+      "captions": {
+        "welcome": "Pictures into glyphs",
+        "studio": "Tune the mosaic",
+        "detail": "Save or share",
+        "gallery": "Gallery"
+      }
+    },
+    "en-US": {
+      "name": "GlyphCanvas",
+      "subtitle": "Pictures into glyphs",
+      "description": "Turn a photo into a mosaic of letters and symbols.\n\nPick a photo • Shape it live • Save or share\n\nPNG · GIF",
+      "keywords": "photo mosaic,character art,text art,animated GIF,glyph art",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Watch your mosaic take shape, one character at a time.",
+      "captions": {
+        "welcome": "Pictures into glyphs",
+        "studio": "Tune the mosaic",
+        "detail": "Save or share",
+        "gallery": "Gallery"
+      }
+    },
+    "es-ES": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotos hechas de caracteres",
+      "description": "Convierte una foto en un mosaico de letras y símbolos.\n\nElige una foto • Dale forma en directo • Guarda o comparte\n\nPNG · GIF",
+      "keywords": "fotomosaico,arte con letras,glifos,animación,símbolos",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Mira cómo se forma tu mosaico, carácter a carácter.",
+      "captions": {
+        "welcome": "Fotos hechas de caracteres",
+        "studio": "Ajustar el mosaico",
+        "detail": "Guarda o comparte",
+        "gallery": "Galería"
+      }
+    },
+    "es-MX": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotos hechas de caracteres",
+      "description": "Convierte una foto en un mosaico de letras y símbolos.\n\nElige una foto • Dale forma en tiempo real • Guarda o comparte\n\nPNG · GIF",
+      "keywords": "mosaico de fotos,arte con letras,glifos,animación,símbolos",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Mira cómo se forma tu mosaico, carácter a carácter.",
+      "captions": {
+        "welcome": "Fotos hechas de caracteres",
+        "studio": "Ajustar el mosaico",
+        "detail": "Guarda o comparte",
+        "gallery": "Galería"
+      }
+    },
+    "fi": {
+      "name": "GlyphCanvas",
+      "subtitle": "Kuvia kirjaimista",
+      "description": "Muunna valokuva kirjaimista ja merkeistä koostuvaksi mosaiikiksi.\n\nValitse kuva • Muokkaa reaaliajassa • Tallenna tai jaa\n\nPNG · GIF",
+      "keywords": "mosaiikki,valokuva,merkit,kirjaimet,animaatio",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Katso, kuinka mosaiikkisi muodostuu merkki kerrallaan.",
+      "captions": {
+        "welcome": "Kuvia kirjaimista",
+        "studio": "Säädä mosaiikkia",
+        "detail": "Tallenna tai jaa",
+        "gallery": "Galleria"
+      }
+    },
+    "fr-CA": {
+      "name": "GlyphCanvas",
+      "subtitle": "Des photos faites de signes",
+      "description": "Transformez une photo en mosaïque de lettres et de symboles.\n\nChoisissez une photo • Modifiez-la en temps réel • Enregistrez ou partagez\n\nPNG · GIF",
+      "keywords": "mosaïque photo,art typographique,caractères,symboles,GIF animé",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Regardez votre mosaïque prendre forme, caractère après caractère.",
+      "captions": {
+        "welcome": "Des photos faites de signes",
+        "studio": "Affiner la mosaïque",
+        "detail": "Enregistrez ou partagez",
+        "gallery": "Galerie"
+      }
+    },
+    "fr-FR": {
+      "name": "GlyphCanvas",
+      "subtitle": "Des photos faites de signes",
+      "description": "Transformez une photo en mosaïque de lettres et de symboles.\n\nChoisissez une photo • Modifiez-la en direct • Enregistrez ou partagez\n\nPNG · GIF",
+      "keywords": "mosaïque photo,art typographique,caractères,symboles,GIF animé",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Regardez votre mosaïque prendre forme, caractère après caractère.",
+      "captions": {
+        "welcome": "Des photos faites de signes",
+        "studio": "Affiner la mosaïque",
+        "detail": "Enregistrez ou partagez",
+        "gallery": "Galerie"
+      }
+    },
+    "gu-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "ફોટામાંથી અક્ષરકળા",
+      "description": "ફોટાને અક્ષરો અને ચિહ્નોના મોઝેકમાં ફેરવો.\n\nફોટો પસંદ કરો • બનાવતાં બનાવતાં ફેરફાર કરો • સાચવો અથવા શેર કરો\n\nPNG · GIF",
+      "keywords": "મોઝેક,ફોટો,અક્ષરકળા,ચિહ્નો",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "એક પછી એક અક્ષરથી તમારું મોઝેક બનતું જુઓ.",
+      "captions": {
+        "welcome": "ફોટામાંથી અક્ષરકળા",
+        "studio": "મોઝેક સમાયોજિત કરો",
+        "detail": "સાચવો અથવા શેર કરો",
+        "gallery": "ગૅલેરી"
+      }
+    },
+    "he": {
+      "name": "GlyphCanvas",
+      "subtitle": "תמונות עשויות מתווים",
+      "description": "הפכו תמונה לפסיפס של אותיות וסמלים.\n\nבחרו תמונה • עצבו בזמן אמת • שמרו או שתפו\n\nPNG · GIF",
+      "keywords": "פסיפס,תמונות,אמנות טקסט,אותיות,סמלים",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "צפו בפסיפס שלכם מקבל צורה, תו אחר תו.",
+      "captions": {
+        "welcome": "תמונות עשויות מתווים",
+        "studio": "כוונון הפסיפס",
+        "detail": "שמרו או שתפו",
+        "gallery": "גלריה"
+      }
+    },
+    "hi": {
+      "name": "GlyphCanvas",
+      "subtitle": "तस्वीरों से अक्षर कला",
+      "description": "फ़ोटो को अक्षरों और प्रतीकों की मोज़ेक में बदलें।\n\nफ़ोटो चुनें • बनाते हुए बदलाव करें • सहेजें या साझा करें\n\nPNG · GIF",
+      "keywords": "मोज़ेक,फ़ोटो,अक्षर कला,प्रतीक",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "देखें कि कैसे एक-एक अक्षर से आपकी मोज़ेक बनती है।",
+      "captions": {
+        "welcome": "तस्वीरों से अक्षर कला",
+        "studio": "मोज़ेक समायोजित करें",
+        "detail": "सहेजें या साझा करें",
+        "gallery": "गैलरी"
+      }
+    },
+    "hr": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotografije od znakova",
+      "description": "Pretvorite fotografiju u mozaik od slova i simbola.\n\nOdaberite fotografiju • Oblikujte u stvarnom vremenu • Spremite ili podijelite\n\nPNG · GIF",
+      "keywords": "mozaik,fotografija,slova,simboli,animacija",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Gledajte kako vaš mozaik nastaje znak po znak.",
+      "captions": {
+        "welcome": "Fotografije od znakova",
+        "studio": "Podesi mozaik",
+        "detail": "Spremite ili podijelite",
+        "gallery": "Galerija"
+      }
+    },
+    "hu": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotók betűkből",
+      "description": "Alakíts át egy fotót betűkből és jelekből álló mozaikká.\n\nVálassz fotót • Alakítsd élőben • Mentsd vagy oszd meg\n\nPNG · GIF",
+      "keywords": "fotómozaik,betűk,jelek,szövegművészet",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Nézd, ahogy karakterről karakterre összeáll a mozaikod.",
+      "captions": {
+        "welcome": "Fotók betűkből",
+        "studio": "Mozaik finomhangolása",
+        "detail": "Mentsd vagy oszd meg",
+        "gallery": "Galéria"
+      }
+    },
+    "id": {
+      "name": "GlyphCanvas",
+      "subtitle": "Foto dari ragam karakter",
+      "description": "Ubah foto menjadi mozaik dari huruf dan simbol.\n\nPilih foto • Bentuk sambil melihat hasilnya • Simpan atau bagikan\n\nPNG · GIF",
+      "keywords": "mozaik foto,seni teks,huruf,simbol,animasi",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Lihat mozaik Anda terbentuk, satu karakter demi satu.",
+      "captions": {
+        "welcome": "Foto dari ragam karakter",
+        "studio": "Sesuaikan mosaik",
+        "detail": "Simpan atau bagikan",
+        "gallery": "Galeri"
+      }
+    },
+    "it": {
+      "name": "GlyphCanvas",
+      "subtitle": "Foto fatte di caratteri",
+      "description": "Trasforma una foto in un mosaico di lettere e simboli.\n\nScegli una foto • Modificala in tempo reale • Salva o condividi\n\nPNG · GIF",
+      "keywords": "mosaico fotografico,arte tipografica,glifi,simboli,GIF animata",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Guarda il tuo mosaico prendere forma, un carattere alla volta.",
+      "captions": {
+        "welcome": "Foto fatte di caratteri",
+        "studio": "Regola il mosaico",
+        "detail": "Salva o condividi",
+        "gallery": "Galleria"
+      }
+    },
+    "ja": {
+      "name": "GlyphCanvas",
+      "subtitle": "写真を文字のアートに",
+      "description": "写真を文字や記号で描くモザイクに変えよう。\n\n写真を選ぶ • 変化を見ながら調整 • 保存または共有\n\nPNG · GIF",
+      "keywords": "写真加工,モザイク,文字アート,記号アート,アニメーション",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "一文字ずつモザイクができあがる様子を楽しめます。",
+      "captions": {
+        "welcome": "写真を文字のアートに",
+        "studio": "モザイクを調整",
+        "detail": "保存または共有",
+        "gallery": "ギャラリー"
+      }
+    },
+    "kn-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "ಚಿತ್ರದಿಂದ ಅಕ್ಷರಕಲೆ",
+      "description": "ಫೋಟೋವನ್ನು ಅಕ್ಷರಗಳು ಮತ್ತು ಚಿಹ್ನೆಗಳ ಮೊಸಾಯಿಕ್ ಆಗಿ ಪರಿವರ್ತಿಸಿ.\n\nಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ • ರಚಿಸುತ್ತಲೇ ಬದಲಾಯಿಸಿ • ಉಳಿಸಿ ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಿ\n\nPNG · GIF",
+      "keywords": "ಮೊಸಾಯಿಕ್,ಫೋಟೋ,ಅಕ್ಷರಕಲೆ,ಚಿಹ್ನೆಗಳು",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ಒಂದೊಂದೇ ಅಕ್ಷರದಿಂದ ನಿಮ್ಮ ಮೊಸಾಯಿಕ್ ರೂಪುಗೊಳ್ಳುವುದನ್ನು ನೋಡಿ.",
+      "captions": {
+        "welcome": "ಚಿತ್ರದಿಂದ ಅಕ್ಷರಕಲೆ",
+        "studio": "ಮೊಸಾಯಿಕ್ ಹೊಂದಿಸಿ",
+        "detail": "ಉಳಿಸಿ ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಿ",
+        "gallery": "ಗ್ಯಾಲರಿ"
+      }
+    },
+    "ko": {
+      "name": "GlyphCanvas",
+      "subtitle": "사진을 문자 예술로",
+      "description": "사진을 글자와 기호로 이루어진 모자이크로 바꿔 보세요.\n\n사진 선택하기 • 실시간으로 다듬기 • 저장하거나 공유하기\n\nPNG · GIF",
+      "keywords": "사진 편집,모자이크,문자 예술,기호 그림,움직이는 사진",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "글자가 하나씩 모여 모자이크가 완성되는 모습을 지켜보세요.",
+      "captions": {
+        "welcome": "사진을 문자 예술로",
+        "studio": "모자이크 조정",
+        "detail": "저장하거나 공유하기",
+        "gallery": "갤러리"
+      }
+    },
+    "ml-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "ഫോട്ടോയിൽനിന്ന് അക്ഷരകല",
+      "description": "ഒരു ഫോട്ടോയെ അക്ഷരങ്ങളും ചിഹ്നങ്ങളും ചേർന്ന മൊസൈക്കാക്കി മാറ്റൂ.\n\nഫോട്ടോ തിരഞ്ഞെടുക്കൂ • നിർമിക്കുന്നതിനിടെ മാറ്റൂ • സംരക്ഷിക്കൂ അല്ലെങ്കിൽ പങ്കിടൂ\n\nPNG · GIF",
+      "keywords": "മൊസൈക്ക്,ഫോട്ടോ,അക്ഷരകല,ചിഹ്നങ്ങൾ",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ഓരോ അക്ഷരമായി നിങ്ങളുടെ മൊസൈക്ക് രൂപം കൊള്ളുന്നത് കാണൂ.",
+      "captions": {
+        "welcome": "ഫോട്ടോയിൽനിന്ന് അക്ഷരകല",
+        "studio": "മൊസൈക്ക് ക്രമീകരിക്കുക",
+        "detail": "സംരക്ഷിക്കൂ അല്ലെങ്കിൽ പങ്കിടൂ",
+        "gallery": "ഗാലറി"
+      }
+    },
+    "mr-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "फोटोंमधून अक्षरकला",
+      "description": "फोटोचे अक्षरे आणि चिन्हांच्या मोझेकमध्ये रूपांतर करा.\n\nफोटो निवडा • घडवत असताना बदल करा • जतन करा किंवा शेअर करा\n\nPNG · GIF",
+      "keywords": "मोझेक,फोटो,अक्षरकला,चिन्हे",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "एकेक अक्षर जुळून तुमचे मोझेक कसे साकारते ते पाहा.",
+      "captions": {
+        "welcome": "फोटोंमधून अक्षरकला",
+        "studio": "मोझॅक समायोजित करा",
+        "detail": "जतन करा किंवा शेअर करा",
+        "gallery": "गॅलरी"
+      }
+    },
+    "ms": {
+      "name": "GlyphCanvas",
+      "subtitle": "Foto menjadi seni aksara",
+      "description": "Tukar foto menjadi mozek daripada huruf dan simbol.\n\nPilih foto • Ubah suai dalam masa nyata • Simpan atau kongsi\n\nPNG · GIF",
+      "keywords": "mozek foto,seni teks,huruf,simbol,animasi",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Lihat mozek anda terbentuk, satu demi satu aksara.",
+      "captions": {
+        "welcome": "Foto menjadi seni aksara",
+        "studio": "Laraskan mozek",
+        "detail": "Simpan atau kongsi",
+        "gallery": "Galeri"
+      }
+    },
+    "nl-NL": {
+      "name": "GlyphCanvas",
+      "subtitle": "Foto’s worden tekenkunst",
+      "description": "Verander een foto in een mozaïek van letters en symbolen.\n\nKies een foto • Bewerk het in realtime • Bewaar of deel\n\nPNG · GIF",
+      "keywords": "fotomozaïek,letterkunst,tekstkunst,symbolen,animatie",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Zie hoe je mozaïek teken voor teken vorm krijgt.",
+      "captions": {
+        "welcome": "Foto’s worden tekenkunst",
+        "studio": "Stel het mozaïek af",
+        "detail": "Bewaar of deel",
+        "gallery": "Galerie"
+      }
+    },
+    "no": {
+      "name": "GlyphCanvas",
+      "subtitle": "Bilder laget av tegn",
+      "description": "Gjør et bilde om til en mosaikk av bokstaver og symboler.\n\nVelg et bilde • Form det underveis • Lagre eller del\n\nPNG · GIF",
+      "keywords": "fotomosaikk,tegnkunst,bokstaver,symboler,animasjon",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Se mosaikken din ta form, tegn for tegn.",
+      "captions": {
+        "welcome": "Bilder laget av tegn",
+        "studio": "Finjuster mosaikken",
+        "detail": "Lagre eller del",
+        "gallery": "Galleri"
+      }
+    },
+    "or-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "ଫଟୋରୁ ଅକ୍ଷରକଳା",
+      "description": "ଫଟୋକୁ ଅକ୍ଷର ଓ ଚିହ୍ନର ମୋଜାଇକ୍‌ରେ ପରିଣତ କରନ୍ତୁ।\n\nଫଟୋ ବାଛନ୍ତୁ • ତିଆରି କରିବା ବେଳେ ବଦଳାନ୍ତୁ • ସାଇତନ୍ତୁ କିମ୍ବା ସେୟାର କରନ୍ତୁ\n\nPNG · GIF",
+      "keywords": "ମୋଜାଇକ୍,ଫଟୋ,ଅକ୍ଷରକଳା,ଚିହ୍ନ",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ଗୋଟିଏ ପରେ ଗୋଟିଏ ଅକ୍ଷରରେ ଆପଣଙ୍କ ମୋଜାଇକ୍ ତିଆରି ହେବାର ଦେଖନ୍ତୁ।",
+      "captions": {
+        "welcome": "ଫଟୋରୁ ଅକ୍ଷରକଳା",
+        "studio": "ମୋଜାଇକ୍ ସଜାଡ଼ନ୍ତୁ",
+        "detail": "ସାଇତନ୍ତୁ କିମ୍ବା ସେୟାର କରନ୍ତୁ",
+        "gallery": "ଗ୍ୟାଲେରୀ"
+      }
+    },
+    "pa-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "ਫ਼ੋਟੋ ਤੋਂ ਅੱਖਰ ਕਲਾ",
+      "description": "ਫ਼ੋਟੋ ਨੂੰ ਅੱਖਰਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਦੇ ਮੋਜ਼ੇਕ ਵਿੱਚ ਬਦਲੋ।\n\nਫ਼ੋਟੋ ਚੁਣੋ • ਬਣਾਉਂਦੇ ਹੋਏ ਬਦਲੋ • ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ\n\nPNG · GIF",
+      "keywords": "ਮੋਜ਼ੇਕ,ਫ਼ੋਟੋ,ਅੱਖਰ ਕਲਾ,ਚਿੰਨ੍ਹ",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ਵੇਖੋ ਕਿਵੇਂ ਇੱਕ-ਇੱਕ ਅੱਖਰ ਨਾਲ ਤੁਹਾਡਾ ਮੋਜ਼ੇਕ ਬਣਦਾ ਹੈ।",
+      "captions": {
+        "welcome": "ਫ਼ੋਟੋ ਤੋਂ ਅੱਖਰ ਕਲਾ",
+        "studio": "ਮੋਜ਼ੇਕ ਠੀਕ ਕਰੋ",
+        "detail": "ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ",
+        "gallery": "ਗੈਲਰੀ"
+      }
+    },
+    "pl": {
+      "name": "GlyphCanvas",
+      "subtitle": "Zdjęcia ze znaków",
+      "description": "Zamień zdjęcie w mozaikę z liter i symboli.\n\nWybierz zdjęcie • Edytuj na żywo • Zapisz lub udostępnij\n\nPNG · GIF",
+      "keywords": "fotomozaika,zdjęcia,litery,symbole,animacja",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Zobacz, jak powstaje Twoja mozaika, znak po znaku.",
+      "captions": {
+        "welcome": "Zdjęcia ze znaków",
+        "studio": "Dostosuj mozaikę",
+        "detail": "Zapisz lub udostępnij",
+        "gallery": "Galeria"
+      }
+    },
+    "pt-BR": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotos feitas de caracteres",
+      "description": "Transforme uma foto em um mosaico de letras e símbolos.\n\nEscolha uma foto • Edite em tempo real • Salve ou compartilhe\n\nPNG · GIF",
+      "keywords": "mosaico de fotos,arte tipográfica,glifos,símbolos,GIF animado",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Veja seu mosaico ganhar forma, um caractere de cada vez.",
+      "captions": {
+        "welcome": "Fotos feitas de caracteres",
+        "studio": "Ajustar o mosaico",
+        "detail": "Salve ou compartilhe",
+        "gallery": "Galeria"
+      }
+    },
+    "pt-PT": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotos feitas de caracteres",
+      "description": "Transforme uma fotografia num mosaico de letras e símbolos.\n\nEscolha uma fotografia • Edite em tempo real • Guarde ou partilhe\n\nPNG · GIF",
+      "keywords": "mosaico de fotografias,arte tipográfica,glifos,símbolos,GIF animado",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Veja o seu mosaico ganhar forma, um caráter de cada vez.",
+      "captions": {
+        "welcome": "Fotos feitas de caracteres",
+        "studio": "Ajustar o mosaico",
+        "detail": "Guarde ou partilhe",
+        "gallery": "Galeria"
+      }
+    },
+    "ro": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotografii din caractere",
+      "description": "Transformă o fotografie într-un mozaic din litere și simboluri.\n\nAlege o fotografie • Modific-o în timp real • Salvează sau distribuie\n\nPNG · GIF",
+      "keywords": "mozaic foto,artă cu text,litere,simboluri,animație",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Privește cum mozaicul tău prinde contur, caracter cu caracter.",
+      "captions": {
+        "welcome": "Fotografii din caractere",
+        "studio": "Reglează mozaicul",
+        "detail": "Salvează sau distribuie",
+        "gallery": "Galerie"
+      }
+    },
+    "ru": {
+      "name": "GlyphCanvas",
+      "subtitle": "Снимки из символов",
+      "description": "Превратите фотографию в мозаику из букв и символов.\n\nВыберите фото • Меняйте на ходу • Сохраните или поделитесь\n\nPNG · GIF",
+      "keywords": "фотомозаика,буквы,символы,анимация,фото",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Смотрите, как символ за символом складывается ваша мозаика.",
+      "captions": {
+        "welcome": "Снимки из символов",
+        "studio": "Настроить мозаику",
+        "detail": "Сохраните или поделитесь",
+        "gallery": "Галерея"
+      }
+    },
+    "sk": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotografie zo znakov",
+      "description": "Premeňte fotografiu na mozaiku z písmen a symbolov.\n\nVyberte fotografiu • Upravujte v reálnom čase • Uložte alebo zdieľajte\n\nPNG · GIF",
+      "keywords": "mozaika,fotografia,písmená,symboly,animácia",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Sledujte, ako vaša mozaika vzniká znak po znaku.",
+      "captions": {
+        "welcome": "Fotografie zo znakov",
+        "studio": "Doladiť mozaiku",
+        "detail": "Uložte alebo zdieľajte",
+        "gallery": "Galéria"
+      }
+    },
+    "sl-SI": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotografije iz znakov",
+      "description": "Spremenite fotografijo v mozaik iz črk in simbolov.\n\nIzberite fotografijo • Urejajte v živo • Shranite ali delite\n\nPNG · GIF",
+      "keywords": "mozaik,fotografija,črke,simboli,animacija",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Oglejte si, kako vaš mozaik nastaja znak za znakom.",
+      "captions": {
+        "welcome": "Fotografije iz znakov",
+        "studio": "Prilagodi mozaik",
+        "detail": "Shranite ali delite",
+        "gallery": "Galerija"
+      }
+    },
+    "sv": {
+      "name": "GlyphCanvas",
+      "subtitle": "Bilder gjorda av tecken",
+      "description": "Förvandla ett foto till en mosaik av bokstäver och symboler.\n\nVälj ett foto • Forma det i realtid • Spara eller dela\n\nPNG · GIF",
+      "keywords": "fotomosaik,teckenkonst,bokstäver,symboler,animation",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Se din mosaik ta form, tecken för tecken.",
+      "captions": {
+        "welcome": "Bilder gjorda av tecken",
+        "studio": "Finjustera mosaiken",
+        "detail": "Spara eller dela",
+        "gallery": "Galleri"
+      }
+    },
+    "ta-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "படத்திலிருந்து எழுத்துக்கலை",
+      "description": "ஒரு படத்தை எழுத்துகளும் குறியீடுகளும் கொண்ட மொசைக்காக மாற்றுங்கள்.\n\nபடத்தைத் தேர்வுசெய்யுங்கள் • உருவாக்கும்போதே மாற்றுங்கள் • சேமியுங்கள் அல்லது பகிருங்கள்\n\nPNG · GIF",
+      "keywords": "மொசைக்,படம்,எழுத்துக்கலை",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ஒவ்வொரு எழுத்தாகச் சேர்ந்து உங்கள் மொசைக் உருவாவதைப் பாருங்கள்.",
+      "captions": {
+        "welcome": "படத்திலிருந்து எழுத்துக்கலை",
+        "studio": "மொசைக்கைச் சரிசெய்",
+        "detail": "சேமியுங்கள் அல்லது பகிருங்கள்",
+        "gallery": "படத்தொகுப்பு"
+      }
+    },
+    "te-IN": {
+      "name": "GlyphCanvas",
+      "subtitle": "ఫోటో నుంచి అక్షరకళ",
+      "description": "ఫోటోను అక్షరాలు, చిహ్నాలతో కూడిన మొజాయిక్‌గా మార్చండి.\n\nఫోటోను ఎంచుకోండి • రూపొందిస్తూనే మార్చండి • దాచండి లేదా పంచుకోండి\n\nPNG · GIF",
+      "keywords": "మొజాయిక్,ఫోటో,అక్షరకళ,చిహ్నాలు",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ఒక్కో అక్షరంతో మీ మొజాయిక్ ఎలా రూపుదిద్దుకుంటుందో చూడండి.",
+      "captions": {
+        "welcome": "ఫోటో నుంచి అక్షరకళ",
+        "studio": "మొజాయిక్‌ను సర్దుబాటు చేయండి",
+        "detail": "దాచండి లేదా పంచుకోండి",
+        "gallery": "గ్యాలరీ"
+      }
+    },
+    "th": {
+      "name": "GlyphCanvas",
+      "subtitle": "ภาพโมเสกจากตัวอักษร",
+      "description": "แปลงภาพถ่ายเป็นโมเสกจากตัวอักษรและสัญลักษณ์\n\nเลือกภาพถ่าย • ปรับแต่งได้ทันที • บันทึกหรือแชร์\n\nPNG · GIF",
+      "keywords": "โมเสก,ภาพถ่าย,ศิลปะตัวอักษร",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "ดูโมเสกของคุณค่อย ๆ เป็นรูปเป็นร่างทีละตัวอักษร",
+      "captions": {
+        "welcome": "เปลี่ยนภาพเป็นงานศิลป์จากตัวอักษร",
+        "studio": "ปรับแต่งโมเสก",
+        "detail": "บันทึกหรือแชร์",
+        "gallery": "แกลเลอรี"
+      }
+    },
+    "tr": {
+      "name": "GlyphCanvas",
+      "subtitle": "Fotoğraflardan karakter sanatı",
+      "description": "Fotoğrafı harf ve simgelerden oluşan bir mozaiğe dönüştürün.\n\nFotoğraf seçin • Anında biçimlendirin • Kaydedin veya paylaşın\n\nPNG · GIF",
+      "keywords": "fotoğraf mozaiği,harf sanatı,karakter,simge,animasyon",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Mozaiğinizin karakter karakter şekillenmesini izleyin.",
+      "captions": {
+        "welcome": "Fotoğraflardan karakter sanatı",
+        "studio": "Mozaiği ayarla",
+        "detail": "Kaydedin veya paylaşın",
+        "gallery": "Galeri"
+      }
+    },
+    "uk": {
+      "name": "GlyphCanvas",
+      "subtitle": "Зображення з літер",
+      "description": "Перетворіть світлину на мозаїку з літер і символів.\n\nВиберіть світлину • Редагуйте наживо • Збережіть або поділіться\n\nPNG · GIF",
+      "keywords": "фотомозаїка,світлини,літери,знаки,анімація",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Дивіться, як символ за символом складається ваша мозаїка.",
+      "captions": {
+        "welcome": "Зображення з літер",
+        "studio": "Налаштувати мозаїку",
+        "detail": "Збережіть або поділіться",
+        "gallery": "Галерея"
+      }
+    },
+    "ur-PK": {
+      "name": "GlyphCanvas",
+      "subtitle": "تصویر سے حرفی فن",
+      "description": "تصویر کو حروف اور علامتوں کے موزیک میں بدلیں۔\n\nتصویر منتخب کریں • بناتے ہوئے تبدیل کریں • محفوظ کریں یا شیئر کریں\n\nPNG · GIF",
+      "keywords": "موزیک,تصویر,حرفی فن,حروف,علامتیں",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "دیکھیں کہ ایک ایک حرف سے آپ کا موزیک کیسے بنتا ہے۔",
+      "captions": {
+        "welcome": "تصویر سے حرفی فن",
+        "studio": "موزیک کو درست کریں",
+        "detail": "محفوظ کریں یا شیئر کریں",
+        "gallery": "گیلری"
+      }
+    },
+    "vi": {
+      "name": "GlyphCanvas",
+      "subtitle": "Ảnh ghép từ ký tự",
+      "description": "Biến ảnh thành tranh ghép bằng chữ cái và ký hiệu.\n\nChọn ảnh • Chỉnh sửa ngay khi tạo • Lưu hoặc chia sẻ\n\nPNG · GIF",
+      "keywords": "tranh ghép,ảnh,ký tự,nghệ thuật chữ,ảnh động",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "Xem bức tranh ghép của bạn dần hiện ra qua từng ký tự.",
+      "captions": {
+        "welcome": "Ảnh ghép từ ký tự",
+        "studio": "Tinh chỉnh tranh ghép",
+        "detail": "Lưu hoặc chia sẻ",
+        "gallery": "Thư viện"
+      }
+    },
+    "zh-Hans": {
+      "name": "GlyphCanvas",
+      "subtitle": "把照片变成字符艺术",
+      "description": "用字母和符号把照片拼成马赛克作品。\n\n选择照片 • 实时调整 • 保存或分享\n\nPNG · GIF",
+      "keywords": "字符画,相片拼贴,马赛克,文字艺术,动态图片",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "看着一个个字符逐渐拼成你的马赛克作品。",
+      "captions": {
+        "welcome": "把照片变成字符艺术",
+        "studio": "调整马赛克",
+        "detail": "保存或分享",
+        "gallery": "画廊"
+      }
+    },
+    "zh-Hant": {
+      "name": "GlyphCanvas",
+      "subtitle": "把照片變成字元藝術",
+      "description": "用字母和符號把照片拼成馬賽克作品。\n\n選擇照片 • 即時調整 • 儲存或分享\n\nPNG · GIF",
+      "keywords": "字元畫,相片拼貼,馬賽克,文字藝術,動態圖片",
+      "marketingURL": "https://glyphcanvas.nathanfennel.com/",
+      "supportURL": "https://glyphcanvas.nathanfennel.com/#support",
+      "privacyPolicyURL": "https://glyphcanvas.nathanfennel.com/privacy",
+      "promotionalText": "看著一個個字元逐漸拼成你的馬賽克作品。",
+      "captions": {
+        "welcome": "把照片變成字元藝術",
+        "studio": "微調馬賽克",
+        "detail": "儲存或分享",
+        "gallery": "藝廊"
+      }
+    }
+  }
+}
